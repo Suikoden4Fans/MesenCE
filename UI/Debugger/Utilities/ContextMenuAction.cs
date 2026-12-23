@@ -712,10 +712,14 @@ namespace Mesen.Debugger.Utilities
 		SaveStateDialog,
 		[IconFile("SaveFloppy")]
 		SaveStateToFile,
+		[IconFile("SaveFloppy")]
+		SaveStateUncompressed,
 		[IconFile("SplitView")]
 		LoadStateDialog,
 		[IconFile("Folder")]
 		LoadStateFromFile,
+		[IconFile("Folder")]
+		LoadStateUncompressed,
 
 		RecentFiles,
 		LoadLastSession,

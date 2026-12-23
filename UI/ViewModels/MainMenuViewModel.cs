@@ -113,6 +113,11 @@ namespace Mesen.ViewModels
 						new ContextMenuSeparator(),
 						new MainMenuAction(EmulatorShortcut.SaveStateDialog) { ActionType = ActionType.SaveStateDialog },
 						new MainMenuAction(EmulatorShortcut.SaveStateToFile) { ActionType = ActionType.SaveStateToFile },
+						new MainMenuAction() {
+							ActionType = ActionType.SaveStateUncompressed,
+							IsEnabled = () => EmuApi.IsShortcutAllowed(EmulatorShortcut.SaveStateToFile),
+							OnClick = () => SaveStateUncompressed(wnd)
+						},
 					}
 				},
 				new MainMenuAction() {
@@ -133,6 +138,11 @@ namespace Mesen.ViewModels
 						new ContextMenuSeparator(),
 						new MainMenuAction(EmulatorShortcut.LoadStateDialog) { ActionType = ActionType.LoadStateDialog },
 						new MainMenuAction(EmulatorShortcut.LoadStateFromFile) { ActionType = ActionType.LoadStateFromFile },
+						new MainMenuAction() {
+							ActionType = ActionType.LoadStateUncompressed,
+							IsEnabled = () => EmuApi.IsShortcutAllowed(EmulatorShortcut.LoadStateFromFile),
+							OnClick = () => LoadStateUncompressed(wnd)
+						},
 					}
 				},
 
@@ -212,6 +222,25 @@ namespace Mesen.ViewModels
 					}
 				}
 			};
+		}
+
+		//The uncompressed options are not EmulatorShortcut values on purpose: shortcut names are written to
+		//settings.json, and a version that doesn't know them can't load the file and resets all settings
+		private async void SaveStateUncompressed(Window wnd)
+		{
+			string? filename = await FileDialogHelper.SaveFile(ConfigManager.SaveStateFolder, null, wnd, FileDialogHelper.MesenSaveStateExt);
+			if(filename != null && filename.Length > 0) {
+				EmuApi.SaveStateFile(filename, false);
+			}
+		}
+
+		private async void LoadStateUncompressed(Window wnd)
+		{
+			string? filename = await FileDialogHelper.OpenFile(ConfigManager.SaveStateFolder, wnd, FileDialogHelper.MesenSaveStateExt);
+			if(filename != null) {
+				//The core detects uncompressed states by itself
+				EmuApi.LoadStateFile(filename);
+			}
 		}
 
 		private void InitGameMenu(MainWindow wnd)

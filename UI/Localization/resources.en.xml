@@ -3838,9 +3838,11 @@ E
 
 			<Value ID="LoadStateDialog">Load State Menu</Value>
 			<Value ID="LoadStateFromFile">Load from file...</Value>
+			<Value ID="LoadStateUncompressed">Load As Uncompressed...</Value>
 
 			<Value ID="SaveStateDialog">Save State Menu</Value>
 			<Value ID="SaveStateToFile">Save to file...</Value>
+			<Value ID="SaveStateUncompressed">Save As Uncompressed...</Value>
 
 			<Value ID="RecentFiles">Recent Files</Value>
 
