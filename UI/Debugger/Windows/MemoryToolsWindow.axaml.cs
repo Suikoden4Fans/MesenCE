@@ -623,9 +623,10 @@ namespace Mesen.Debugger.Windows
 				HintText = () => GetAddressRange(),
 				IsVisible = () => _model.Config.MemoryType.SupportsFreezeAddress(),
 				OnClick = () => {
-					UInt32 start = (UInt32)_editor.SelectionStart;
-					UInt32 end = (UInt32)(_editor.SelectionStart + Math.Max(1, _editor.SelectionLength) - 1);
-					DebugApi.UpdateFrozenAddresses(_model.Config.MemoryType.ToCpuType(), start, end, action == ActionType.FreezeMemory);
+					MemoryType memType = _model.Config.MemoryType;
+					UInt32 start = memType.GetFreezeAddressOffset() + (UInt32)_editor.SelectionStart;
+					UInt32 end = start + (UInt32)Math.Max(1, _editor.SelectionLength) - 1;
+					DebugApi.UpdateFrozenAddresses(memType.ToCpuType(), start, end, action == ActionType.FreezeMemory);
 				},
 				Shortcut = () => cfg.Shortcuts.Get(shortcut)
 			};

@@ -503,7 +503,13 @@ namespace Mesen.Interop
 
 		public static bool SupportsFreezeAddress(this MemoryType memType)
 		{
-			return memType.IsRelativeMemory() && !memType.IsPpuMemory();
+			return memType == MemoryType.MdWorkRam || (memType.IsRelativeMemory() && !memType.IsPpuMemory());
+		}
+
+		//Addresses are frozen by CPU address: returns the CPU address of the memory type's first byte
+		public static uint GetFreezeAddressOffset(this MemoryType memType)
+		{
+			return memType == MemoryType.MdWorkRam ? 0xFF0000u : 0;
 		}
 
 		public static string GetShortName(this MemoryType memType)

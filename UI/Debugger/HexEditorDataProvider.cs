@@ -75,8 +75,9 @@ namespace Mesen.Debugger
 
 			_counters = DebugApi.GetMemoryAccessCounts((UInt32)firstByteIndex, (UInt32)visibleByteCount, _memoryType);
 
-			if(_cfg.FrozenHighlight.Highlight && _memoryType.IsRelativeMemory() && !_memoryType.IsPpuMemory()) {
-				_frozenAddresses = DebugApi.GetFrozenState(_cpuType, (UInt32)firstByteIndex, (UInt32)(firstByteIndex + visibleByteCount));
+			if(_cfg.FrozenHighlight.Highlight && _memoryType.SupportsFreezeAddress()) {
+				UInt32 firstAddress = _memoryType.GetFreezeAddressOffset() + (UInt32)firstByteIndex;
+				_frozenAddresses = DebugApi.GetFrozenState(_cpuType, firstAddress, firstAddress + (UInt32)visibleByteCount);
 			} else {
 				_frozenAddresses = null;
 			}

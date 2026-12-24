@@ -55,6 +55,7 @@ MdDebugger::MdDebugger(Debugger* debugger, CpuType cpuType) : IDebugger(debugger
 		_codeDataLogger->LoadCdlFile(_cdlFile, _settings->GetDebugConfig().AutoResetCdl);
 		_m68kTraceLogger.reset(new MdM68kTraceLogger(debugger, this, _vdp));
 		_traceLogger = _m68kTraceLogger.get();
+		_frozenAddressManager.SetMirroredRam(0xE00000, 0xFF0000);
 	} else if(cpuType == CpuType::MdZ80) {
 		_z80TraceLogger.reset(new MdZ80TraceLogger(debugger, this, _vdp));
 		_traceLogger = _z80TraceLogger.get();

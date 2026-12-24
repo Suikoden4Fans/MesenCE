@@ -306,12 +306,32 @@ void Debugger::ProcessMemoryRead(uint32_t addr, T& value, MemoryOperationType op
 	}
 }
 
+//Returns false when the write must be ignored because the address is frozen
+template<CpuType type, uint8_t accessWidth, typename T>
+bool Debugger::ProcessFrozenAddresses(uint32_t addr, T& value)
+{
+	FrozenAddressManager& frozen = _debuggers[(int)type].Debugger->GetFrozenAddressManager();
+	if constexpr(type == CpuType::MdM68k && accessWidth == 2) {
+		if(addr >= 0xE00000) {
+			//Work RAM: when only one of the word's bytes is frozen, that byte keeps its current value
+			bool upper = frozen.IsFrozenAddress(addr);
+			bool lower = frozen.IsFrozenAddress(addr | 1);
+			if(upper != lower) {
+				uint8_t current = _memoryDumper->GetMemoryValue(MemoryType::MdWorkRam, (addr & 0xFFFE) | (lower ? 1 : 0));
+				value = upper ? (T)((current << 8) | (value & 0xFF)) : (T)((value & 0xFF00) | current);
+			}
+			return !(upper && lower);
+		}
+	}
+	return !frozen.IsFrozenAddress(addr);
+}
+
 template<CpuType type, uint8_t accessWidth, MemoryAccessFlags flags, typename T>
 bool Debugger::ProcessMemoryWrite(uint32_t addr, T& value, MemoryOperationType opType)
 {
 	if(_debuggers[(int)type].Debugger->IsStepBack()) {
 		SleepOnBreakRequest<type>();
-		return !_debuggers[(int)type].Debugger->GetFrozenAddressManager().IsFrozenAddress(addr);
+		return ProcessFrozenAddresses<type, accessWidth>(addr, value);
 	}
 
 	switch(type) {
@@ -343,7 +363,7 @@ bool Debugger::ProcessMemoryWrite(uint32_t addr, T& value, MemoryOperationType o
 		ProcessScripts<type>(addr, value, opType);
 	}
 
-	return !_debuggers[(int)type].Debugger->GetFrozenAddressManager().IsFrozenAddress(addr);
+	return ProcessFrozenAddresses<type, accessWidth>(addr, value);
 }
 
 template<CpuType cpuType, MemoryType memType, MemoryOperationType opType, typename T>
