@@ -1,5 +1,6 @@
 #pragma once
 #include "pch.h"
+#include <array>
 
 //MD5 (RFC 1321), used to recognize files listed in databases that use it
 class Md5

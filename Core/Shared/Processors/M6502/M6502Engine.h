@@ -88,6 +88,8 @@ protected:
 	__forceinline uint16_t ZeroIndexed(uint8_t index);
 	__forceinline uint16_t Abs();
 	template<bool alwaysDummyRead>
+	__forceinline void ReadUnfixedAddress(uint16_t baseAddr, uint16_t addr);
+	template<bool alwaysDummyRead>
 	__forceinline uint16_t AbsIndexed(uint8_t index);
 	__forceinline uint16_t IndX();
 	template<bool alwaysDummyRead>

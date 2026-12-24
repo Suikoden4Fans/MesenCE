@@ -196,15 +196,26 @@ uint16_t M6502Engine<THost>::Abs()
 	return ReadOperandWord();
 }
 
+//The CPU first reads the address without the carry in its high byte. Reads that don't need it end there.
+template<typename THost>
+template<bool alwaysDummyRead>
+void M6502Engine<THost>::ReadUnfixedAddress(uint16_t baseAddr, uint16_t addr)
+{
+	uint16_t unfixedAddr = (baseAddr & 0xFF00) | (addr & 0xFF);
+	if constexpr(alwaysDummyRead) {
+		DummyRead(unfixedAddr);
+	} else if(addr != unfixedAddr) {
+		DummyRead(unfixedAddr);
+	}
+}
+
 template<typename THost>
 template<bool alwaysDummyRead>
 uint16_t M6502Engine<THost>::AbsIndexed(uint8_t index)
 {
 	uint16_t baseAddr = ReadOperandWord();
 	uint16_t addr = baseAddr + index;
-	if(alwaysDummyRead || (addr & 0xFF00) != (baseAddr & 0xFF00)) {
-		DummyRead((baseAddr & 0xFF00) | (addr & 0xFF));
-	}
+	ReadUnfixedAddress<alwaysDummyRead>(baseAddr, addr);
 	return addr;
 }
 
@@ -222,9 +233,7 @@ uint16_t M6502Engine<THost>::IndY()
 {
 	uint16_t baseAddr = ReadZeroWord(ReadOperand());
 	uint16_t addr = baseAddr + _state.Y;
-	if(alwaysDummyRead || (addr & 0xFF00) != (baseAddr & 0xFF00)) {
-		DummyRead((baseAddr & 0xFF00) | (addr & 0xFF));
-	}
+	ReadUnfixedAddress<alwaysDummyRead>(baseAddr, addr);
 	return addr;
 }
 
