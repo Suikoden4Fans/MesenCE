@@ -535,6 +535,20 @@ export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
 bin/md-vdp-tools-check --frames 6 bin/md-synthetic/render_*.md
 '''
 
+[tasks."test:md-freeze"]
+description = "Mega Drive: bytes frozen in the memory viewer hold against every kind of 68000 write to Work RAM, and only those bytes"
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p bin
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/md-freeze-check/check.cpp "$lib" -pthread -o bin/md-freeze-check
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+bin/md-freeze-check
+'''
+
 [tasks."test:md-xarch"]
 description = "Mega Drive: byte-identical captures and cross-loadable states between this build and another (e.g. x86-64) runner: mise run test:md-xarch -- <other mesen-headless>"
 depends = ["headless"]

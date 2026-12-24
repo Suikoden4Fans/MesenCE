@@ -549,6 +549,30 @@ pulse covers exactly one envelope step. (Earlier KNOWN texts said "well under on
   (`up`, `down`, `left`, `right`, `start`, `a`, `b`, `c`, `x`, `y`, `z`, `mode`; mouse and guns
   also `x`/`y` coordinates). Found while writing the accessory tests, which depend on it.
 
+### D6. Freeze in the Work RAM view; 16-bit writes and RAM copies ignored it (2026-12-24, fixed)
+
+- Before: the memory viewer's Freeze/Unfreeze only appeared in CPU address space views ("68000
+  Memory"), not in "Work RAM". Now they do (menu, shortcuts, frozen byte colour). They freeze the
+  byte's 68000 address, $FF0000 + offset (as `MdMemoryManager::GetRelativeAddress`), so both views
+  share one list.
+- Repro: `tools/md-freeze-check` has a built-in cartridge that writes to Work RAM with byte, word,
+  long, `movem`, read-modify-write and short-address instructions. The core before this change fails
+  8 of its 11 scenarios:
+  - `Debugger::ProcessMemoryWrite` only looked up the word's own address: a frozen odd byte still
+    changed with a 16-bit write, and a frozen even byte also held the byte after it;
+  - a write through another copy of Work RAM ($E00000-$FEFFFF) changed a frozen byte.
+- Source for the intended behaviour: the list holds single bytes, a 68000 word write is two byte
+  lanes, and $E00000-$FFFFFF is one 64 KB RAM repeated (`addr & 0xFFFF` in `MdMemoryManager`).
+- Fix: `FrozenAddressManager::SetMirroredRam` maps every copy to $FFxxxx, and
+  `Debugger::ProcessFrozenAddresses` keeps the frozen half of a word. Other CPUs are unchanged. The
+  code only runs while a debugger is attached.
+- Regression: `mise run test:md-freeze`, 11/11.
+- Limits: a freeze only stops the CPU it was set for, as on the other consoles, so a Z80 write to
+  Work RAM through its bank window still goes through. The UI part was checked by compiling it and by
+  running its address rules on their own, not by an automated UI test.
+- Not fixed (read in the code, not tested): the other CPUs with 16/32-bit writes (GBA, WonderSwan,
+  ST018, Sega CD sub CPU, SH-2) still only look up the access's own address.
+
 ### R4. Headless runner: a Lua script's input was dropped right after `--load-state` (fixed)
 
 - Repro: `io_menacer_hl` replayed from a state saved after frame 2 read the gun's buttons as
