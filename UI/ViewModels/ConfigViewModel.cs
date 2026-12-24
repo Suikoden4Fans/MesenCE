@@ -22,6 +22,7 @@ namespace Mesen.ViewModels
 		[ObservableProperty] public partial SmsConfigViewModel? Sms { get; set; }
 		[ObservableProperty] public partial WsConfigViewModel? Ws { get; set; }
 		[ObservableProperty] public partial MdConfigViewModel? Md { get; set; }
+		[ObservableProperty] public partial AtariConfigViewModel? Atari { get; set; }
 		[ObservableProperty] public partial OtherConsolesConfigViewModel? OtherConsoles { get; set; }
 
 		[ObservableProperty] public partial ConfigWindowTab SelectedIndex { get; set; }
@@ -63,6 +64,7 @@ namespace Mesen.ViewModels
 				case ConfigWindowTab.Sms: Sms ??= AddDisposable(new SmsConfigViewModel()); break;
 				case ConfigWindowTab.Ws: Ws ??= AddDisposable(new WsConfigViewModel()); break;
 				case ConfigWindowTab.Md: Md ??= AddDisposable(new MdConfigViewModel()); break;
+				case ConfigWindowTab.Atari: Atari ??= AddDisposable(new AtariConfigViewModel()); break;
 				case ConfigWindowTab.OtherConsoles: OtherConsoles ??= AddDisposable(new OtherConsolesConfigViewModel()); break;
 
 				case ConfigWindowTab.Preferences: Preferences ??= AddDisposable(new PreferencesConfigViewModel()); break;
@@ -93,6 +95,7 @@ namespace Mesen.ViewModels
 			ConfigManager.Config.Sms = Sms?.OriginalConfig ?? ConfigManager.Config.Sms;
 			ConfigManager.Config.Ws = Ws?.OriginalConfig ?? ConfigManager.Config.Ws;
 			ConfigManager.Config.Md = Md?.OriginalConfig ?? ConfigManager.Config.Md;
+			ConfigManager.Config.Atari2600 = Atari?.Atari2600.OriginalConfig ?? ConfigManager.Config.Atari2600;
 			ConfigManager.Config.Cv = OtherConsoles?.CvOriginalConfig ?? ConfigManager.Config.Cv;
 			ConfigManager.Config.ApplyConfig();
 			ConfigManager.Config.Save();
@@ -114,6 +117,7 @@ namespace Mesen.ViewModels
 				Sms?.OriginalConfig.IsIdentical(ConfigManager.Config.Sms) == false ||
 				Ws?.OriginalConfig.IsIdentical(ConfigManager.Config.Ws) == false ||
 				Md?.OriginalConfig.IsIdentical(ConfigManager.Config.Md) == false ||
+				Atari?.Atari2600.OriginalConfig.IsIdentical(ConfigManager.Config.Atari2600) == false ||
 				OtherConsoles?.CvOriginalConfig.IsIdentical(ConfigManager.Config.Cv) == false
 			);
 		}
@@ -134,8 +138,9 @@ namespace Mesen.ViewModels
 		Sms = 10,
 		Ws = 11,
 		Md = 12,
-		OtherConsoles = 13,
+		Atari = 13,
+		OtherConsoles = 14,
 		//separator
-		Preferences = 15
+		Preferences = 16
 	}
 }

@@ -23,6 +23,7 @@
 #include "Core/Debugger/TraceLogFileSaver.h"
 #include "Core/Debugger/FrozenAddressManager.h"
 #include "Core/Gameboy/GbTypes.h"
+#include "Core/Atari/AtariDefaultVideoFilter.h"
 #include "Utilities/StringUtilities.h"
 
 extern unique_ptr<Emulator> _emu;
@@ -397,6 +398,14 @@ extern "C"
 	DllExport void __stdcall SetPaletteColor(CpuType cpuType, int32_t colorIndex, uint32_t color)
 	{
 		WithToolVoid(GetPpuTools(cpuType), SetPaletteColor(colorIndex, color));
+	}
+
+	//The RGB colors of the 256 color codes
+	DllExport void __stdcall GetAtariPalette(AtariTvSystem tvSystem, uint32_t* palette)
+	{
+		for(int i = 0; i < 256; i++) {
+			palette[i] = 0xFF000000 | AtariDefaultVideoFilter::GetColor(tvSystem, (uint8_t)i);
+		}
 	}
 
 	DllExport int32_t __stdcall GetTilePixel(AddressInfo tileAddress, TileFormat format, int32_t x, int32_t y)

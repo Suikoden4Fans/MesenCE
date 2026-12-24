@@ -22,6 +22,7 @@
 #include "WS/Debugger/WsDisUtils.h"
 #include "MD/Debugger/MdDisUtils.h"
 #include "MD/Debugger/Sh2DisUtils.h"
+#include "Atari/Debugger/AtariDisUtils.h"
 #include "Shared/EmuSettings.h"
 
 DisassemblyInfo::DisassemblyInfo()
@@ -88,6 +89,7 @@ void DisassemblyInfo::GetDisassembly(string& out, uint32_t memoryAddr, LabelMana
 		case CpuType::M32xMaster:
 		case CpuType::M32xSlave: Sh2DisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 		case CpuType::MdZ80: SmsDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
+		case CpuType::Atari: AtariDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 
 		default:
 			throw std::runtime_error("GetDisassembly - Unsupported CPU type");
@@ -129,6 +131,8 @@ EffectiveAddressInfo DisassemblyInfo::GetEffectiveAddress(Debugger* debugger, vo
 		case CpuType::M32xMaster:
 		case CpuType::M32xSlave:
 			return {};
+
+		case CpuType::Atari: return AtariDisUtils::GetEffectiveAddress(*this, *(AtariCpuState*)cpuState, debugger->GetMemoryDumper());
 	}
 
 	throw std::runtime_error("GetEffectiveAddress - Unsupported CPU type");
@@ -221,6 +225,7 @@ uint8_t DisassemblyInfo::GetOpSize(uint32_t opCode, uint8_t flags, CpuType type,
 		case CpuType::M32xMaster:
 		case CpuType::M32xSlave: return Sh2DisUtils::GetOpSize();
 		case CpuType::MdZ80: return SmsDisUtils::GetOpSize(opCode, cpuAddress, memType, memoryDumper);
+		case CpuType::Atari: return AtariDisUtils::GetOpSize(opCode);
 	}
 
 	throw std::runtime_error("GetOpSize - Unsupported CPU type");
@@ -247,6 +252,7 @@ bool DisassemblyInfo::IsJumpToSub()
 		case CpuType::M32xMaster:
 		case CpuType::M32xSlave: return Sh2DisUtils::IsJumpToSub((uint16_t)GetFullOpCode<CpuType::M32xMaster>());
 		case CpuType::MdZ80: return SmsDisUtils::IsJumpToSub(GetOpCode());
+		case CpuType::Atari: return AtariDisUtils::IsJumpToSub(GetOpCode());
 	}
 
 	throw std::runtime_error("IsJumpToSub - Unsupported CPU type");
@@ -273,6 +279,7 @@ bool DisassemblyInfo::IsReturnInstruction()
 		case CpuType::M32xMaster:
 		case CpuType::M32xSlave: return Sh2DisUtils::IsReturnInstruction((uint16_t)GetFullOpCode<CpuType::M32xMaster>());
 		case CpuType::MdZ80: return SmsDisUtils::IsReturnInstruction(GetOpCode() | (GetOpSize() > 1 ? (GetByteCode()[1] << 8) : 0));
+		case CpuType::Atari: return AtariDisUtils::IsReturnInstruction(GetOpCode());
 	}
 
 	throw std::runtime_error("IsReturnInstruction - Unsupported CPU type");
@@ -315,6 +322,7 @@ bool DisassemblyInfo::IsUnconditionalJump()
 		case CpuType::M32xMaster:
 		case CpuType::M32xSlave: return Sh2DisUtils::IsUnconditionalJump((uint16_t)GetFullOpCode<CpuType::M32xMaster>());
 		case CpuType::MdZ80: return SmsDisUtils::IsUnconditionalJump(GetOpCode());
+		case CpuType::Atari: return AtariDisUtils::IsUnconditionalJump(GetOpCode());
 	}
 
 	throw std::runtime_error("IsUnconditionalJump - Unsupported CPU type");
@@ -346,6 +354,7 @@ bool DisassemblyInfo::IsJump()
 		case CpuType::M32xMaster:
 		case CpuType::M32xSlave: return Sh2DisUtils::IsConditionalJump((uint16_t)GetFullOpCode<CpuType::M32xMaster>());
 		case CpuType::MdZ80: return SmsDisUtils::IsConditionalJump(GetOpCode());
+		case CpuType::Atari: return AtariDisUtils::IsConditionalJump(GetOpCode());
 	}
 
 	throw std::runtime_error("IsJump - Unsupported CPU type");

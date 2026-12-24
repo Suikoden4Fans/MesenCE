@@ -22,7 +22,8 @@ enum class CheatType : uint8_t
 	SmsProActionReplay,
 	SmsGameGenie,
 	MdGameGenie,
-	MdProActionReplay
+	MdProActionReplay,
+	AtariCustom
 };
 
 struct InternalCheatCode
@@ -75,6 +76,8 @@ private:
 	optional<InternalCheatCode> ConvertFromSmsGameGenie(string code);
 	optional<InternalCheatCode> ConvertFromSmsProActionReplay(string code);
 
+	optional<InternalCheatCode> ConvertFromAtariCustomCode(string code);
+
 	vector<InternalCheatCode> ConvertFromMdGameGenie(string code);
 	vector<InternalCheatCode> ConvertFromMdProActionReplay(string code);
 	vector<InternalCheatCode> MakeMdWordCheat(CheatType type, uint32_t address, uint16_t value);
@@ -88,6 +91,7 @@ private:
 			case CpuType::Pce: return 13;
 			case CpuType::Sms: return 8;
 			case CpuType::MdM68k: return 16;
+			case CpuType::Atari: return 8;
 			default: throw std::runtime_error("unsupported cpu type");
 		}
 	}

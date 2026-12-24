@@ -79,6 +79,7 @@ Frame numbers are 1-based (entry `"1"` applies to the first emulated frame); por
 | SMS | UP DOWN LEFT RIGHT 1 2 PAUSE |
 | PC Engine | UP DOWN LEFT RIGHT RUN SELECT I II |
 | Mega Drive | UP DOWN LEFT RIGHT START A B C X Y Z MODE |
+| Atari 2600 | UP DOWN LEFT RIGHT FIRE (ports 1-2: joysticks), SELECT RESET BW LEFTA RIGHTA (port 7: the console's switches) |
 
 `#n` sets controller bit `n` directly for any device.
 

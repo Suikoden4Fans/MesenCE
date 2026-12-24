@@ -107,7 +107,9 @@ public static class OpCodeHelper
 
 	private static void InitNesDocumentation()
 	{
+		//The Atari consoles use the same 6502 instructions
 		InitDocumentation(CpuType.Nes, ReadDocumentationFile("NesDocumentation.json"));
+		InitDocumentation(CpuType.Atari, ReadDocumentationFile("NesDocumentation.json"));
 	}
 
 	private static void InitSnesDocumentation()

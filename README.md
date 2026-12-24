@@ -28,7 +28,7 @@
 > To build and test, see [CLAUDE.md](CLAUDE.md) (Nix dev shell + `mise` tasks); to contribute, see
 > [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Mesen is a multi-system emulator for Windows, Linux, and macOS. It supports NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine, SMS/Game Gear, WonderSwan (WS/WSC) and, in this fork, **Mega Drive / Genesis with the Sega CD and 32X add-ons**.
+Mesen is a multi-system emulator for Windows, Linux, and macOS. It supports NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine, SMS/Game Gear, WonderSwan (WS/WSC) and, in this fork, **Mega Drive / Genesis with the Sega CD and 32X add-ons** and the **Atari 2600**.
 
 ## Mega Drive / Genesis, Sega CD and 32X (this fork)
 
@@ -87,6 +87,26 @@ ROMs otherwise.
   [md-oracle-testing-strategy.md](docs/research/md-oracle-testing-strategy.md).
 - What is still missing compared with Genesis Plus GX, BlastEm and ares:
   [md-feature-parity.md](docs/research/md-feature-parity.md).
+
+## Atari (this fork)
+
+### Atari 2600
+
+Cartridge games (`.a26`, `.bin`, also in `.zip`/`.7z`).
+
+- **Emulation:** 6507 cycle by cycle (unofficial instructions and decimal mode included), TIA picture,
+  collisions and sound (ported from [Stella](https://stella-emu.github.io)), RIOT; NTSC, PAL, SECAM
+  and PAL60, detected for each game.
+- **Cartridges:** 2K, 4K and the bank switching types of commercial and homebrew games (F8, F6, F4 and
+  their Superchip versions, FA, E0, E7, FE, 3F, 3E, UA, CommaVid, DPC, Supercharger, and more),
+  detected from the ROM. Cartridges with an ARM processor (DPC+, CDF, BUS...) are not supported yet.
+- **Input:** joystick, paddles and driving controller (mouse or keys), keypad, and the console's
+  switches. The controller each game needs is selected by itself.
+- **Tools:** cheats, save states, rewind, movies, netplay, the debugger (breakpoints, assembler, trace
+  logger, code/data logger, memory with freeze, tile, palette and register viewers, event viewer), Lua.
+- **Settings:** Options → Atari.
+
+Every test, with its sources: [atari-verification-findings.md](docs/research/atari-verification-findings.md).
 
 MesenCE is a community-managed fork, created to maintain and expand this emulator into the future.
 

@@ -203,6 +203,7 @@ public class CommandLineHelper
 		result["SMS"] = GetSwichesForObject("sms.", typeof(SmsConfig));
 		result["WS"] = GetSwichesForObject("ws.", typeof(WsConfig));
 		result["CV"] = GetSwichesForObject("cv.", typeof(CvConfig));
+		result["Atari 2600"] = GetSwichesForObject("atari2600.", typeof(Atari2600Config));
 
 		return result;
 	}

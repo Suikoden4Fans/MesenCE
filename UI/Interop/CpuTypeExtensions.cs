@@ -25,6 +25,7 @@ namespace Mesen.Interop
 				CpuType.McdM68k => MemoryType.McdMemory,
 				CpuType.M32xMaster => MemoryType.M32xMasterMemory,
 				CpuType.M32xSlave => MemoryType.M32xSlaveMemory,
+				CpuType.Atari => MemoryType.AtariMemory,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -40,6 +41,7 @@ namespace Mesen.Interop
 				CpuType.Gba => MemoryType.GbaVideoRam,
 				CpuType.Ws => MemoryType.WsWorkRam,
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => MemoryType.MdVideoRam,
+				CpuType.Atari => MemoryType.AtariPrgRom,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -55,6 +57,7 @@ namespace Mesen.Interop
 				CpuType.Gba => MemoryType.GbaSpriteRam,
 				CpuType.Ws => MemoryType.None,
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => MemoryType.None,
+				CpuType.Atari => MemoryType.None,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -78,6 +81,7 @@ namespace Mesen.Interop
 				CpuType.MdM68k or CpuType.MdZ80 => MemoryType.MdPrgRom,
 				CpuType.McdM68k => MemoryType.McdPrgRam,
 				CpuType.M32xMaster or CpuType.M32xSlave => MemoryType.M32xSdram,
+				CpuType.Atari => MemoryType.AtariPrgRom,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -102,6 +106,7 @@ namespace Mesen.Interop
 				CpuType.MdZ80 => MemoryType.MdZ80Ram,
 				CpuType.McdM68k => MemoryType.McdPrgRam,
 				CpuType.M32xMaster or CpuType.M32xSlave => MemoryType.M32xSdram,
+				CpuType.Atari => MemoryType.AtariWorkRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -126,6 +131,7 @@ namespace Mesen.Interop
 				CpuType.MdZ80 => 4,
 				CpuType.McdM68k => 6,
 				CpuType.M32xMaster or CpuType.M32xSlave => 8,
+				CpuType.Atari => 4,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -150,6 +156,7 @@ namespace Mesen.Interop
 				CpuType.MdZ80 => 4,
 				CpuType.McdM68k => 6,
 				CpuType.M32xMaster or CpuType.M32xSlave => 2,
+				CpuType.Atari => 3,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -197,6 +204,7 @@ namespace Mesen.Interop
 				CpuType.McdM68k => DebuggerFlags.McdM68kDebuggerEnabled,
 				CpuType.M32xMaster => DebuggerFlags.M32xMasterDebuggerEnabled,
 				CpuType.M32xSlave => DebuggerFlags.M32xSlaveDebuggerEnabled,
+				CpuType.Atari => DebuggerFlags.AtariDebuggerEnabled,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -218,6 +226,7 @@ namespace Mesen.Interop
 				CpuType.Gba => ConsoleType.Gba,
 				CpuType.Ws => ConsoleType.Ws,
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => ConsoleType.Md,
+				CpuType.Atari => ConsoleType.Atari,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -231,6 +240,7 @@ namespace Mesen.Interop
 				case CpuType.Nes:
 				case CpuType.Pce:
 				case CpuType.Sms:
+				case CpuType.Atari:
 					return true;
 
 				default:
@@ -254,6 +264,7 @@ namespace Mesen.Interop
 				case CpuType.McdM68k:
 				case CpuType.M32xMaster:
 				case CpuType.M32xSlave:
+				case CpuType.Atari:
 					return true;
 
 				default:
@@ -282,6 +293,7 @@ namespace Mesen.Interop
 				case CpuType.Spc:
 				case CpuType.Nes:
 				case CpuType.Pce:
+				case CpuType.Atari:
 					return true;
 
 				default:
@@ -301,6 +313,7 @@ namespace Mesen.Interop
 				//TODOGBA - assembler support
 				CpuType.Ws => 0x90,
 				CpuType.MdZ80 => 0x00,
+				CpuType.Atari => 0xEA,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}

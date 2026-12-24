@@ -344,7 +344,7 @@ exec bin/nes-dma-regression bin/rom/dmc_oam_overlap.nes "$@"
 '''
 
 [tasks."test:savestate"]
-description = "Save-state round-trip check: NES, GB, SNES, SMS/GG, PCE, WS (mise run test:savestate -- [--warmup W] [--frames K] <roms|dir>)"
+description = "Save-state round-trip check: NES, GB, SNES, SMS/GG, PCE, WS, Atari 2600 (mise run test:savestate -- [--warmup W] [--frames K] <roms|dir>)"
 depends = ["core"]
 run = '''
 #!/usr/bin/env bash
@@ -547,6 +547,45 @@ lib=$(ls "$objdir"/MesenCore.* | head -1)
 clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/md-freeze-check/check.cpp "$lib" -pthread -o bin/md-freeze-check
 export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
 bin/md-freeze-check
+'''
+
+[tasks."test:m6502-cpu"]
+description = "Atari 6502 (Core/Shared/Processors/M6502) vs SingleStepTests 6502, incl. decimal mode and bus traces (mise run test:m6502-cpu -- [--details N] [opcode files...])"
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+data="$PWD/bin/SingleStepTests-6502"
+if [ ! -d "$data/6502" ]; then
+  git clone --depth 1 --filter=blob:none --sparse https://github.com/SingleStepTests/65x02.git "$data"
+  git -C "$data" sparse-checkout set 6502
+fi
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+mkdir -p bin
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/m6502-singlestep/singlestep.cpp "$lib" -pthread -o bin/m6502-singlestep
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+havePath=0
+for a in "$@"; do [ -e "$a" ] && havePath=1; done
+if [ $havePath -eq 0 ]; then set -- "$@" "$data/6502/v1"; fi
+exec bin/m6502-singlestep "$@"
+'''
+
+[tasks."test:atari2600"]
+description = "Atari 2600: 221 generated cartridges (tests/Atari/2600: pictures, sound, bank switching) vs the recorded results that match Stella, then controllers, switches, cheats, frozen memory and save states"
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+python3 tests/Atari/2600/gen.py bin/atari2600
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/atari-check/check.cpp "$lib" -pthread -o bin/atari-check
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/savestate-roundtrip/roundtrip.cpp "$lib" -pthread -o bin/savestate-roundtrip
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+bin/atari-check carts bin/atari2600 tests/Atari/2600/expected.txt
+bin/atari-check inputs bin/atari2600
+bin/savestate-roundtrip bin/atari2600
 '''
 
 [tasks."test:md-xarch"]

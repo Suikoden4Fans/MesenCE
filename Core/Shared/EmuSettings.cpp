@@ -37,6 +37,7 @@ void EmuSettings::CopySettings(EmuSettings& src)
 	SetGbaConfig(src._gba);
 	SetWsConfig(src._ws);
 	SetMdConfig(src._md);
+	SetAtari2600Config(src._atari2600);
 
 	_shader = src._shader;
 }
@@ -164,6 +165,14 @@ void EmuSettings::Serialize(Serializer& s)
 			SV(_md.Region);
 			SV(_md.Model);
 			SV(_md.RamPowerOnState);
+			break;
+
+		case ConsoleType::Atari:
+			SV(_atari2600.Port1.Type);
+			SV(_atari2600.Port2.Type);
+			SV(_atari2600.AutoDetectControllers);
+			SV(_atari2600.TvFormat);
+			SV(_atari2600.RamPowerOnState);
 			break;
 
 		default:
@@ -361,6 +370,16 @@ MdConfig& EmuSettings::GetMdConfig()
 	return _md;
 }
 
+void EmuSettings::SetAtari2600Config(Atari2600Config& config)
+{
+	_atari2600 = config;
+}
+
+Atari2600Config& EmuSettings::GetAtari2600Config()
+{
+	return _atari2600;
+}
+
 void EmuSettings::SetGameConfig(GameConfig& config)
 {
 	_game = config;
@@ -520,6 +539,8 @@ OverscanDimensions EmuSettings::GetOverscan()
 				return _emu->GetRegion() == ConsoleRegion::Ntsc ? _sms.NtscOverscan : _sms.PalOverscan;
 			}
 
+		case ConsoleType::Atari: return _emu->GetRegion() == ConsoleRegion::Ntsc ? _atari2600.NtscOverscan : _atari2600.PalOverscan;
+
 		case ConsoleType::Gameboy:
 		case ConsoleType::Gba:
 		case ConsoleType::Ws:
@@ -553,6 +574,15 @@ double EmuSettings::GetAspectRatio(ConsoleRegion region, FrameInfo baseFrameSize
 {
 	double screenAspectRatio = (double)baseFrameSize.Width / baseFrameSize.Height;
 
+	//Width of a pixel (relative to its height) on NTSC and PAL TVs
+	double ntscPixelRatio = 8.0 / 7.0;
+	double palPixelRatio = 11.0 / 8.0;
+	if(_emu->GetConsoleType() == ConsoleType::Atari) {
+		//320 pixels per line, output 4/3 as fast as most other consoles' 256
+		ntscPixelRatio = 6.0 / 7.0;
+		palPixelRatio = 1.04;
+	}
+
 	switch(_video.AspectRatio) {
 		case VideoAspectRatio::NoStretching: return screenAspectRatio;
 
@@ -565,10 +595,10 @@ double EmuSettings::GetAspectRatio(ConsoleRegion region, FrameInfo baseFrameSize
 				//GG has a 6:5 PAR
 				return screenAspectRatio * (6.0 / 5.0);
 			}
-			return screenAspectRatio * ((region == ConsoleRegion::Pal || region == ConsoleRegion::Dendy) ? (11.0 / 8.0) : (8.0 / 7.0));
+			return screenAspectRatio * ((region == ConsoleRegion::Pal || region == ConsoleRegion::Dendy) ? palPixelRatio : ntscPixelRatio);
 
-		case VideoAspectRatio::NTSC: return screenAspectRatio * 8.0 / 7.0;
-		case VideoAspectRatio::PAL: return screenAspectRatio * 11.0 / 8.0;
+		case VideoAspectRatio::NTSC: return screenAspectRatio * ntscPixelRatio;
+		case VideoAspectRatio::PAL: return screenAspectRatio * palPixelRatio;
 
 		case VideoAspectRatio::Standard: return 4.0 / 3.0;
 		case VideoAspectRatio::Widescreen: return 16.0 / 9.0;

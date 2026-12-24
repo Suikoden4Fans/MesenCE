@@ -123,6 +123,7 @@ namespace Mesen.Interop
 				CpuType.Gba => GetPpuState<GbaPpuState>(cpuType),
 				CpuType.Ws => GetPpuState<WsPpuState>(cpuType),
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => GetPpuState<MdVdpState>(cpuType),
+				CpuType.Atari => GetPpuState<AtariTiaState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -146,6 +147,7 @@ namespace Mesen.Interop
 				CpuType.Gba => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.Ws => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
+				CpuType.Atari => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -383,6 +385,14 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern DebugPaletteInfo GetPaletteInfo(CpuType cpuType, GetPaletteInfoOptions options = new());
 		[DllImport(DllPath)] public static extern void SetPaletteColor(CpuType cpuType, int colorIndex, UInt32 color);
 
+		[DllImport(DllPath)] private static extern void GetAtariPalette(AtariTvSystem tvSystem, [In, Out] UInt32[] palette);
+		public static UInt32[] GetAtariPalette(AtariTvSystem tvSystem)
+		{
+			UInt32[] palette = new UInt32[256];
+			DebugApi.GetAtariPalette(tvSystem, palette);
+			return palette;
+		}
+
 		[DllImport(DllPath)] public static extern int GetTilePixel(AddressInfo tileAddress, TileFormat format, int x, int y);
 		[DllImport(DllPath)] public static extern void SetTilePixel(AddressInfo tileAddress, TileFormat format, int x, int y, int color);
 
@@ -413,6 +423,7 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern void SetEventViewerConfig(CpuType cpuType, InteropSmsEventViewerConfig config);
 		[DllImport(DllPath)] public static extern void SetEventViewerConfig(CpuType cpuType, InteropWsEventViewerConfig config);
 		[DllImport(DllPath)] public static extern void SetEventViewerConfig(CpuType cpuType, InteropMdEventViewerConfig config);
+		[DllImport(DllPath)] public static extern void SetEventViewerConfig(CpuType cpuType, InteropAtariEventViewerConfig config);
 
 		[DllImport(DllPath, EntryPoint = "GetEventViewerEvent")] private static extern DebugEventInfo GetEventViewerEventWrapper(CpuType cpuType, UInt16 scanline, UInt16 cycle);
 		public static DebugEventInfo? GetEventViewerEvent(CpuType cpuType, UInt16 scanline, UInt16 cycle)
@@ -564,6 +575,7 @@ namespace Mesen.Interop
 				CpuType.McdM68k => state is MdM68kState,
 				CpuType.M32xMaster or CpuType.M32xSlave => state is M32xSh2State,
 				CpuType.MdZ80 => state is SmsCpuState,
+				CpuType.Atari => state is AtariCpuState,
 				_ => false
 			};
 		}
@@ -579,6 +591,7 @@ namespace Mesen.Interop
 				ConsoleType.Gba => state is GbaPpuState,
 				ConsoleType.Ws => state is WsPpuState,
 				ConsoleType.Md => state is MdVdpState,
+				ConsoleType.Atari => state is AtariTiaState,
 				_ => false
 			};
 		}
@@ -613,6 +626,7 @@ namespace Mesen.Interop
 		McdMemory,
 		M32xMasterMemory,
 		M32xSlaveMemory,
+		AtariMemory,
 
 		SnesPrgRom,
 		SnesWorkRam,
@@ -719,6 +733,10 @@ namespace Mesen.Interop
 		M32xFrameBuffer,
 		M32xPalette,
 		M32xBootRom,
+
+		AtariPrgRom,
+		AtariWorkRam,
+		AtariCartRam,
 
 		None,
 	}
@@ -1059,6 +1077,28 @@ namespace Mesen.Interop
 		public InteropEventViewerCategoryCfg MarkedBreakpoints;
 		public InteropEventViewerCategoryCfg VdpWrite;
 		public InteropEventViewerCategoryCfg VdpRead;
+		[MarshalAs(UnmanagedType.I1)] public bool ShowPreviousFrameEvents;
+	}
+
+	//Mirrors AtariEventViewerConfig in Core/Atari/Debugger/AtariEventManager.h
+	[StructLayout(LayoutKind.Sequential)]
+	public class InteropAtariEventViewerConfig
+	{
+		public InteropEventViewerCategoryCfg Irq;
+		public InteropEventViewerCategoryCfg Nmi;
+		public InteropEventViewerCategoryCfg MarkedBreakpoints;
+
+		public InteropEventViewerCategoryCfg TiaSyncWrite;
+		public InteropEventViewerCategoryCfg TiaColorWrite;
+		public InteropEventViewerCategoryCfg TiaPlayfieldWrite;
+		public InteropEventViewerCategoryCfg TiaObjectWrite;
+		public InteropEventViewerCategoryCfg TiaPositionWrite;
+		public InteropEventViewerCategoryCfg TiaAudioWrite;
+		public InteropEventViewerCategoryCfg TiaRead;
+
+		public InteropEventViewerCategoryCfg RiotWrite;
+		public InteropEventViewerCategoryCfg RiotRead;
+
 		[MarshalAs(UnmanagedType.I1)] public bool ShowPreviousFrameEvents;
 	}
 
@@ -1608,7 +1648,8 @@ namespace Mesen.Interop
 		MdZ80,
 		McdM68k,
 		M32xMaster,
-		M32xSlave
+		M32xSlave,
+		Atari
 	}
 
 	public enum StepType

@@ -158,6 +158,12 @@ namespace Mesen.Interop
 				case MemoryType.M32xSlaveMemory:
 					return CpuType.M32xSlave;
 
+				case MemoryType.AtariMemory:
+				case MemoryType.AtariPrgRom:
+				case MemoryType.AtariWorkRam:
+				case MemoryType.AtariCartRam:
+					return CpuType.Atari;
+
 				default:
 					throw new NotImplementedException("Unsupported cpu type");
 			}
@@ -280,6 +286,7 @@ namespace Mesen.Interop
 				case MemoryType.McdMemory:
 				case MemoryType.M32xMasterMemory:
 				case MemoryType.M32xSlaveMemory:
+				case MemoryType.AtariMemory:
 					return true;
 			}
 			return false;
@@ -310,6 +317,7 @@ namespace Mesen.Interop
 				case MemoryType.MdTmssRom:
 				case MemoryType.McdBios:
 				case MemoryType.M32xBootRom:
+				case MemoryType.AtariPrgRom:
 					return true;
 			}
 			return false;
@@ -400,6 +408,13 @@ namespace Mesen.Interop
 				case MemoryType.M32xSlaveMemory:
 				case MemoryType.M32xSdram:
 					return true;
+
+				//Atari
+				case MemoryType.AtariMemory:
+				case MemoryType.AtariPrgRom:
+				case MemoryType.AtariWorkRam:
+				case MemoryType.AtariCartRam:
+					return true;
 			}
 
 			return false;
@@ -426,6 +441,7 @@ namespace Mesen.Interop
 				case MemoryType.McdMemory:
 				case MemoryType.M32xMasterMemory:
 				case MemoryType.M32xSlaveMemory:
+				case MemoryType.AtariMemory:
 					return true;
 			}
 
@@ -461,6 +477,8 @@ namespace Mesen.Interop
 				case MemoryType.WsPrgRom:
 				case MemoryType.MdMemory:
 				case MemoryType.MdPrgRom:
+				case MemoryType.AtariMemory:
+				case MemoryType.AtariPrgRom:
 					return true;
 
 				case MemoryType.NesPpuMemory:
@@ -503,13 +521,17 @@ namespace Mesen.Interop
 
 		public static bool SupportsFreezeAddress(this MemoryType memType)
 		{
-			return memType == MemoryType.MdWorkRam || (memType.IsRelativeMemory() && !memType.IsPpuMemory());
+			return memType == MemoryType.MdWorkRam || memType == MemoryType.AtariWorkRam || (memType.IsRelativeMemory() && !memType.IsPpuMemory());
 		}
 
 		//Addresses are frozen by CPU address: returns the CPU address of the memory type's first byte
 		public static uint GetFreezeAddressOffset(this MemoryType memType)
 		{
-			return memType == MemoryType.MdWorkRam ? 0xFF0000u : 0;
+			return memType switch {
+				MemoryType.MdWorkRam => 0xFF0000u,
+				MemoryType.AtariWorkRam => 0x80,
+				_ => 0
+			};
 		}
 
 		public static string GetShortName(this MemoryType memType)
@@ -647,6 +669,11 @@ namespace Mesen.Interop
 				MemoryType.M32xFrameBuffer => "FB",
 				MemoryType.M32xPalette => "PAL",
 				MemoryType.M32xBootRom => "BOOT",
+
+				MemoryType.AtariMemory => "CPU",
+				MemoryType.AtariPrgRom => "ROM",
+				MemoryType.AtariWorkRam => "RAM",
+				MemoryType.AtariCartRam => "CRAM",
 
 				MemoryType.None => "n/a",
 

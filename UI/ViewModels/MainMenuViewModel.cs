@@ -594,6 +594,10 @@ namespace Mesen.ViewModels
 					OnClick = () => OpenConfig(wnd, ConfigWindowTab.Md)
 				},
 				new MainMenuAction() {
+					ActionType = ActionType.Atari,
+					OnClick = () => OpenConfig(wnd, ConfigWindowTab.Atari)
+				},
+				new MainMenuAction() {
 					ActionType = ActionType.OtherConsoles,
 					OnClick = () => OpenConfig(wnd, ConfigWindowTab.OtherConsoles)
 				},
@@ -657,6 +661,7 @@ namespace Mesen.ViewModels
 					ConsoleType.Snes => ConfigManager.Config.Snes.Region == region,
 					ConsoleType.Nes => ConfigManager.Config.Nes.Region == region,
 					ConsoleType.Md => ConfigManager.Config.Md.Region == region,
+					ConsoleType.Atari => ConfigManager.Config.Atari2600.TvFormat == GetAtari2600TvFormat(region),
 					ConsoleType.Sms => (
 						MainWindow.RomInfo.Format switch {
 							RomFormat.ColecoVision => ConfigManager.Config.Cv.Region,
@@ -684,6 +689,11 @@ namespace Mesen.ViewModels
 							ConfigManager.Config.Md.ApplyConfig();
 							break;
 
+						case ConsoleType.Atari:
+							ConfigManager.Config.Atari2600.TvFormat = GetAtari2600TvFormat(region);
+							ConfigManager.Config.Atari2600.ApplyConfig();
+							break;
+
 						case ConsoleType.Sms:
 							switch(MainWindow.RomInfo.Format) {
 								default: case RomFormat.Sms: ConfigManager.Config.Sms.Region = region; break;
@@ -698,6 +708,15 @@ namespace Mesen.ViewModels
 							break;
 					}
 				}
+			};
+		}
+
+		private static Atari2600TvFormat GetAtari2600TvFormat(ConsoleRegion region)
+		{
+			return region switch {
+				ConsoleRegion.Ntsc => Atari2600TvFormat.Ntsc,
+				ConsoleRegion.Pal => Atari2600TvFormat.Pal,
+				_ => Atari2600TvFormat.Auto
 			};
 		}
 
@@ -1117,7 +1136,7 @@ namespace Mesen.ViewModels
 				new ContextMenuAction() {
 					ActionType = ActionType.OpenTilemapViewer,
 					Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.OpenTilemapViewer),
-					IsEnabled = () => IsGameRunning,
+					IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType.HasTilemapsAndSprites(),
 					OnClick = () => DebugWindowManager.OpenDebugWindow(() => new TilemapViewerWindow(MainWindow.RomInfo.ConsoleType.GetMainCpuType()))
 				},
 				new ContextMenuAction() {
@@ -1129,7 +1148,7 @@ namespace Mesen.ViewModels
 				new ContextMenuAction() {
 					ActionType = ActionType.OpenSpriteViewer,
 					Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.OpenSpriteViewer),
-					IsEnabled = () => IsGameRunning,
+					IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType.HasTilemapsAndSprites(),
 					OnClick = () => DebugWindowManager.OpenDebugWindow(() => new SpriteViewerWindow(MainWindow.RomInfo.ConsoleType.GetMainCpuType()))
 				},
 				new ContextMenuAction() {

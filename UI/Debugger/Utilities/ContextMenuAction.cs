@@ -683,6 +683,8 @@ namespace Mesen.Debugger.Utilities
 		Ws,
 		[IconFile("MdIcon")]
 		Md,
+		[IconFile("AtariIcon")]
+		Atari,
 		[IconFile("Drive")]
 		OtherConsoles,
 		[IconFile("MediaPause")]

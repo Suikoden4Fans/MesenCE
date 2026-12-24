@@ -16,6 +16,7 @@ class SmsConsole;
 class GbaConsole;
 class WsConsole;
 class MdConsole;
+class AtariConsole;
 class Emulator;
 class Debugger;
 
@@ -44,6 +45,7 @@ private:
 	GbaConsole* _gbaConsole = nullptr;
 	WsConsole* _wsConsole = nullptr;
 	MdConsole* _mdConsole = nullptr;
+	AtariConsole* _atariConsole = nullptr;
 	BaseCartridge* _cartridge = nullptr;
 	Debugger* _debugger = nullptr;
 	bool _isMemorySupported[DebugUtilities::GetMemoryTypeCount()] = {};

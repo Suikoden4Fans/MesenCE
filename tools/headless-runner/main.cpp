@@ -49,6 +49,8 @@
 #include "Utilities/VirtualFile.h"
 #include "Utilities/magic_enum.hpp"
 #include "MD/MdConsole.h"
+#include "Atari/AtariConsole.h"
+#include "Atari/AtariCpu.h"
 #include "MD/MdApu.h"
 #include "MD/MdM68k.h"
 #include "MD/MdEeprom.h"
@@ -109,6 +111,8 @@ static int ButtonBit(ConsoleType console, const string& rawName)
 	static const std::map<string, int> sms = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "1", 4 }, { "2", 5 }, { "PAUSE", 6 } };
 	static const std::map<string, int> pce = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "RUN", 4 }, { "SELECT", 5 }, { "I", 6 }, { "II", 7 } };
 	static const std::map<string, int> md = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "START", 4 }, { "A", 5 }, { "B", 6 }, { "C", 7 }, { "X", 8 }, { "Y", 9 }, { "Z", 10 }, { "MODE", 11 } };
+	//Joystick (ports 1-2), then the console's switches (port 7)
+	static const std::map<string, int> atari = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "FIRE", 4 }, { "SELECT", 0 }, { "RESET", 1 }, { "BW", 2 }, { "LEFTA", 3 }, { "RIGHTA", 4 } };
 	const std::map<string, int>* table = nullptr;
 	switch(console) {
 		case ConsoleType::Nes:
@@ -117,6 +121,7 @@ static int ButtonBit(ConsoleType console, const string& rawName)
 		case ConsoleType::Sms: table = &sms; break;
 		case ConsoleType::PcEngine: table = &pce; break;
 		case ConsoleType::Md: table = &md; break;
+		case ConsoleType::Atari: table = &atari; break;
 		default: break;
 	}
 	if(table) {
@@ -304,6 +309,12 @@ static void ConfigureDeterministic(EmuSettings* settings, ConsoleRegion region)
 	md.Port1.Type = ControllerType::MdController6Buttons;
 	md.Port2.Type = ControllerType::MdController6Buttons;
 
+	auto& atari = settings->GetAtari2600Config();
+	atari.TvFormat = region == ConsoleRegion::Pal ? Atari2600TvFormat::Pal : (region == ConsoleRegion::Auto ? Atari2600TvFormat::Auto : Atari2600TvFormat::Ntsc);
+	atari.RamPowerOnState = RamState::AllZeros;
+	atari.Port1.Type = ControllerType::AtariJoystick;
+	atari.Port2.Type = ControllerType::AtariJoystick;
+
 	auto& prefs = settings->GetPreferences();
 	prefs.DisableGameSelectionScreen = true;
 	prefs.DisableOsd = true;
@@ -423,6 +434,8 @@ public:
 				if(md->GetMcd()) {
 					subPc = md->GetMcd()->GetCpu().GetState().PC;
 				}
+			} else if(AtariConsole* atari = dynamic_cast<AtariConsole*>(_emu.GetConsole().get())) {
+				pc = atari->GetCpu()->GetState().PC;
 			}
 			char buf[64];
 			snprintf(buf, sizeof(buf), "%u %llx %d %x %x", frame, (unsigned long long)_emu.GetMasterClock(), control && control->WasInputRead() ? 1 : 0, pc, subPc);

@@ -412,6 +412,13 @@ namespace Mesen.Debugger.ViewModels
 					};
 					break;
 
+				case CpuType.Atari:
+					//Nothing to show: only used when an Atari game is loaded while the window is already open
+					Tabs = new() {
+						new() { Title = "", Layer = 0 }
+					};
+					break;
+
 				default:
 					throw new Exception("unsupported cpu type");
 			}

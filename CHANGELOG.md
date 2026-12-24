@@ -4,6 +4,23 @@ Changes in this fork (bgyss/MesenCE) since upstream MesenCE 2.2.1. Each entry li
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
+## Unreleased
+
+### New: Atari 2600
+
+- A new console core: 6507 (cycle by cycle, 2.56M SingleStepTests), TIA and RIOT, for NTSC, PAL, SECAM
+  and PAL60 games; 47 variants of bank switching, the DPC chip and the Supercharger; joystick, paddles,
+  driving controller and keypad, selected for each game; the debugger, cheats, save states, rewind,
+  movies, netplay and Lua. The TIA, the cartridge types and their detection are ported from Stella.
+- Checked against Stella frame by frame (picture, RAM and every sound sample) on generated cartridges:
+  [atari-verification-findings.md](docs/research/atari-verification-findings.md).
+
+### New
+
+- Zipped Mega Drive games open.
+- "Save As Uncompressed" and "Load As Uncompressed" for save states.
+- Freeze and unfreeze for the Mega Drive's Work RAM in the memory viewer.
+
 ## 2.2.1-fork.1 (2026-11-24)
 
 The first release of this fork. Compared with upstream MesenCE 2.2.1 it adds three systems and

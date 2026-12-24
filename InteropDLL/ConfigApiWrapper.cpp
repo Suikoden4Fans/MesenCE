@@ -75,6 +75,11 @@ extern "C"
 		_emu->GetSettings()->SetMdConfig(config);
 	}
 
+	DllExport void __stdcall SetAtari2600Config(Atari2600Config config)
+	{
+		_emu->GetSettings()->SetAtari2600Config(config);
+	}
+
 	DllExport void __stdcall SetWsConfig(WsConfig config)
 	{
 		_emu->GetSettings()->SetWsConfig(config);

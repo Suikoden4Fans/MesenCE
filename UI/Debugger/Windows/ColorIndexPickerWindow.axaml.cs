@@ -56,6 +56,10 @@ namespace Mesen.Debugger.Windows
 					ColumnCount = 8;
 					break;
 
+				case CpuType.Atari:
+					Palette = DebugApi.GetAtariPalette(DebugApi.GetConsoleState<AtariState>(ConsoleType.Atari).TvSystem);
+					break;
+
 				default:
 					throw new NotImplementedException();
 			}

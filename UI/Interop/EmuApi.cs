@@ -182,7 +182,9 @@ namespace Mesen.Interop
 
 		Ws,
 
-		Md
+		Md,
+
+		Atari2600
 	}
 
 	public enum ConsoleType
@@ -195,6 +197,7 @@ namespace Mesen.Interop
 		Gba = 5,
 		Ws = 6,
 		Md = 7,
+		Atari = 8,
 	}
 
 	public enum ByteCodeFormat
@@ -348,7 +351,8 @@ namespace Mesen.Interop
 		SmsProActionReplay,
 		SmsGameGenie,
 		MdGameGenie,
-		MdProActionReplay
+		MdProActionReplay,
+		AtariCustom
 	}
 
 	public static class CheatTypeExtensions
@@ -362,6 +366,7 @@ namespace Mesen.Interop
 				CheatType.PceRaw or CheatType.PceAddress => CpuType.Pce,
 				CheatType.SmsGameGenie or CheatType.SmsProActionReplay => CpuType.Sms,
 				CheatType.MdGameGenie or CheatType.MdProActionReplay => CpuType.MdM68k,
+				CheatType.AtariCustom => CpuType.Atari,
 				_ => throw new NotImplementedException("unsupported cheat type")
 			};
 		}

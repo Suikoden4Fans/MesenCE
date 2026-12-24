@@ -74,6 +74,9 @@ namespace Mesen.Config
 				m.R = InputApi.GetKeyCode("O");
 				m.Select = InputApi.GetKeyCode("N");
 				m.Start = InputApi.GetKeyCode("M");
+			} else if(type == ControllerType.AtariJoystick) {
+				m.B = 0;
+				m.TurboA = InputApi.GetKeyCode("J");
 			} else {
 				m.TurboA = InputApi.GetKeyCode(";");
 				m.TurboB = InputApi.GetKeyCode("M");
@@ -152,6 +155,9 @@ namespace Mesen.Config
 				m.R = InputApi.GetKeyCode("E");
 				m.Select = InputApi.GetKeyCode("R");
 				m.Start = InputApi.GetKeyCode("F");
+			} else if(type == ControllerType.AtariJoystick) {
+				m.B = 0;
+				m.TurboA = InputApi.GetKeyCode("A");
 			} else {
 				m.TurboA = InputApi.GetKeyCode("X");
 				m.TurboB = InputApi.GetKeyCode("Z");
@@ -209,6 +215,12 @@ namespace Mesen.Config
 				m.Y = InputApi.GetKeyCode(prefix + "L1");
 				m.L = InputApi.GetKeyCode(prefix + "Y");
 				m.R = InputApi.GetKeyCode(prefix + "R1");
+			} else if(type == ControllerType.AtariJoystick) {
+				m.A = InputApi.GetKeyCode(prefix + "A");
+				m.B = 0;
+				m.TurboA = InputApi.GetKeyCode(prefix + "X");
+				m.Select = 0;
+				m.Start = 0;
 			} else {
 				m.TurboA = InputApi.GetKeyCode(prefix + (altLayout ? "B" : "Y"));
 				m.TurboB = InputApi.GetKeyCode(prefix + (altLayout ? "Y" : "X"));
@@ -263,6 +275,12 @@ namespace Mesen.Config
 				m.Y = InputApi.GetKeyCode(prefix + "But5");
 				m.L = InputApi.GetKeyCode(prefix + "But4");
 				m.R = InputApi.GetKeyCode(prefix + "But6");
+			} else if(type == ControllerType.AtariJoystick) {
+				m.A = InputApi.GetKeyCode(prefix + "But2");
+				m.B = 0;
+				m.TurboA = InputApi.GetKeyCode(prefix + "But1");
+				m.Select = 0;
+				m.Start = 0;
 			} else {
 				m.TurboA = InputApi.GetKeyCode(prefix + (altLayout ? "But3" : "But4"));
 				m.TurboB = InputApi.GetKeyCode(prefix + (altLayout ? "But4" : "But1"));

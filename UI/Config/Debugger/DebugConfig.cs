@@ -101,6 +101,9 @@ namespace Mesen.Config
 
 				WsBreakOnUndefinedOpCode = Debugger.Ws.BreakOnUndefinedOpCode,
 
+				AtariBreakOnBrk = Debugger.Atari.BreakOnBrk,
+				AtariBreakOnUnofficialOpCode = Debugger.Atari.BreakOnUnofficialOpCode,
+
 				ScriptAllowIoOsAccess = ScriptWindow.AllowIoOsAccess,
 				ScriptAllowNetworkAccess = ScriptWindow.AllowNetworkAccess,
 				ScriptTimeout = ScriptWindow.ScriptTimeout
@@ -172,6 +175,9 @@ namespace Mesen.Config
 		public GbaDisassemblyMode GbaDisMode;
 
 		[MarshalAs(UnmanagedType.I1)] public bool WsBreakOnUndefinedOpCode;
+
+		[MarshalAs(UnmanagedType.I1)] public bool AtariBreakOnBrk;
+		[MarshalAs(UnmanagedType.I1)] public bool AtariBreakOnUnofficialOpCode;
 
 		[MarshalAs(UnmanagedType.I1)] public bool ScriptAllowIoOsAccess;
 		[MarshalAs(UnmanagedType.I1)] public bool ScriptAllowNetworkAccess;

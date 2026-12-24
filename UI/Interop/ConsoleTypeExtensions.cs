@@ -15,6 +15,7 @@ namespace Mesen.Interop
 				ConsoleType.Gba => CpuType.Gba,
 				ConsoleType.Ws => CpuType.Ws,
 				ConsoleType.Md => CpuType.MdM68k,
+				ConsoleType.Atari => CpuType.Atari,
 				_ => throw new Exception("Invalid type")
 			};
 		}
@@ -26,6 +27,12 @@ namespace Mesen.Interop
 				ConsoleType.Ws => false,
 				_ => true
 			};
+		}
+
+		public static bool HasTilemapsAndSprites(this ConsoleType type)
+		{
+			//These consoles have no tile maps or sprite tables: games draw the objects line by line
+			return type != ConsoleType.Atari;
 		}
 	}
 }

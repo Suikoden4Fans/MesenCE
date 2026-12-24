@@ -33,6 +33,7 @@ namespace Mesen.Debugger.ViewModels
 		public bool HasShoulderButtons { get; }
 		public bool HasSelectButton { get; }
 		public bool HasStartButton { get; }
+		public bool HasButtonB { get; }
 
 		[Obsolete("For designer only")]
 		public ControllerInputViewModel() : this(ConsoleType.Ws, 0) { }
@@ -43,8 +44,9 @@ namespace Mesen.Debugger.ViewModels
 			IsSnes = consoleType == ConsoleType.Snes;
 			IsWs = consoleType == ConsoleType.Ws;
 			HasShoulderButtons = consoleType == ConsoleType.Snes || consoleType == ConsoleType.Gba;
-			HasSelectButton = consoleType != ConsoleType.Sms;
-			HasStartButton = consoleType != ConsoleType.Sms || index == 0;
+			HasSelectButton = consoleType != ConsoleType.Sms && consoleType != ConsoleType.Atari;
+			HasStartButton = (consoleType != ConsoleType.Sms || index == 0) && consoleType != ConsoleType.Atari;
+			HasButtonB = consoleType != ConsoleType.Atari;
 			ViewHeight = consoleType != ConsoleType.Ws ? (HasShoulderButtons ? 34 : 30) : 64;
 
 			if(Design.IsDesignMode) {

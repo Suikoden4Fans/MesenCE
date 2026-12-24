@@ -109,6 +109,8 @@ namespace Mesen.Debugger.ViewModels
 				_state = DebugApi.GetConsoleState<WsState>(ConsoleType.Ws);
 			} else if(_romInfo.ConsoleType == ConsoleType.Md) {
 				_state = DebugApi.GetConsoleState<MdState>(ConsoleType.Md);
+			} else if(_romInfo.ConsoleType == ConsoleType.Atari) {
+				_state = DebugApi.GetConsoleState<AtariState>(ConsoleType.Atari);
 			}
 
 			Dispatcher.UIThread.Post(() => {
@@ -141,6 +143,8 @@ namespace Mesen.Debugger.ViewModels
 				tabs = GbaRegisterViewer.GetTabs(ref gbaState);
 			} else if(lastState is WsState wsState) {
 				tabs = WsRegisterViewer.GetTabs(ref wsState);
+			} else if(lastState is AtariState atariState) {
+				tabs = AtariRegisterViewer.GetTabs(ref atariState);
 			}
 
 			foreach(RegisterViewerTab tab in tabs) {

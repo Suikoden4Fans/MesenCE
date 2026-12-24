@@ -34,6 +34,8 @@ enum class RomFormat
 	Ws,
 
 	Md,
+
+	Atari2600,
 };
 
 struct DipSwitchInfo

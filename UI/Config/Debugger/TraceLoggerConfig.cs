@@ -39,6 +39,7 @@ namespace Mesen.Config
 		[ObservableProperty] public partial TraceLoggerCpuConfig McdM68kConfig { get; set; } = new();
 		[ObservableProperty] public partial TraceLoggerCpuConfig M32xMasterConfig { get; set; } = new();
 		[ObservableProperty] public partial TraceLoggerCpuConfig M32xSlaveConfig { get; set; } = new();
+		[ObservableProperty] public partial TraceLoggerCpuConfig AtariConfig { get; set; } = new();
 
 		public TraceLoggerConfig()
 		{
@@ -65,6 +66,7 @@ namespace Mesen.Config
 				CpuType.McdM68k => McdM68kConfig,
 				CpuType.M32xMaster => M32xMasterConfig,
 				CpuType.M32xSlave => M32xSlaveConfig,
+				CpuType.Atari => AtariConfig,
 				_ => throw new NotImplementedException("Unsupport cpu type")
 			};
 		}

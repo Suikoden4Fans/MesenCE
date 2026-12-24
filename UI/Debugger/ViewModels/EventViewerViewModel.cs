@@ -250,6 +250,7 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Gba => Config.GbaConfig,
 				CpuType.Ws => Config.WsConfig,
 				CpuType.MdM68k => Config.MdConfig,
+				CpuType.Atari => Config.AtariConfig,
 				_ => throw new Exception("Invalid cpu type")
 			};
 		}
@@ -322,6 +323,7 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Gba => new PixelPoint(evt.Cycle, evt.Scanline * 4),
 				CpuType.Ws => new PixelPoint(evt.Cycle * 2, evt.Scanline * 2),
 				CpuType.MdM68k => new PixelPoint(evt.Cycle / 4, evt.Scanline * 2),
+				CpuType.Atari => new PixelPoint(evt.Cycle * 2, evt.Scanline * 2),
 				_ => throw new Exception("Invalid cpu type")
 			};
 		}
@@ -379,6 +381,7 @@ namespace Mesen.Debugger.ViewModels
 					break;
 
 				case CpuType.Ws:
+				case CpuType.Atari:
 					result.X = p.X / 2 * 2;
 					xPos = result.X / 2;
 					yPos = result.Y / 2;
@@ -418,6 +421,8 @@ namespace Mesen.Debugger.ViewModels
 				DebugApi.SetEventViewerConfig(CpuType, wsCfg.ToInterop());
 			} else if(ConsoleConfig is MdEventViewerConfig mdCfg) {
 				DebugApi.SetEventViewerConfig(CpuType, mdCfg.ToInterop());
+			} else if(ConsoleConfig is AtariEventViewerConfig atariCfg) {
+				DebugApi.SetEventViewerConfig(CpuType, atariCfg.ToInterop());
 			}
 		}
 

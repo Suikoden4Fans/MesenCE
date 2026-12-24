@@ -29,6 +29,8 @@
 #include "MD/Mcd/McdUnit.h"
 #include "MD/M32x/M32xUnit.h"
 #include "WS/WsMemoryManager.h"
+#include "Atari/AtariConsole.h"
+#include "Atari/AtariMemoryManager.h"
 #include "Shared/Video/VideoDecoder.h"
 #include "Debugger/DebugTypes.h"
 #include "Debugger/DebugBreakHelper.h"
@@ -62,6 +64,8 @@ MemoryDumper::MemoryDumper(Debugger* debugger)
 		_wsConsole = ws;
 	} else if(MdConsole* md = dynamic_cast<MdConsole*>(console)) {
 		_mdConsole = md;
+	} else if(AtariConsole* atari = dynamic_cast<AtariConsole*>(console)) {
+		_atariConsole = atari;
 	}
 
 	for(int i = 0; i < DebugUtilities::GetMemoryTypeCount(); i++) {
@@ -115,6 +119,7 @@ uint32_t MemoryDumper::GetMemorySize(MemoryType type)
 		case MemoryType::McdMemory: return 0x1000000;
 		case MemoryType::M32xMasterMemory:
 		case MemoryType::M32xSlaveMemory: return M32xUnit::Sh2DebugSpaceSize;
+		case MemoryType::AtariMemory: return 0x10000;
 		case MemoryType::SnesRegister: return 0x10000;
 		case MemoryType::SmsPort: return 0x100;
 		case MemoryType::WsPort: return 0x10000;
@@ -249,6 +254,16 @@ void MemoryDumper::GetMemoryState(MemoryType type, uint8_t* buffer)
 			break;
 		}
 
+		case MemoryType::AtariMemory: {
+			if(_atariConsole) {
+				AtariMemoryManager* memManager = _atariConsole->GetMemoryManager();
+				for(int i = 0; i <= 0xFFFF; i++) {
+					buffer[i] = memManager->DebugRead(i);
+				}
+			}
+			break;
+		}
+
 		case MemoryType::WsMemory: {
 			if(_wsConsole) {
 				WsMemoryManager* memManager = _wsConsole->GetMemoryManager();
@@ -324,6 +339,7 @@ void MemoryDumper::InternalSetMemoryValues(MemoryType originalMemoryType, uint32
 					_mdConsole->GetM32x()->ShDebugWrite(address, value);
 				}
 				break;
+			case MemoryType::AtariMemory: _atariConsole->GetMemoryManager()->DebugWrite(address, value); break;
 			case MemoryType::SpcDspRegisters: _spc->DebugWriteDspReg(address, value); break;
 
 			default:
@@ -431,6 +447,7 @@ uint8_t MemoryDumper::InternalGetMemoryValue(MemoryType memoryType, uint32_t add
 		case MemoryType::McdMemory: return _mdConsole->GetMcd() ? _mdConsole->GetMcd()->SubDebugRead(address) : 0;
 		case MemoryType::M32xMasterMemory:
 		case MemoryType::M32xSlaveMemory: return _mdConsole->GetM32x() ? _mdConsole->GetM32x()->ShPeek8(address) : 0;
+		case MemoryType::AtariMemory: return _atariConsole->GetMemoryManager()->DebugRead(address);
 
 		default:
 			uint8_t* src = GetMemoryBuffer(memoryType);

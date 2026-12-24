@@ -685,6 +685,46 @@
 			<Control ID="lblMdAccessoryNote">Light guns are aimed with the mouse and are normally plugged into port 2. Menacer and Justifier games may ask you to calibrate the gun. The mouse is captured while a Sega Mouse is connected.</Control>
 		</Form>
 
+		<Form ID="AtariConfigView">
+			<Control ID="tabAtari2600">Atari 2600</Control>
+		</Form>
+
+		<Form ID="Atari2600ConfigView">
+			<Control ID="tpgInput">Input</Control>
+			<Control ID="chkAutoDetectControllers">Use the right controller for each game (recommended)</Control>
+			<Control ID="lblController1">Left port:</Control>
+			<Control ID="lblController2">Right port:</Control>
+			<Control ID="lblControllerNote">To change the keys of a controller, select it in the list and click Setup. Click the picture to use the mouse with paddles and driving controllers.</Control>
+			<Control ID="chkAllowInvalidInput">Allow invalid input (e.g Down + Up or Left + Right at the same time)</Control>
+
+			<Control ID="lblConsoleSwitches">Console Switches</Control>
+			<Control ID="lblSwitchesKeys">Keys for Select, Reset and the other switches:</Control>
+			<Control ID="btnSetup">Setup</Control>
+			<Control ID="lblSwitchesPosition">Position of the switches when a game starts:</Control>
+			<Control ID="chkBlackAndWhite">TV type: black and white</Control>
+			<Control ID="chkLeftDifficultyA">Left difficulty: A (expert)</Control>
+			<Control ID="chkRightDifficultyA">Right difficulty: A (expert)</Control>
+
+			<Control ID="tpgVideo">Video</Control>
+			<Control ID="lblTvFormat">TV format:</Control>
+			<Control ID="lblBlendFrames">Blend frames (less flicker):</Control>
+			<Control ID="lblOverscan">Overscan</Control>
+			<Control ID="lblOverscanNtsc">NTSC</Control>
+			<Control ID="lblOverscanPal">PAL</Control>
+
+			<Control ID="tpgAudio">Audio</Control>
+			<Control ID="grpVolume">Volume</Control>
+			<Control ID="lblChannel1">Channel 1</Control>
+			<Control ID="lblChannel2">Channel 2</Control>
+
+			<Control ID="tpgEmulation">Emulation</Control>
+			<Control ID="lblRamPowerOnState">Default power on state for RAM: </Control>
+		</Form>
+
+		<Form ID="AtariJoystickView">
+			<Control ID="lblFire">Fire</Control>
+		</Form>
+
 		<Form ID="WsConfigView">
 			<Control ID="tpgGeneral">General</Control>
 			<Control ID="lblModel">Model:</Control>
@@ -748,6 +788,7 @@
 			<Control ID="tabSms">SMS</Control>
 			<Control ID="tabWs">WonderSwan</Control>
 			<Control ID="tabMd">Mega Drive</Control>
+			<Control ID="tabAtari">Atari</Control>
 			<Control ID="tabOtherConsoles">Other systems</Control>
 			<Control ID="tabPreferences">Preferences</Control>
 
@@ -804,6 +845,7 @@
 			<Control ID="chkSgRomFiles">SG-1000 roms: .sg</Control>
 			<Control ID="chkCvRomFiles">ColecoVision roms: .col</Control>
 			<Control ID="chkWsRomFiles">WonderSwan roms: .ws, .wsc, .pc2</Control>
+			<Control ID="chkAtariRomFiles">Atari 2600 roms: .a26</Control>
 
 			<Control ID="grpDataStorageLocation">Data Storage Folder</Control>
 			<Control ID="btnChangeStorageFolder">Change folder...</Control>
@@ -1125,6 +1167,7 @@
 			<Control ID="lblSms">SMS</Control>
 			<Control ID="lblWs">WonderSwan</Control>
 			<Control ID="lblMd">Mega Drive</Control>
+			<Control ID="lblAtari">Atari</Control>
 		</Form>
 		
 		<Form ID="AudioPlayerView">
@@ -2120,6 +2163,11 @@ E
 			<Value ID="MdMouse">Sega Mouse</Value>
 			<Value ID="MdMenacer">Sega Menacer</Value>
 			<Value ID="MdJustifier">Konami Justifier</Value>
+			<Value ID="AtariJoystick">Joystick (Atari)</Value>
+			<Value ID="AtariPaddles">Paddles (Atari)</Value>
+			<Value ID="AtariDrivingController">Driving Controller (Atari)</Value>
+			<Value ID="AtariKeypad">Keypad (Atari)</Value>
+			<Value ID="AtariSwitches">Console Switches (Atari)</Value>
 			<Value ID="ColecoVisionController">ColecoVision Controller</Value>
 		</Enum>
 		<Enum ID="NesJissenMahjongButtons">
@@ -2209,6 +2257,40 @@ E
 		<Enum ID="MdJustifierButtons">
 			<Value ID="Trigger">Trigger</Value>
 			<Value ID="Start">Start</Value>
+		</Enum>
+		<Enum ID="AtariPaddlesButtons">
+			<Value ID="PaddleALeft">Paddle A - Left</Value>
+			<Value ID="PaddleARight">Paddle A - Right</Value>
+			<Value ID="PaddleAFire">Paddle A - Fire</Value>
+			<Value ID="PaddleBLeft">Paddle B - Left</Value>
+			<Value ID="PaddleBRight">Paddle B - Right</Value>
+			<Value ID="PaddleBFire">Paddle B - Fire</Value>
+		</Enum>
+		<Enum ID="AtariDrivingControllerButtons">
+			<Value ID="Left">Left</Value>
+			<Value ID="Right">Right</Value>
+			<Value ID="Fire">Fire</Value>
+		</Enum>
+		<Enum ID="AtariKeypadButtons">
+			<Value ID="Num1">Number 1</Value>
+			<Value ID="Num2">Number 2</Value>
+			<Value ID="Num3">Number 3</Value>
+			<Value ID="Num4">Number 4</Value>
+			<Value ID="Num5">Number 5</Value>
+			<Value ID="Num6">Number 6</Value>
+			<Value ID="Num7">Number 7</Value>
+			<Value ID="Num8">Number 8</Value>
+			<Value ID="Num9">Number 9</Value>
+			<Value ID="Star">Star (*)</Value>
+			<Value ID="Num0">Number 0</Value>
+			<Value ID="Pound">Pound (#)</Value>
+		</Enum>
+		<Enum ID="AtariSwitchesButtons">
+			<Value ID="Select">Game Select</Value>
+			<Value ID="Reset">Game Reset (start the game)</Value>
+			<Value ID="BlackAndWhite">Color / Black and white (on/off)</Value>
+			<Value ID="LeftDifficulty">Left difficulty A/B (on/off)</Value>
+			<Value ID="RightDifficulty">Right difficulty A/B (on/off)</Value>
 		</Enum>
 		<Enum ID="SnesSuperScopeButtons">
 			<Value ID="Fire">Fire</Value>
@@ -2688,6 +2770,7 @@ E
 			<Value ID="SmsProActionReplay">Pro Action Replay (e.g 00AAAAVV)</Value>
 			<Value ID="MdGameGenie">Mega Drive - Game Genie (e.g ABCD-EFGH)</Value>
 			<Value ID="MdProActionReplay">Mega Drive - Pro Action Replay (AAAAAA:VVVV)</Value>
+			<Value ID="AtariCustom">Atari - Custom (AAAA:VV or AAAA:VV:CC)</Value>
 		</Enum>
 		<Enum ID="VideoLayer">
 			<Value ID="Bg1">BG layer 1</Value>
@@ -2706,6 +2789,20 @@ E
 		<Enum ID="MdFmCore">
 			<Value ID="Ymfm">ymfm (fast)</Value>
 			<Value ID="Nuked">Nuked-OPN2 (cycle-accurate, default)</Value>
+		</Enum>
+
+		<Enum ID="Atari2600TvFormat">
+			<Value ID="Auto">Auto</Value>
+			<Value ID="Ntsc">NTSC</Value>
+			<Value ID="Pal">PAL</Value>
+			<Value ID="Secam">SECAM</Value>
+			<Value ID="Pal60">PAL60 (PAL colors, 60 Hz)</Value>
+		</Enum>
+
+		<Enum ID="Atari2600BlendMode">
+			<Value ID="Auto">Only for games that need it</Value>
+			<Value ID="Always">Always</Value>
+			<Value ID="Never">Never</Value>
 		</Enum>
 
 		<Enum ID="SmsRevision">
@@ -2952,6 +3049,7 @@ E
 			<Value ID="McdM68k">Sega CD sub 68000</Value>
 			<Value ID="M32xMaster">32X master SH-2</Value>
 			<Value ID="M32xSlave">32X slave SH-2</Value>
+			<Value ID="Atari">Atari</Value>
 		</Enum>
 		
 		<Enum ID="MemoryType">
@@ -3073,6 +3171,10 @@ E
 			<Value ID="McdBios">Sega CD BIOS</Value>
 			<Value ID="M32xMasterMemory">32X Master SH-2 Memory</Value>
 			<Value ID="M32xSlaveMemory">32X Slave SH-2 Memory</Value>
+			<Value ID="AtariMemory">CPU Memory</Value>
+			<Value ID="AtariPrgRom">ROM</Value>
+			<Value ID="AtariWorkRam">Work RAM</Value>
+			<Value ID="AtariCartRam">Cart RAM</Value>
 			<Value ID="M32xSdram">32X SDRAM</Value>
 			<Value ID="M32xFrameBuffer">32X Frame Buffer</Value>
 			<Value ID="M32xPalette">32X Palette</Value>
@@ -3819,6 +3921,7 @@ E
 			<Value ID="Sms">SMS</Value>
 			<Value ID="Ws">WonderSwan</Value>
 			<Value ID="Md">Mega Drive</Value>
+			<Value ID="Atari">Atari</Value>
 			<Value ID="OtherConsoles">Other systems</Value>
 
 			<Value ID="Resume">Resume</Value>

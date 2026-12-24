@@ -203,6 +203,8 @@ namespace Mesen.Utilities
 					InputApi.HasControlDevice(ControllerType.FamicomArkanoidController) ||
 					InputApi.HasControlDevice(ControllerType.NesArkanoidController) ||
 					InputApi.HasControlDevice(ControllerType.HoriTrack) ||
+					InputApi.HasControlDevice(ControllerType.AtariPaddles) ||
+					InputApi.HasControlDevice(ControllerType.AtariDrivingController) ||
 					InputApi.HasControlDevice(ControllerType.MdMouse)
 				);
 

@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-MesenCE is a community fork of Mesen2: a multi-system emulator (NES, SNES, GB/SGB/GBC, GBA, PC Engine, SMS/Game Gear, WonderSwan, and in this fork Mega Drive/Genesis with the Sega CD and 32X add-ons) with a C++17 emulation core and a C#/.NET 10 Avalonia UI.
+MesenCE is a community fork of Mesen2: a multi-system emulator (NES, SNES, GB/SGB/GBC, GBA, PC Engine, SMS/Game Gear, WonderSwan, and in this fork Mega Drive/Genesis with the Sega CD and 32X add-ons, and Atari 2600) with a C++17 emulation core and a C#/.NET 10 Avalonia UI.
 
 **This repository is an independent fork of MesenCE.** It's run as its own project, as an example of LLM-assisted development backed by testing and formal verification. Fixes are applied here directly. Upstream branches are prepared only when the user asks (the Mega Drive core: `docs/upstream/`); upstream requires MIT-compatible code and currently prohibits AI-generated code, so such branches are proposals that disclose how they were made.
 
@@ -59,7 +59,10 @@ This fork's addition, not upstream.
     - 32X (plan in `docs/research/32x-feasibility.md`, findings in `docs/research/32x-verification-findings.md`): `mise run test:sh2-cpu` checks the SH-2 core (`Core/MD/Sh2`, ported from ares) against the SH-2 encodings of SingleStepTests `sh4` (Reicast-generated; SH-4-only encodings, TRAPA/RTE/SLEEP and SR.RB bank switches are excluded), plus `--scenarios` for exceptions, interrupts, MAC, and the on-chip DIVU/FRT/DMAC/cache. Downloads about 90 MB into `bin/`. Instruction timing follows the Hitachi SH-1/SH-2 programming manual.
     - `mise run test:md-viewers`: the debugger's palette/tilemap/sprite viewers (`MdVdpTools`) must decode VRAM/CRAM exactly as the VDP renders.
     - `mise run test:md-freeze`: bytes frozen in the memory viewer (`FrozenAddressManager`) must hold against every kind of 68000 write to Work RAM, and only those bytes.
-  - Findings from these tools are logged in `docs/research/{nes,gb,snes,sms,gba,pce,md}-verification-findings.md`.
+  - Atari (`Core/Atari`, findings in `docs/research/atari-verification-findings.md`):
+    - `mise run test:m6502-cpu`: the shared 6502 engine (`Core/Shared/Processors/M6502`) vs the SingleStepTests `6502` suite (2.56M tests incl. per-cycle bus traces and decimal mode). Downloads about 1.1 GB into `bin/`.
+    - `mise run test:atari2600`: 221 generated cartridges (`tests/Atari/2600`) vs the recorded results that match Stella (picture, RAM, sound), then controllers, console switches, cheats, frozen memory (`tools/atari-check`) and the save-state round trip.
+  - Findings from these tools are logged in `docs/research/{nes,gb,snes,sms,gba,pce,md,atari}-verification-findings.md`.
   - Sega CD (`Core/MD/Mcd`; S1-S5 done (S5: 31 commercial discs qualified, findings S5): Mode 1 unit behind `mesen-headless --md-mcd [--md-mcd-disc X.cue]`, disc boot from a Sega CD `.cue` with the BIOS from firmware or `--md-mcd-bios`; S4: sub CPU debugger `CpuType::McdM68k`, memory types `McdMemory`/`McdPrgRam`/`McdWordRam`/`McdBackupRam`/`McdPcmRam`/`McdCdcRam`/`McdBios`, checked by `tests/MD/mcd/debugger.lua` in `test:md-synthetic`). A new CPU address-space memory type must also move `DebugUtilities::GetLastCpuMemoryType()`. `mise run test:mcd-bios` boots the synthetic disc with each BIOS dump found locally (`MESEN_MCD_BIOS_DIR`, default `~/mame/roms/segacd`) and checks the disc region from the security code. Sub CPU writes to main-visible gate array registers that land past the catch-up target are deferred (`McdUnit::_deferred`, `tests/MD/mcd/swap_race.py`). `mesen-headless --snap-every N` writes screenshots during a run. Plan in `docs/research/sega-cd-feasibility.md`, findings in `docs/research/mcd-verification-findings.md`.
   - The makefile doesn't track `#include` dependencies. The dummy CPUs (`Debugger/Dummy*.cpp`) `#include` the real CPU `.cpp` files, so `touch` them after editing a CPU, or the debugger keeps stale code. **If you change a class layout in a header** (add or remove a member), touch every `.cpp` that includes it (e.g. `find Core/SMS -name '*.cpp' -exec touch {} +`). Otherwise objects compiled against the old layout corrupt memory: a stale `SmsCpu.h` made `test:ci` hang in `SmsPsg::Run`.
   - `mise run test:snes-irq` / `mise run test:z80-irq`: interrupt scenarios for the 65816 (SNES CPU and SA-1) and the Z80, on the real CPU sources against a flat test bus.
@@ -130,9 +133,9 @@ There is no unit-test suite. Testing is ROM-based:
   - It owns the active `IConsole`, settings, sound mixer, video decoder/renderer, rewind, save states, movies, cheats, notifications and the debugger.
   - Emulation runs on its own `_emuThread` (`Emulator::Run`), which calls `IConsole::RunFrame()`.
   - The UI thread interacts through `EmulatorLock` / pause, plus notifications.
-- **Console selection:** `Emulator::TryLoadRom<T>` tries each console type in turn (`NesConsole`, `SnesConsole`, `Gameboy`, `PceConsole`, `SmsConsole`, `GbaConsole`, `WsConsole`), first by file extension and then by file signature.
+- **Console selection:** `Emulator::TryLoadRom<T>` tries each console type in turn (`NesConsole`, `SnesConsole`, `Gameboy`, `PceConsole`, `SmsConsole`, `GbaConsole`, `WsConsole`, `MdConsole`, `AtariConsole`), first by file extension and then by file signature.
 - **`IConsole` (`Core/Shared/Interfaces/IConsole.h`):** the per-system contract (load, reset, frame execution, timing, CPU types, serialization).
-- **One directory per system** (`Core/NES`, `SNES`, `Gameboy`, `GBA`, `PCE`, `SMS`, `WS`). Each has:
+- **One directory per system** (`Core/NES`, `SNES`, `Gameboy`, `GBA`, `PCE`, `SMS`, `WS`, `MD`, `Atari`). Each has:
   - Its own CPU, PPU, APU, memory manager, control manager and cart/mapper code.
   - A `Debugger/` subfolder.
   - SNES also contains the coprocessors (SA-1, SuperFX/GSU, Cx4, DSP, SPC700, etc.), and the Game Boy core is reused for SGB.

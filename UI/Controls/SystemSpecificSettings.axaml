@@ -22,6 +22,7 @@
 			<c:ButtonWithIcon Icon="Assets/SmsIcon.png" Text="{l:Translate lblSms}" MinWidth="110" Click="OnClickSms" />
 			<c:ButtonWithIcon Icon="Assets/WsIcon.png" Text="{l:Translate lblWs}" MinWidth="110" Click="OnClickWs" />
 			<c:ButtonWithIcon Icon="Assets/MdIcon.png" Text="{l:Translate lblMd}" MinWidth="110" Click="OnClickMd" />
+			<c:ButtonWithIcon Icon="Assets/AtariIcon.png" Text="{l:Translate lblAtari}" MinWidth="110" Click="OnClickAtari" />
 		</WrapPanel>
 	</c:OptionSection>
 </UserControl>

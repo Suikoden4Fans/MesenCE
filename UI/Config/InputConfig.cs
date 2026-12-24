@@ -424,6 +424,13 @@ namespace Mesen.Config
 		MdMouse,
 		MdMenacer,
 		MdJustifier,
+
+		//Atari
+		AtariJoystick,
+		AtariPaddles,
+		AtariDrivingController,
+		AtariKeypad,
+		AtariSwitches,
 	}
 
 	public static class ControllerTypeExtensions
@@ -453,6 +460,10 @@ namespace Mesen.Config
 				case ControllerType.FcnsController:
 				case ControllerType.MdController3Buttons:
 				case ControllerType.MdController6Buttons:
+				case ControllerType.AtariJoystick:
+				case ControllerType.AtariPaddles:
+				case ControllerType.AtariDrivingController:
+				case ControllerType.AtariSwitches:
 					return true;
 			}
 
@@ -483,6 +494,7 @@ namespace Mesen.Config
 				case ControllerType.Pcv2Controller:
 				case ControllerType.MdController3Buttons:
 				case ControllerType.MdController6Buttons:
+				case ControllerType.AtariJoystick:
 					return true;
 			}
 
@@ -538,6 +550,11 @@ namespace Mesen.Config
 				case ControllerType.MdMouse:
 				case ControllerType.MdMenacer:
 				case ControllerType.MdJustifier:
+				case ControllerType.AtariJoystick:
+				case ControllerType.AtariPaddles:
+				case ControllerType.AtariDrivingController:
+				case ControllerType.AtariKeypad:
+				case ControllerType.AtariSwitches:
 					return true;
 			}
 

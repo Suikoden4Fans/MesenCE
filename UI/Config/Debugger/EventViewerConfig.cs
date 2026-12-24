@@ -28,5 +28,6 @@ namespace Mesen.Config
 		[ObservableProperty] public partial SmsEventViewerConfig SmsConfig { get; set; } = new SmsEventViewerConfig();
 		[ObservableProperty] public partial WsEventViewerConfig WsConfig { get; set; } = new WsEventViewerConfig();
 		[ObservableProperty] public partial MdEventViewerConfig MdConfig { get; set; } = new MdEventViewerConfig();
+		[ObservableProperty] public partial AtariEventViewerConfig AtariConfig { get; set; } = new AtariEventViewerConfig();
 	}
 }

@@ -6,20 +6,31 @@ class FrozenAddressManager
 protected:
 	unordered_set<uint32_t> _frozenAddresses;
 
-	//RAM that repeats until the end of the address space: all copies use the last copy's addresses
-	uint32_t _mirrorStart = UINT32_MAX;
-	uint32_t _mirrorMask = 0;
+	//RAM that can be accessed through several addresses: all of them are converted to the same one
+	struct RamMirror
+	{
+		uint32_t Mask;
+		uint32_t Value;
+		uint32_t OffsetMask;
+		uint32_t Base;
+	};
+	vector<RamMirror> _mirrors;
 
 	uint32_t GetUniqueAddress(uint32_t addr)
 	{
-		return addr >= _mirrorStart ? (addr | _mirrorMask) : addr;
+		for(RamMirror& mirror : _mirrors) {
+			if((addr & mirror.Mask) == mirror.Value) {
+				return mirror.Base | (addr & mirror.OffsetMask);
+			}
+		}
+		return addr;
 	}
 
 public:
-	void SetMirroredRam(uint32_t start, uint32_t mask)
+	//Addresses that match (addr & mask) == value are the same byte as base + (addr & offsetMask)
+	void AddMirror(uint32_t mask, uint32_t value, uint32_t offsetMask, uint32_t base)
 	{
-		_mirrorStart = start;
-		_mirrorMask = mask;
+		_mirrors.push_back({ mask, value, offsetMask, base });
 	}
 
 	void UpdateFrozenAddresses(uint32_t start, uint32_t end, bool freeze)

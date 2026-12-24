@@ -75,6 +75,11 @@ namespace Mesen.Controls
 			NavigateTo(ConfigWindowTab.Md);
 		}
 
+		private void OnClickAtari(object sender, RoutedEventArgs e)
+		{
+			NavigateTo(ConfigWindowTab.Atari);
+		}
+
 		private void NavigateTo(ConfigWindowTab console)
 		{
 			if(this.GetWindow()?.DataContext is ConfigViewModel cfg) {

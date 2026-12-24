@@ -77,6 +77,7 @@ unordered_map<string, int64_t>* ExpressionEvaluator::GetAvailableTokens()
 		case CpuType::M32xMaster:
 		case CpuType::M32xSlave: return &GetSh2Tokens();
 		case CpuType::MdZ80: return &GetMdZ80Tokens();
+		case CpuType::Atari: return &GetAtariTokens();
 	}
 
 	return nullptr;
@@ -438,6 +439,7 @@ int64_t ExpressionEvaluator::Evaluate(ExpressionData& data, EvalResultType& resu
 								case CpuType::M32xMaster:
 								case CpuType::M32xSlave: token = GetSh2TokenValue(token, resultType); break;
 								case CpuType::MdZ80: token = GetMdZ80TokenValue(token, resultType); break;
+								case CpuType::Atari: token = GetAtariTokenValue(token, resultType); break;
 							}
 						}
 						break;

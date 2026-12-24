@@ -284,7 +284,14 @@ enum class ControllerType
 	MdTeamPlayer,
 	MdMouse,
 	MdMenacer,
-	MdJustifier
+	MdJustifier,
+
+	//Atari 2600
+	AtariJoystick,
+	AtariPaddles,
+	AtariDrivingController,
+	AtariKeypad,
+	AtariSwitches
 };
 
 struct KeyMapping
@@ -409,7 +416,8 @@ enum class ConsoleType
 	Sms = 4,
 	Gba = 5,
 	Ws = 6,
-	Md = 7
+	Md = 7,
+	Atari = 8
 };
 
 enum class GameboyModel
@@ -903,6 +911,47 @@ struct MdConfig
 	ControllerConfig Port2SubPorts[4];
 };
 
+enum class Atari2600TvFormat
+{
+	Auto,
+	Ntsc,
+	Pal,
+	Secam,
+	Pal60 //PAL colors, 60 frames per second
+};
+
+enum class Atari2600BlendMode
+{
+	Auto, //Only the games that are known to need it
+	Always,
+	Never
+};
+
+struct Atari2600Config
+{
+	ControllerConfig Port1;
+	ControllerConfig Port2;
+	ControllerConfig Switches;
+
+	//Use the controllers that each game was made for
+	bool AutoDetectControllers = true;
+	bool AllowInvalidInput = false;
+
+	//Position of the console's switches at power on
+	bool BlackAndWhite = false;
+	bool LeftDifficultyA = false;
+	bool RightDifficultyA = false;
+
+	Atari2600TvFormat TvFormat = Atari2600TvFormat::Auto;
+	RamState RamPowerOnState = RamState::Random;
+	Atari2600BlendMode BlendFrames = Atari2600BlendMode::Auto;
+
+	uint32_t ChannelVolumes[2] = { 100, 100 };
+
+	OverscanDimensions NtscOverscan = {};
+	OverscanDimensions PalOverscan = {};
+};
+
 struct AudioPlayerConfig
 {
 	uint32_t Volume = 100;
@@ -981,6 +1030,9 @@ struct DebugConfig
 	GbaDisassemblyMode GbaDisMode = {};
 
 	bool WsBreakOnInvalidOpCode = false;
+
+	bool AtariBreakOnBrk = false;
+	bool AtariBreakOnUnofficialOpCode = false;
 
 	bool ScriptAllowIoOsAccess = false;
 	bool ScriptAllowNetworkAccess = false;
@@ -1232,4 +1284,5 @@ enum class DebuggerFlags
 	McdM68kDebuggerEnabled = (1 << 15),
 	M32xMasterDebuggerEnabled = (1 << 16),
 	M32xSlaveDebuggerEnabled = (1 << 17),
+	AtariDebuggerEnabled = (1 << 18),
 };

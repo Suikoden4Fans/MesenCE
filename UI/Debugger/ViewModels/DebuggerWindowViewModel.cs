@@ -135,6 +135,7 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.McdM68k => new MdStatusViewModel(CpuType.McdM68k),
 				CpuType.M32xMaster => new Sh2StatusViewModel(CpuType.M32xMaster),
 				CpuType.M32xSlave => new Sh2StatusViewModel(CpuType.M32xSlave),
+				CpuType.Atari => new AtariStatusViewModel(),
 				_ => null
 			};
 

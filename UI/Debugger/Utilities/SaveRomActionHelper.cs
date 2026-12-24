@@ -59,6 +59,7 @@ namespace Mesen.Debugger.Utilities
 				RomFormat.ColecoVision => true,
 				RomFormat.Gba => true,
 				RomFormat.Ws => true,
+				RomFormat.Atari2600 => true,
 				_ => false
 			};
 		}

@@ -21,6 +21,7 @@ enum class MemoryType
 	McdMemory,
 	M32xMasterMemory,
 	M32xSlaveMemory,
+	AtariMemory,
 
 	SnesPrgRom,
 	SnesWorkRam,
@@ -127,6 +128,10 @@ enum class MemoryType
 	M32xFrameBuffer,
 	M32xPalette,
 	M32xBootRom,
+
+	AtariPrgRom,
+	AtariWorkRam,
+	AtariCartRam,
 
 	None
 };

@@ -30,6 +30,8 @@ namespace Mesen.Debugger.Labels
 				SetGbaDefaultLabels();
 			} else if(cpuTypes.Contains(CpuType.Ws)) {
 				SetWsDefaultLabels();
+			} else if(cpuTypes.Contains(CpuType.Atari)) {
+				SetAtariDefaultLabels();
 			}
 		}
 
@@ -674,6 +676,83 @@ namespace Mesen.Debugger.Labels
 			addLabel(0x3A, 2, "WS_SCR_PAL_13_PORT", "Palette 13 (sprite palette 5).");
 			addLabel(0x3C, 2, "WS_SCR_PAL_14_PORT", "Palette 14 (sprite palette 6).");
 			addLabel(0x3E, 2, "WS_SCR_PAL_15_PORT", "Palette 15 (sprite palette 7).");
+		}
+
+		private static void SetAtariDefaultLabels()
+		{
+			//TIA registers. Reads and writes use different registers: the core looks up the ones that are read at $30-$3D.
+			LabelManager.SetLabel(0x00, MemoryType.AtariMemory, "VSYNC", "Vertical sync set-clear");
+			LabelManager.SetLabel(0x01, MemoryType.AtariMemory, "VBLANK", "Vertical blank set-clear");
+			LabelManager.SetLabel(0x02, MemoryType.AtariMemory, "WSYNC", "Wait for leading edge of horizontal blank");
+			LabelManager.SetLabel(0x03, MemoryType.AtariMemory, "RSYNC", "Reset horizontal sync counter");
+			LabelManager.SetLabel(0x04, MemoryType.AtariMemory, "NUSIZ0", "Number-size player-missile 0");
+			LabelManager.SetLabel(0x05, MemoryType.AtariMemory, "NUSIZ1", "Number-size player-missile 1");
+			LabelManager.SetLabel(0x06, MemoryType.AtariMemory, "COLUP0", "Color-lum player 0 and missile 0");
+			LabelManager.SetLabel(0x07, MemoryType.AtariMemory, "COLUP1", "Color-lum player 1 and missile 1");
+			LabelManager.SetLabel(0x08, MemoryType.AtariMemory, "COLUPF", "Color-lum playfield and ball");
+			LabelManager.SetLabel(0x09, MemoryType.AtariMemory, "COLUBK", "Color-lum background");
+			LabelManager.SetLabel(0x0A, MemoryType.AtariMemory, "CTRLPF", "Control playfield, ball size and collisions");
+			LabelManager.SetLabel(0x0B, MemoryType.AtariMemory, "REFP0", "Reflect player 0");
+			LabelManager.SetLabel(0x0C, MemoryType.AtariMemory, "REFP1", "Reflect player 1");
+			LabelManager.SetLabel(0x0D, MemoryType.AtariMemory, "PF0", "Playfield register byte 0");
+			LabelManager.SetLabel(0x0E, MemoryType.AtariMemory, "PF1", "Playfield register byte 1");
+			LabelManager.SetLabel(0x0F, MemoryType.AtariMemory, "PF2", "Playfield register byte 2");
+			LabelManager.SetLabel(0x10, MemoryType.AtariMemory, "RESP0", "Reset player 0");
+			LabelManager.SetLabel(0x11, MemoryType.AtariMemory, "RESP1", "Reset player 1");
+			LabelManager.SetLabel(0x12, MemoryType.AtariMemory, "RESM0", "Reset missile 0");
+			LabelManager.SetLabel(0x13, MemoryType.AtariMemory, "RESM1", "Reset missile 1");
+			LabelManager.SetLabel(0x14, MemoryType.AtariMemory, "RESBL", "Reset ball");
+			LabelManager.SetLabel(0x15, MemoryType.AtariMemory, "AUDC0", "Audio control 0");
+			LabelManager.SetLabel(0x16, MemoryType.AtariMemory, "AUDC1", "Audio control 1");
+			LabelManager.SetLabel(0x17, MemoryType.AtariMemory, "AUDF0", "Audio frequency 0");
+			LabelManager.SetLabel(0x18, MemoryType.AtariMemory, "AUDF1", "Audio frequency 1");
+			LabelManager.SetLabel(0x19, MemoryType.AtariMemory, "AUDV0", "Audio volume 0");
+			LabelManager.SetLabel(0x1A, MemoryType.AtariMemory, "AUDV1", "Audio volume 1");
+			LabelManager.SetLabel(0x1B, MemoryType.AtariMemory, "GRP0", "Graphics player 0");
+			LabelManager.SetLabel(0x1C, MemoryType.AtariMemory, "GRP1", "Graphics player 1");
+			LabelManager.SetLabel(0x1D, MemoryType.AtariMemory, "ENAM0", "Graphics (enable) missile 0");
+			LabelManager.SetLabel(0x1E, MemoryType.AtariMemory, "ENAM1", "Graphics (enable) missile 1");
+			LabelManager.SetLabel(0x1F, MemoryType.AtariMemory, "ENABL", "Graphics (enable) ball");
+			LabelManager.SetLabel(0x20, MemoryType.AtariMemory, "HMP0", "Horizontal motion player 0");
+			LabelManager.SetLabel(0x21, MemoryType.AtariMemory, "HMP1", "Horizontal motion player 1");
+			LabelManager.SetLabel(0x22, MemoryType.AtariMemory, "HMM0", "Horizontal motion missile 0");
+			LabelManager.SetLabel(0x23, MemoryType.AtariMemory, "HMM1", "Horizontal motion missile 1");
+			LabelManager.SetLabel(0x24, MemoryType.AtariMemory, "HMBL", "Horizontal motion ball");
+			LabelManager.SetLabel(0x25, MemoryType.AtariMemory, "VDELP0", "Vertical delay player 0");
+			LabelManager.SetLabel(0x26, MemoryType.AtariMemory, "VDELP1", "Vertical delay player 1");
+			LabelManager.SetLabel(0x27, MemoryType.AtariMemory, "VDELBL", "Vertical delay ball");
+			LabelManager.SetLabel(0x28, MemoryType.AtariMemory, "RESMP0", "Reset missile 0 to player 0");
+			LabelManager.SetLabel(0x29, MemoryType.AtariMemory, "RESMP1", "Reset missile 1 to player 1");
+			LabelManager.SetLabel(0x2A, MemoryType.AtariMemory, "HMOVE", "Apply horizontal motion");
+			LabelManager.SetLabel(0x2B, MemoryType.AtariMemory, "HMCLR", "Clear horizontal motion registers");
+			LabelManager.SetLabel(0x2C, MemoryType.AtariMemory, "CXCLR", "Clear collision latches");
+
+			LabelManager.SetLabel(0x30, MemoryType.AtariMemory, "CXM0P", "Read collision: M0-P1 (bit 7), M0-P0 (bit 6)");
+			LabelManager.SetLabel(0x31, MemoryType.AtariMemory, "CXM1P", "Read collision: M1-P0 (bit 7), M1-P1 (bit 6)");
+			LabelManager.SetLabel(0x32, MemoryType.AtariMemory, "CXP0FB", "Read collision: P0-PF (bit 7), P0-BL (bit 6)");
+			LabelManager.SetLabel(0x33, MemoryType.AtariMemory, "CXP1FB", "Read collision: P1-PF (bit 7), P1-BL (bit 6)");
+			LabelManager.SetLabel(0x34, MemoryType.AtariMemory, "CXM0FB", "Read collision: M0-PF (bit 7), M0-BL (bit 6)");
+			LabelManager.SetLabel(0x35, MemoryType.AtariMemory, "CXM1FB", "Read collision: M1-PF (bit 7), M1-BL (bit 6)");
+			LabelManager.SetLabel(0x36, MemoryType.AtariMemory, "CXBLPF", "Read collision: BL-PF (bit 7)");
+			LabelManager.SetLabel(0x37, MemoryType.AtariMemory, "CXPPMM", "Read collision: P0-P1 (bit 7), M0-M1 (bit 6)");
+			LabelManager.SetLabel(0x38, MemoryType.AtariMemory, "INPT0", "Read pot port (paddle 0)");
+			LabelManager.SetLabel(0x39, MemoryType.AtariMemory, "INPT1", "Read pot port (paddle 1)");
+			LabelManager.SetLabel(0x3A, MemoryType.AtariMemory, "INPT2", "Read pot port (paddle 2)");
+			LabelManager.SetLabel(0x3B, MemoryType.AtariMemory, "INPT3", "Read pot port (paddle 3)");
+			LabelManager.SetLabel(0x3C, MemoryType.AtariMemory, "INPT4", "Read input (trigger 0)");
+			LabelManager.SetLabel(0x3D, MemoryType.AtariMemory, "INPT5", "Read input (trigger 1)");
+
+			//RIOT registers
+			LabelManager.SetLabel(0x280, MemoryType.AtariMemory, "SWCHA", "Port A (controllers)");
+			LabelManager.SetLabel(0x281, MemoryType.AtariMemory, "SWACNT", "Port A data direction");
+			LabelManager.SetLabel(0x282, MemoryType.AtariMemory, "SWCHB", "Port B (console switches)");
+			LabelManager.SetLabel(0x283, MemoryType.AtariMemory, "SWBCNT", "Port B data direction");
+			LabelManager.SetLabel(0x284, MemoryType.AtariMemory, "INTIM", "Timer output");
+			LabelManager.SetLabel(0x285, MemoryType.AtariMemory, "TIMINT", "Interrupt flags");
+			LabelManager.SetLabel(0x294, MemoryType.AtariMemory, "TIM1T", "Set 1 clock interval");
+			LabelManager.SetLabel(0x295, MemoryType.AtariMemory, "TIM8T", "Set 8 clock interval");
+			LabelManager.SetLabel(0x296, MemoryType.AtariMemory, "TIM64T", "Set 64 clock interval");
+			LabelManager.SetLabel(0x297, MemoryType.AtariMemory, "T1024T", "Set 1024 clock interval");
 		}
 	}
 }
