@@ -11,6 +11,9 @@
     <None Include="Atari\Carts\Atari7800GameDatabase.inc">
       <Filter>Atari\Carts</Filter>
     </None>
+    <None Include="Shared\Processors\M65C02\M65C02Engine.inl">
+      <Filter>Shared\Processors\M65C02</Filter>
+    </None>
     <ClCompile Include="pch.cpp" />
     <ClInclude Include="pch.h" />
     <ClCompile Include="Debugger\BaseEventManager.cpp">
@@ -3150,6 +3153,72 @@
     <ClInclude Include="Atari\Input\Atari7800LightGun.h">
       <Filter>Atari\Input</Filter>
     </ClInclude>
+    <ClInclude Include="Lynx\Debugger\DummyLynxCpu.h">
+      <Filter>Lynx\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\Debugger\LynxAssembler.h">
+      <Filter>Lynx\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\Debugger\LynxDebugger.h">
+      <Filter>Lynx\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\Debugger\LynxDisUtils.h">
+      <Filter>Lynx\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\Debugger\LynxEventManager.h">
+      <Filter>Lynx\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\Debugger\LynxPpuTools.h">
+      <Filter>Lynx\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\Debugger\LynxTraceLogger.h">
+      <Filter>Lynx\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\Input\LynxController.h">
+      <Filter>Lynx\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxApu.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxBootRom.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxCart.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxConsole.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxControlManager.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxCpu.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxDefaultVideoFilter.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxEeprom.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxGameInfo.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxMemoryManager.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxMikey.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxSuzy.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Lynx\LynxTypes.h">
+      <Filter>Lynx</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\Processors\M65C02\M65C02Engine.h">
+      <Filter>Shared\Processors\M65C02</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Shared\Video\RotateFilter.cpp">
@@ -3608,6 +3677,63 @@
     <ClCompile Include="Atari\Carts\Atari7800GameInfo.cpp">
       <Filter>Atari\Carts</Filter>
     </ClCompile>
+    <ClCompile Include="Debugger\ExpressionEvaluator.Lynx.cpp">
+      <Filter>Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\Debugger\DummyLynxCpu.cpp">
+      <Filter>Lynx\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\Debugger\LynxDebugger.cpp">
+      <Filter>Lynx\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\Debugger\LynxDisUtils.cpp">
+      <Filter>Lynx\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\Debugger\LynxEventManager.cpp">
+      <Filter>Lynx\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\Debugger\LynxPpuTools.cpp">
+      <Filter>Lynx\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\Debugger\LynxTraceLogger.cpp">
+      <Filter>Lynx\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxApu.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxBootRom.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxCart.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxConsole.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxControlManager.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxCpu.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxEeprom.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxGameInfo.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxMemoryManager.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxMikey.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxSuzy.Sprites.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
+    <ClCompile Include="Lynx\LynxSuzy.cpp">
+      <Filter>Lynx</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="PCE">
@@ -3756,6 +3882,18 @@
     </Filter>
     <Filter Include="Shared\Processors\M6502">
       <UniqueIdentifier>{70d312fe-beca-5754-9015-5a5fce29019b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Lynx">
+      <UniqueIdentifier>{f44afc7b-c8e6-514f-8a5c-1d9b0e35519a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Lynx\Debugger">
+      <UniqueIdentifier>{487b5ba0-d278-53cc-a391-79f2b38966ff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Lynx\Input">
+      <UniqueIdentifier>{0dc0416c-8a39-568e-996c-a7e1db50c656}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shared\Processors\M65C02">
+      <UniqueIdentifier>{2403e1a9-ee8a-5301-9b41-331f47bbb865}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

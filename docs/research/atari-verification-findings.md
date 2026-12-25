@@ -1,8 +1,8 @@
 # Atari: verification and testing findings
 
-This is the log of how the fork's Atari core (`Core/Atari`) was checked, what the checks found, and
-what is still open. The core is new in this fork, so there is no "before" version: the findings are
-the errors found while it was written, and the deliberate differences from the reference emulator.
+This is the log of how the fork's Atari cores (`Core/Atari` and `Core/Lynx`) were checked, what the checks
+found, and what is still open. They are new in this fork, so there is no "before" version: the findings are
+the errors found while they were written, and the deliberate differences from the reference emulators.
 
 Snapshot: 2026-12-25, x86-64 Linux.
 
@@ -209,3 +209,97 @@ gun at 9 positions of the screen, cheat codes and frozen memory.
 - The BIOS: games start directly, as after the BIOS.
 - 2600 games in the 7800: they run in the 2600.
 - The random values of the RAM at power-on: same options as the other consoles.
+
+## Atari Lynx
+
+### Summary
+
+| # | Area | Result | Status |
+|---|---|---|---|
+| L1 | 65C02 (`Core/Shared/Processors/M65C02`) | 2,530,000 of 2,530,000 SingleStepTests `rockwell65c02` tests (253 opcodes): registers, RAM and the bus access of every cycle, decimal mode included. The other 3 opcodes depend on the maker of the chip (below) | **Clean** |
+| L2 | Mikey, Suzy, memory | 2,800 random programs (5 frames) and 1,050 with random buttons (20 frames), in lockstep with Gearlynx: the clock, the registers, the timers, the sound channels, the serial port, the state of the sprite engine and the display after every instruction, the RAM and every pixel after every frame. 3,848 identical; the other 2 read the buttons in the instruction where they change | **Clean** |
+| L3 | Cartridges, EEPROM | 1,000 random cartridges (sizes, LNX and LNX2 headers, banks, save RAM, `AUDIN`) and 120,000 EEPROM commands. All identical | **Clean** after one fix (L3 below) |
+| L4 | Speed of the memory | Measured on recordings of a real Lynx II (below) | **Differs from the reference, on purpose** |
+| L5 | Programs | cc65's samples and a small game with scaled, stretched and tilted sprites, collisions, buttons and text run, and show what their sources describe | **Clean** (checked by eye) |
+| L6 | Save states | 805 programs, saved at 3 different moments, continue identically in a new console | **Clean** |
+| L7 | Buttons, rotation, cheats, freeze, saved data | `lynx-check inputs` | **Clean** |
+| L8 | Commercial games | None was available for these tests | **Open** |
+
+### How to reproduce
+
+| Task | What it runs |
+|---|---|
+| `mise run test:m65c02-cpu` | `tools/m6502-singlestep --cpu 65c02` on [SingleStepTests/65x02](https://github.com/SingleStepTests/65x02) `rockwell65c02` (downloads about 1.1 GB into `bin/`) |
+| `mise run test:lynx` | Generates 190 programs, 51 cartridges and 3 button tests (`tests/Atari/Lynx/gen.py`, no game data), compares the checksums of 20 frames of picture, RAM and sound with `expected.txt`, runs `lynx-check inputs`, and the save-state round trip |
+
+`expected.txt` was recorded from MesenCE when it matched the reference on these programs, so the task needs no
+other emulator.
+
+### Reference
+
+[Gearlynx](https://github.com/drhelius/Gearlynx) (Ignacio Sanchez, GPL v3 or later), built as a library with the
+changes listed in L4. Mikey (`LynxMikey`), Suzy (`LynxSuzy`) and the list of games that need more than their
+header says (`LynxGameInfo.cpp`) are ported from it; each file names its source. So L2 and L3 show that the port
+is faithful. They are not an independent check of the hardware: an error in Gearlynx would be in both. The CPU,
+the memory's timing, the cartridge, the EEPROM, the boot ROM's replacement, the debugger and the input code are not
+ports.
+
+The first version of the sprite programs compared nothing: they never wrote `SDONEACK`, without which the CPU
+doesn't sleep and no sprite is drawn. Counting the lines of the sprite engine that ran (41 of 1,094) showed it. The
+programs used for L2 run 1,071 of them; the others are guards for impossible values.
+
+### L1. Opcodes that depend on the maker
+
+The Lynx's CPU is VLSI's version of the 65C02 with Rockwell's bit instructions. `$CB` and `$DB` take 1 byte and
+1 cycle (`WAI` and `STP` only exist in WDC's version), and `$5C` 3 bytes and 8 cycles, as in Gearlynx and
+[Felix](https://github.com/laoo/Felix), whose source quotes measurements for `$5C`. The files of the suite for
+these opcodes come from another version, and are skipped.
+
+### L3. EEPROM
+
+`tests/Atari/Lynx/carts.py` sends valid and random commands to the 6 sizes of the 93Cx6 EEPROMs, with 8 and 16 bits.
+
+- **Extra bits wrote the value again: fixed.** After the last bit of a write, more clocks went on filling the
+  data register, and the next one wrote it. The command now ends with its last bit.
+
+The time that a write takes isn't compared: Gearlynx has none, MesenCE uses 3 ms (judgment call: it depends on the chip).
+
+### L4. Speed of the memory
+
+The CPU's cycles take 5 clocks (16 MHz), or 4 in page mode. The documentation doesn't say when page mode is used,
+and the emulators have different rules. Gearlynx's repository has recordings of the memory's pins (`RAS`, `CAS`,
+`A0-A7`, at 100 MHz) of a real Lynx II while it runs games. They show each address, so also what the CPU does. In
+the recordings `batman`, `crystal_mines`, `kracy_ace` and `lemmings`:
+
+| Rule | Evidence |
+|---|---|
+| 4 clocks when the CPU reads the program, if the previous access was also a read of the program, in the same block of 16 bytes and not its last byte | In the 3 games that use page mode, 612,666 reads of the next byte and 11,095 reads of the same one (the byte that follows an instruction without an operand or a taken branch) take 4 clocks |
+| Every other cycle takes 5, and the next read of the program too: data, stack, the internal cycles (they read the last byte of the instruction again), and the first read after any jump | After `RTS`, `JMP` or a taken branch, the first read always takes 5 clocks, even in the same block |
+| `JSR` reads its third byte after it has pushed the return address: 5 clocks | Every `JSR` |
+| While an interrupt is requested, two fast reads can't follow each other | In the interrupt handlers of the 4 games: 5, 4, 5, 4... until the program acknowledges the interrupt |
+| Bit 7 of `MAPCTL` disables page mode | `kracy_ace` has almost no fast read. The documentation calls this bit "sequential disable" |
+| Reading a register of Suzy takes 9 clocks, writing one 5, reading the cartridge 15 | Constant intervals in the 4 games |
+| The display reads 8 bytes in 28 clocks, the refresh takes 4 | The groups of 16 and 1 accesses between those of the CPU |
+
+MesenCE follows these rules. Gearlynx (commit `ccff0c3`) differs, so the copy used as reference was changed: internal cycles were
+always 5 clocks and kept the page open, indexed reads that cross a page had no extra cycle, `JSR` took 27 clocks,
+reading Suzy 8, page mode was off until the first write to `MAPCTL`, a second access to a register in one
+instruction waited twice, and the interrupts were only checked at the start of the instructions. These recordings
+don't say what each access was for: the rules are the simplest ones that explain them all, not documented facts.
+
+### L7. Buttons, saved data
+
+`tests/Atari/Lynx/inputs.py` stores the state of the buttons in the RAM. Checked: the 9 buttons, a left-handed player
+(`SPRSYS` bit 3), the direction of the picture and of the buttons for games that are played with the console on
+its side (both sides), cheat codes with and without a compare value, frozen memory, and the save RAM and
+EEPROMs of 29 cartridges after the console was turned off and on.
+
+### Not checked
+
+- Commercial games (L8).
+- The original boot ROM: it is optional, MesenCE has a replacement that decrypts the start of the cartridges. `signed.lnx`
+  checks it with the signed loader of [cc65](https://cc65.github.io).
+- ComLynx: nothing is connected to the serial port. Its registers and timing are emulated, and the console receives
+  what it sends, as on the real one.
+- SD card cartridges: not supported (a message says so).
+- The screen's slow response: "Blend frames" shows the average of two frames.

@@ -130,6 +130,9 @@ public static class OpCodeHelper
 			dict.TryGetValue(opName.Substring(0, Math.Min(opName.Length, 3)), out desc);
 			return desc;
 		};
+
+		//The Lynx's 65C02 has the same instructions, except for the PC Engine's own ones: its disassembler never shows them
+		_data[CpuType.Lynx] = _data[CpuType.Pce];
 	}
 
 	private static void InitGbDocumentation()

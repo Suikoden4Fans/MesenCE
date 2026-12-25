@@ -645,7 +645,7 @@ namespace Mesen.ViewModels
 				ActionType = ActionType.Custom,
 				DynamicText = () => ResourceHelper.GetEnumText(region),
 				IsVisible = () => {
-					if(MainWindow.RomInfo.ConsoleType == ConsoleType.PcEngine || MainWindow.RomInfo.ConsoleType == ConsoleType.Gameboy || MainWindow.RomInfo.ConsoleType == ConsoleType.Ws) {
+					if(MainWindow.RomInfo.ConsoleType == ConsoleType.PcEngine || MainWindow.RomInfo.ConsoleType == ConsoleType.Gameboy || MainWindow.RomInfo.ConsoleType == ConsoleType.Ws || MainWindow.RomInfo.ConsoleType == ConsoleType.Lynx) {
 						return false;
 					}
 
@@ -1146,7 +1146,7 @@ namespace Mesen.ViewModels
 				new ContextMenuAction() {
 					ActionType = ActionType.OpenTilemapViewer,
 					Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.OpenTilemapViewer),
-					IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType.HasTilemapsAndSprites(),
+					IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType.HasTilemapViewer(),
 					OnClick = () => DebugWindowManager.OpenDebugWindow(() => new TilemapViewerWindow(MainWindow.RomInfo.ConsoleType.GetMainCpuType()))
 				},
 				new ContextMenuAction() {
@@ -1158,7 +1158,7 @@ namespace Mesen.ViewModels
 				new ContextMenuAction() {
 					ActionType = ActionType.OpenSpriteViewer,
 					Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.OpenSpriteViewer),
-					IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType.HasTilemapsAndSprites(),
+					IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType.HasSpriteViewer(),
 					OnClick = () => DebugWindowManager.OpenDebugWindow(() => new SpriteViewerWindow(MainWindow.RomInfo.ConsoleType.GetMainCpuType()))
 				},
 				new ContextMenuAction() {

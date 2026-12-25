@@ -36,6 +36,8 @@ namespace Mesen.Debugger.Labels
 				} else {
 					SetAtari2600DefaultLabels();
 				}
+			} else if(cpuTypes.Contains(CpuType.Lynx)) {
+				SetLynxDefaultLabels();
 			}
 		}
 
@@ -782,6 +784,199 @@ namespace Mesen.Debugger.Labels
 			LabelManager.SetLabel(0x3C, MemoryType.AtariMemory, "CTRL", "Control");
 
 			SetAtariRiotLabels();
+		}
+
+		//Register names from Epyx's documentation of the console
+		private static void SetLynxDefaultLabels()
+		{
+			//Suzy: sprites
+			LabelManager.SetLabel(0xFC00, MemoryType.LynxMemory, "TMPADRL", "Temporary address (low byte)");
+			LabelManager.SetLabel(0xFC01, MemoryType.LynxMemory, "TMPADRH", "Temporary address (high byte)");
+			LabelManager.SetLabel(0xFC02, MemoryType.LynxMemory, "TILTACUML", "Tilt accumulator (low byte)");
+			LabelManager.SetLabel(0xFC03, MemoryType.LynxMemory, "TILTACUMH", "Tilt accumulator (high byte)");
+			LabelManager.SetLabel(0xFC04, MemoryType.LynxMemory, "HOFFL", "Left edge of the screen (low byte)");
+			LabelManager.SetLabel(0xFC05, MemoryType.LynxMemory, "HOFFH", "Left edge of the screen (high byte)");
+			LabelManager.SetLabel(0xFC06, MemoryType.LynxMemory, "VOFFL", "Top edge of the screen (low byte)");
+			LabelManager.SetLabel(0xFC07, MemoryType.LynxMemory, "VOFFH", "Top edge of the screen (high byte)");
+			LabelManager.SetLabel(0xFC08, MemoryType.LynxMemory, "VIDBASL", "Address of the picture to draw (low byte)");
+			LabelManager.SetLabel(0xFC09, MemoryType.LynxMemory, "VIDBASH", "Address of the picture to draw (high byte)");
+			LabelManager.SetLabel(0xFC0A, MemoryType.LynxMemory, "COLLBASL", "Address of the collision buffer (low byte)");
+			LabelManager.SetLabel(0xFC0B, MemoryType.LynxMemory, "COLLBASH", "Address of the collision buffer (high byte)");
+			LabelManager.SetLabel(0xFC0C, MemoryType.LynxMemory, "VIDADRL", "Current address in the picture (low byte)");
+			LabelManager.SetLabel(0xFC0D, MemoryType.LynxMemory, "VIDADRH", "Current address in the picture (high byte)");
+			LabelManager.SetLabel(0xFC0E, MemoryType.LynxMemory, "COLLADRL", "Current address in the collision buffer (low byte)");
+			LabelManager.SetLabel(0xFC0F, MemoryType.LynxMemory, "COLLADRH", "Current address in the collision buffer (high byte)");
+			LabelManager.SetLabel(0xFC10, MemoryType.LynxMemory, "SCBNEXTL", "Address of the next sprite control block (low byte)");
+			LabelManager.SetLabel(0xFC11, MemoryType.LynxMemory, "SCBNEXTH", "Address of the next sprite control block (high byte)");
+			LabelManager.SetLabel(0xFC12, MemoryType.LynxMemory, "SPRDLINEL", "Address of the sprite data (low byte)");
+			LabelManager.SetLabel(0xFC13, MemoryType.LynxMemory, "SPRDLINEH", "Address of the sprite data (high byte)");
+			LabelManager.SetLabel(0xFC14, MemoryType.LynxMemory, "HPOSSTRTL", "Horizontal position (low byte)");
+			LabelManager.SetLabel(0xFC15, MemoryType.LynxMemory, "HPOSSTRTH", "Horizontal position (high byte)");
+			LabelManager.SetLabel(0xFC16, MemoryType.LynxMemory, "VPOSSTRTL", "Vertical position (low byte)");
+			LabelManager.SetLabel(0xFC17, MemoryType.LynxMemory, "VPOSSTRTH", "Vertical position (high byte)");
+			LabelManager.SetLabel(0xFC18, MemoryType.LynxMemory, "SPRHSIZL", "Horizontal size (low byte)");
+			LabelManager.SetLabel(0xFC19, MemoryType.LynxMemory, "SPRHSIZH", "Horizontal size (high byte)");
+			LabelManager.SetLabel(0xFC1A, MemoryType.LynxMemory, "SPRVSIZL", "Vertical size (low byte)");
+			LabelManager.SetLabel(0xFC1B, MemoryType.LynxMemory, "SPRVSIZH", "Vertical size (high byte)");
+			LabelManager.SetLabel(0xFC1C, MemoryType.LynxMemory, "STRETCHL", "Horizontal size increment (low byte)");
+			LabelManager.SetLabel(0xFC1D, MemoryType.LynxMemory, "STRETCHH", "Horizontal size increment (high byte)");
+			LabelManager.SetLabel(0xFC1E, MemoryType.LynxMemory, "TILTL", "Horizontal position increment (low byte)");
+			LabelManager.SetLabel(0xFC1F, MemoryType.LynxMemory, "TILTH", "Horizontal position increment (high byte)");
+			LabelManager.SetLabel(0xFC20, MemoryType.LynxMemory, "SPRDOFFL", "Offset of the next line of data (low byte)");
+			LabelManager.SetLabel(0xFC21, MemoryType.LynxMemory, "SPRDOFFH", "Offset of the next line of data (high byte)");
+			LabelManager.SetLabel(0xFC22, MemoryType.LynxMemory, "SPRVPOSL", "Current vertical position (low byte)");
+			LabelManager.SetLabel(0xFC23, MemoryType.LynxMemory, "SPRVPOSH", "Current vertical position (high byte)");
+			LabelManager.SetLabel(0xFC24, MemoryType.LynxMemory, "COLLOFFL", "Offset of the collision result (low byte)");
+			LabelManager.SetLabel(0xFC25, MemoryType.LynxMemory, "COLLOFFH", "Offset of the collision result (high byte)");
+			LabelManager.SetLabel(0xFC26, MemoryType.LynxMemory, "VSIZACUML", "Vertical size accumulator (low byte)");
+			LabelManager.SetLabel(0xFC27, MemoryType.LynxMemory, "VSIZACUMH", "Vertical size accumulator (high byte)");
+			LabelManager.SetLabel(0xFC28, MemoryType.LynxMemory, "HSIZOFFL", "Horizontal size offset (low byte)");
+			LabelManager.SetLabel(0xFC29, MemoryType.LynxMemory, "HSIZOFFH", "Horizontal size offset (high byte)");
+			LabelManager.SetLabel(0xFC2A, MemoryType.LynxMemory, "VSIZOFFL", "Vertical size offset (low byte)");
+			LabelManager.SetLabel(0xFC2B, MemoryType.LynxMemory, "VSIZOFFH", "Vertical size offset (high byte)");
+			LabelManager.SetLabel(0xFC2C, MemoryType.LynxMemory, "SCBADRL", "Address of the current sprite control block (low byte)");
+			LabelManager.SetLabel(0xFC2D, MemoryType.LynxMemory, "SCBADRH", "Address of the current sprite control block (high byte)");
+			LabelManager.SetLabel(0xFC2E, MemoryType.LynxMemory, "PROCADRL", "Current address in the sprite data (low byte)");
+			LabelManager.SetLabel(0xFC2F, MemoryType.LynxMemory, "PROCADRH", "Current address in the sprite data (high byte)");
+
+			//Suzy: math
+			LabelManager.SetLabel(0xFC52, MemoryType.LynxMemory, "MATHD", "CD, low byte");
+			LabelManager.SetLabel(0xFC53, MemoryType.LynxMemory, "MATHC", "CD, high byte");
+			LabelManager.SetLabel(0xFC54, MemoryType.LynxMemory, "MATHB", "AB, low byte");
+			LabelManager.SetLabel(0xFC55, MemoryType.LynxMemory, "MATHA", "AB, high byte: starts AB * CD = EFGH");
+			LabelManager.SetLabel(0xFC56, MemoryType.LynxMemory, "MATHP", "NP, low byte");
+			LabelManager.SetLabel(0xFC57, MemoryType.LynxMemory, "MATHN", "NP, high byte");
+			LabelManager.SetLabel(0xFC60, MemoryType.LynxMemory, "MATHH", "EFGH, byte 0");
+			LabelManager.SetLabel(0xFC61, MemoryType.LynxMemory, "MATHG", "EFGH, byte 1");
+			LabelManager.SetLabel(0xFC62, MemoryType.LynxMemory, "MATHF", "EFGH, byte 2");
+			LabelManager.SetLabel(0xFC63, MemoryType.LynxMemory, "MATHE", "EFGH, byte 3: starts EFGH / NP = ABCD");
+			LabelManager.SetLabel(0xFC6C, MemoryType.LynxMemory, "MATHM", "JKLM, byte 0");
+			LabelManager.SetLabel(0xFC6D, MemoryType.LynxMemory, "MATHL", "JKLM, byte 1");
+			LabelManager.SetLabel(0xFC6E, MemoryType.LynxMemory, "MATHK", "JKLM, byte 2");
+			LabelManager.SetLabel(0xFC6F, MemoryType.LynxMemory, "MATHJ", "JKLM, byte 3");
+
+			//Suzy: control, buttons and cartridge
+			LabelManager.SetLabel(0xFC80, MemoryType.LynxMemory, "SPRCTL0", "Sprite control 0");
+			LabelManager.SetLabel(0xFC81, MemoryType.LynxMemory, "SPRCTL1", "Sprite control 1");
+			LabelManager.SetLabel(0xFC82, MemoryType.LynxMemory, "SPRCOLL", "Sprite collision number");
+			LabelManager.SetLabel(0xFC83, MemoryType.LynxMemory, "SPRINIT", "Sprite initialization");
+			LabelManager.SetLabel(0xFC88, MemoryType.LynxMemory, "SUZYHREV", "Suzy hardware revision");
+			LabelManager.SetLabel(0xFC89, MemoryType.LynxMemory, "SUZYSREV", "Suzy software revision");
+			LabelManager.SetLabel(0xFC90, MemoryType.LynxMemory, "SUZYBUSEN", "Suzy bus enable");
+			LabelManager.SetLabel(0xFC91, MemoryType.LynxMemory, "SPRGO", "Start of the sprites");
+			LabelManager.SetLabel(0xFC92, MemoryType.LynxMemory, "SPRSYS", "System control and status");
+			LabelManager.SetLabel(0xFCB0, MemoryType.LynxMemory, "JOYSTICK", "Directions and buttons");
+			LabelManager.SetLabel(0xFCB1, MemoryType.LynxMemory, "SWITCHES", "Pause button");
+			LabelManager.SetLabel(0xFCB2, MemoryType.LynxMemory, "RCART0", "Cartridge data (bank 0)");
+			LabelManager.SetLabel(0xFCB3, MemoryType.LynxMemory, "RCART1", "Cartridge data (bank 1)");
+			LabelManager.SetLabel(0xFCC0, MemoryType.LynxMemory, "LEDS", "LEDs");
+			LabelManager.SetLabel(0xFCC2, MemoryType.LynxMemory, "PPORTSTAT", "Parallel port status");
+			LabelManager.SetLabel(0xFCC3, MemoryType.LynxMemory, "PPORTDATA", "Parallel port data");
+			LabelManager.SetLabel(0xFCC4, MemoryType.LynxMemory, "HOWIE", "Howie");
+
+			//Mikey: timers
+			LabelManager.SetLabel(0xFD00, MemoryType.LynxMemory, "TIM0BKUP", "Timer 0 (line): backup value");
+			LabelManager.SetLabel(0xFD01, MemoryType.LynxMemory, "TIM0CTLA", "Timer 0 (line): control");
+			LabelManager.SetLabel(0xFD02, MemoryType.LynxMemory, "TIM0CNT", "Timer 0 (line): counter");
+			LabelManager.SetLabel(0xFD03, MemoryType.LynxMemory, "TIM0CTLB", "Timer 0 (line): status");
+			LabelManager.SetLabel(0xFD04, MemoryType.LynxMemory, "TIM1BKUP", "Timer 1: backup value");
+			LabelManager.SetLabel(0xFD05, MemoryType.LynxMemory, "TIM1CTLA", "Timer 1: control");
+			LabelManager.SetLabel(0xFD06, MemoryType.LynxMemory, "TIM1CNT", "Timer 1: counter");
+			LabelManager.SetLabel(0xFD07, MemoryType.LynxMemory, "TIM1CTLB", "Timer 1: status");
+			LabelManager.SetLabel(0xFD08, MemoryType.LynxMemory, "TIM2BKUP", "Timer 2 (frame): backup value");
+			LabelManager.SetLabel(0xFD09, MemoryType.LynxMemory, "TIM2CTLA", "Timer 2 (frame): control");
+			LabelManager.SetLabel(0xFD0A, MemoryType.LynxMemory, "TIM2CNT", "Timer 2 (frame): counter");
+			LabelManager.SetLabel(0xFD0B, MemoryType.LynxMemory, "TIM2CTLB", "Timer 2 (frame): status");
+			LabelManager.SetLabel(0xFD0C, MemoryType.LynxMemory, "TIM3BKUP", "Timer 3: backup value");
+			LabelManager.SetLabel(0xFD0D, MemoryType.LynxMemory, "TIM3CTLA", "Timer 3: control");
+			LabelManager.SetLabel(0xFD0E, MemoryType.LynxMemory, "TIM3CNT", "Timer 3: counter");
+			LabelManager.SetLabel(0xFD0F, MemoryType.LynxMemory, "TIM3CTLB", "Timer 3: status");
+			LabelManager.SetLabel(0xFD10, MemoryType.LynxMemory, "TIM4BKUP", "Timer 4 (serial port): backup value");
+			LabelManager.SetLabel(0xFD11, MemoryType.LynxMemory, "TIM4CTLA", "Timer 4 (serial port): control");
+			LabelManager.SetLabel(0xFD12, MemoryType.LynxMemory, "TIM4CNT", "Timer 4 (serial port): counter");
+			LabelManager.SetLabel(0xFD13, MemoryType.LynxMemory, "TIM4CTLB", "Timer 4 (serial port): status");
+			LabelManager.SetLabel(0xFD14, MemoryType.LynxMemory, "TIM5BKUP", "Timer 5: backup value");
+			LabelManager.SetLabel(0xFD15, MemoryType.LynxMemory, "TIM5CTLA", "Timer 5: control");
+			LabelManager.SetLabel(0xFD16, MemoryType.LynxMemory, "TIM5CNT", "Timer 5: counter");
+			LabelManager.SetLabel(0xFD17, MemoryType.LynxMemory, "TIM5CTLB", "Timer 5: status");
+			LabelManager.SetLabel(0xFD18, MemoryType.LynxMemory, "TIM6BKUP", "Timer 6: backup value");
+			LabelManager.SetLabel(0xFD19, MemoryType.LynxMemory, "TIM6CTLA", "Timer 6: control");
+			LabelManager.SetLabel(0xFD1A, MemoryType.LynxMemory, "TIM6CNT", "Timer 6: counter");
+			LabelManager.SetLabel(0xFD1B, MemoryType.LynxMemory, "TIM6CTLB", "Timer 6: status");
+			LabelManager.SetLabel(0xFD1C, MemoryType.LynxMemory, "TIM7BKUP", "Timer 7: backup value");
+			LabelManager.SetLabel(0xFD1D, MemoryType.LynxMemory, "TIM7CTLA", "Timer 7: control");
+			LabelManager.SetLabel(0xFD1E, MemoryType.LynxMemory, "TIM7CNT", "Timer 7: counter");
+			LabelManager.SetLabel(0xFD1F, MemoryType.LynxMemory, "TIM7CTLB", "Timer 7: status");
+
+			//Mikey: sound
+			LabelManager.SetLabel(0xFD20, MemoryType.LynxMemory, "AUD0VOL", "Channel 1: volume");
+			LabelManager.SetLabel(0xFD21, MemoryType.LynxMemory, "AUD0SHFTFB", "Channel 1: feedback");
+			LabelManager.SetLabel(0xFD22, MemoryType.LynxMemory, "AUD0OUTVAL", "Channel 1: output");
+			LabelManager.SetLabel(0xFD23, MemoryType.LynxMemory, "AUD0L8SHFT", "Channel 1: shift register, low byte");
+			LabelManager.SetLabel(0xFD24, MemoryType.LynxMemory, "AUD0TBACK", "Channel 1: backup value");
+			LabelManager.SetLabel(0xFD25, MemoryType.LynxMemory, "AUD0CTL", "Channel 1: control");
+			LabelManager.SetLabel(0xFD26, MemoryType.LynxMemory, "AUD0COUNT", "Channel 1: counter");
+			LabelManager.SetLabel(0xFD27, MemoryType.LynxMemory, "AUD0MISC", "Channel 1: shift register, high bits, and status");
+			LabelManager.SetLabel(0xFD28, MemoryType.LynxMemory, "AUD1VOL", "Channel 2: volume");
+			LabelManager.SetLabel(0xFD29, MemoryType.LynxMemory, "AUD1SHFTFB", "Channel 2: feedback");
+			LabelManager.SetLabel(0xFD2A, MemoryType.LynxMemory, "AUD1OUTVAL", "Channel 2: output");
+			LabelManager.SetLabel(0xFD2B, MemoryType.LynxMemory, "AUD1L8SHFT", "Channel 2: shift register, low byte");
+			LabelManager.SetLabel(0xFD2C, MemoryType.LynxMemory, "AUD1TBACK", "Channel 2: backup value");
+			LabelManager.SetLabel(0xFD2D, MemoryType.LynxMemory, "AUD1CTL", "Channel 2: control");
+			LabelManager.SetLabel(0xFD2E, MemoryType.LynxMemory, "AUD1COUNT", "Channel 2: counter");
+			LabelManager.SetLabel(0xFD2F, MemoryType.LynxMemory, "AUD1MISC", "Channel 2: shift register, high bits, and status");
+			LabelManager.SetLabel(0xFD30, MemoryType.LynxMemory, "AUD2VOL", "Channel 3: volume");
+			LabelManager.SetLabel(0xFD31, MemoryType.LynxMemory, "AUD2SHFTFB", "Channel 3: feedback");
+			LabelManager.SetLabel(0xFD32, MemoryType.LynxMemory, "AUD2OUTVAL", "Channel 3: output");
+			LabelManager.SetLabel(0xFD33, MemoryType.LynxMemory, "AUD2L8SHFT", "Channel 3: shift register, low byte");
+			LabelManager.SetLabel(0xFD34, MemoryType.LynxMemory, "AUD2TBACK", "Channel 3: backup value");
+			LabelManager.SetLabel(0xFD35, MemoryType.LynxMemory, "AUD2CTL", "Channel 3: control");
+			LabelManager.SetLabel(0xFD36, MemoryType.LynxMemory, "AUD2COUNT", "Channel 3: counter");
+			LabelManager.SetLabel(0xFD37, MemoryType.LynxMemory, "AUD2MISC", "Channel 3: shift register, high bits, and status");
+			LabelManager.SetLabel(0xFD38, MemoryType.LynxMemory, "AUD3VOL", "Channel 4: volume");
+			LabelManager.SetLabel(0xFD39, MemoryType.LynxMemory, "AUD3SHFTFB", "Channel 4: feedback");
+			LabelManager.SetLabel(0xFD3A, MemoryType.LynxMemory, "AUD3OUTVAL", "Channel 4: output");
+			LabelManager.SetLabel(0xFD3B, MemoryType.LynxMemory, "AUD3L8SHFT", "Channel 4: shift register, low byte");
+			LabelManager.SetLabel(0xFD3C, MemoryType.LynxMemory, "AUD3TBACK", "Channel 4: backup value");
+			LabelManager.SetLabel(0xFD3D, MemoryType.LynxMemory, "AUD3CTL", "Channel 4: control");
+			LabelManager.SetLabel(0xFD3E, MemoryType.LynxMemory, "AUD3COUNT", "Channel 4: counter");
+			LabelManager.SetLabel(0xFD3F, MemoryType.LynxMemory, "AUD3MISC", "Channel 4: shift register, high bits, and status");
+			LabelManager.SetLabel(0xFD40, MemoryType.LynxMemory, "ATTEN_A", "Channel 1: left and right volume");
+			LabelManager.SetLabel(0xFD41, MemoryType.LynxMemory, "ATTEN_B", "Channel 2: left and right volume");
+			LabelManager.SetLabel(0xFD42, MemoryType.LynxMemory, "ATTEN_C", "Channel 3: left and right volume");
+			LabelManager.SetLabel(0xFD43, MemoryType.LynxMemory, "ATTEN_D", "Channel 4: left and right volume");
+			LabelManager.SetLabel(0xFD44, MemoryType.LynxMemory, "MPAN", "Enables ATTEN_A-D");
+			LabelManager.SetLabel(0xFD50, MemoryType.LynxMemory, "MSTEREO", "Disables channels on the left or on the right");
+
+			//Mikey: system
+			LabelManager.SetLabel(0xFD80, MemoryType.LynxMemory, "INTRST", "Interrupt reset");
+			LabelManager.SetLabel(0xFD81, MemoryType.LynxMemory, "INTSET", "Interrupt set, requested interrupts");
+			LabelManager.SetLabel(0xFD84, MemoryType.LynxMemory, "MAGRDY0", "Magnetic tape channel 0");
+			LabelManager.SetLabel(0xFD85, MemoryType.LynxMemory, "MAGRDY1", "Magnetic tape channel 1");
+			LabelManager.SetLabel(0xFD86, MemoryType.LynxMemory, "AUDIN", "Audio input");
+			LabelManager.SetLabel(0xFD87, MemoryType.LynxMemory, "SYSCTL1", "Power and cartridge address strobe");
+			LabelManager.SetLabel(0xFD88, MemoryType.LynxMemory, "MIKEYHREV", "Mikey hardware revision");
+			LabelManager.SetLabel(0xFD89, MemoryType.LynxMemory, "MIKEYSREV", "Mikey software revision");
+			LabelManager.SetLabel(0xFD8A, MemoryType.LynxMemory, "IODIR", "Parallel port direction");
+			LabelManager.SetLabel(0xFD8B, MemoryType.LynxMemory, "IODAT", "Parallel port data");
+			LabelManager.SetLabel(0xFD8C, MemoryType.LynxMemory, "SERCTL", "Serial port control and status");
+			LabelManager.SetLabel(0xFD8D, MemoryType.LynxMemory, "SERDAT", "Serial port data");
+			LabelManager.SetLabel(0xFD90, MemoryType.LynxMemory, "SDONEACK", "Suzy done acknowledge");
+			LabelManager.SetLabel(0xFD91, MemoryType.LynxMemory, "CPUSLEEP", "Puts the CPU to sleep while Suzy draws");
+			LabelManager.SetLabel(0xFD92, MemoryType.LynxMemory, "DISPCTL", "Display control");
+			LabelManager.SetLabel(0xFD93, MemoryType.LynxMemory, "PBKUP", "Magic P count");
+			LabelManager.SetLabel(0xFD94, MemoryType.LynxMemory, "DISPADRL", "Address of the displayed picture (low byte)");
+			LabelManager.SetLabel(0xFD95, MemoryType.LynxMemory, "DISPADRH", "Address of the displayed picture (high byte)");
+			LabelManager.SetLabel(0xFD9C, MemoryType.LynxMemory, "MTEST0", "Test bits");
+			LabelManager.SetLabel(0xFD9D, MemoryType.LynxMemory, "MTEST1", "Test bits");
+			LabelManager.SetLabel(0xFD9E, MemoryType.LynxMemory, "MTEST2", "Test bits");
+
+			for(uint i = 0; i < 16; i++) {
+				LabelManager.SetLabel(0xFDA0 + i, MemoryType.LynxMemory, $"GREEN{i:X}", $"Color {i:X}: green");
+				LabelManager.SetLabel(0xFDB0 + i, MemoryType.LynxMemory, $"BLUERED{i:X}", $"Color {i:X}: blue and red");
+			}
+
+			LabelManager.SetLabel(0xFFF9, MemoryType.LynxMemory, "MAPCTL", "Memory map control");
 		}
 
 		private static void SetAtariRiotLabels()

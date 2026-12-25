@@ -185,7 +185,9 @@ namespace Mesen.Interop
 		Md,
 
 		Atari2600,
-		Atari7800
+		Atari7800,
+
+		Lynx
 	}
 
 	public enum ConsoleType
@@ -199,6 +201,7 @@ namespace Mesen.Interop
 		Ws = 6,
 		Md = 7,
 		Atari = 8,
+		Lynx = 9,
 	}
 
 	public enum ByteCodeFormat
@@ -294,7 +297,8 @@ namespace Mesen.Interop
 		McdJapan,
 		M32xMasterBios,
 		M32xSlaveBios,
-		M32xVectorBios
+		M32xVectorBios,
+		LynxBootRom
 	}
 
 	public struct MissingFirmwareMessage
@@ -353,7 +357,8 @@ namespace Mesen.Interop
 		SmsGameGenie,
 		MdGameGenie,
 		MdProActionReplay,
-		AtariCustom
+		AtariCustom,
+		LynxCustom
 	}
 
 	public static class CheatTypeExtensions
@@ -368,6 +373,7 @@ namespace Mesen.Interop
 				CheatType.SmsGameGenie or CheatType.SmsProActionReplay => CpuType.Sms,
 				CheatType.MdGameGenie or CheatType.MdProActionReplay => CpuType.MdM68k,
 				CheatType.AtariCustom => CpuType.Atari,
+				CheatType.LynxCustom => CpuType.Lynx,
 				_ => throw new NotImplementedException("unsupported cheat type")
 			};
 		}

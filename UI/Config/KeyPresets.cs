@@ -83,6 +83,11 @@ namespace Mesen.Config
 				m.B = InputApi.GetKeyCode("K");
 				m.TurboA = InputApi.GetKeyCode("N");
 				m.TurboB = InputApi.GetKeyCode("M");
+			} else if(type == ControllerType.LynxController) {
+				//Option 1 and 2 are KeyMapping L and R, and Pause is KeyMapping Start
+				m.L = InputApi.GetKeyCode("U");
+				m.R = InputApi.GetKeyCode("I");
+				m.Start = InputApi.GetKeyCode("L");
 			} else {
 				m.TurboA = InputApi.GetKeyCode(";");
 				m.TurboB = InputApi.GetKeyCode("M");
@@ -169,6 +174,10 @@ namespace Mesen.Config
 				m.B = InputApi.GetKeyCode("S");
 				m.TurboA = InputApi.GetKeyCode("Z");
 				m.TurboB = InputApi.GetKeyCode("X");
+			} else if(type == ControllerType.LynxController) {
+				m.L = InputApi.GetKeyCode("Q");
+				m.R = InputApi.GetKeyCode("W");
+				m.Start = InputApi.GetKeyCode("D");
 			} else {
 				m.TurboA = InputApi.GetKeyCode("X");
 				m.TurboB = InputApi.GetKeyCode("Z");
@@ -239,6 +248,10 @@ namespace Mesen.Config
 				m.TurboB = InputApi.GetKeyCode(prefix + "Y");
 				m.Select = 0;
 				m.Start = 0;
+			} else if(type == ControllerType.LynxController) {
+				m.L = InputApi.GetKeyCode(prefix + "L1");
+				m.R = InputApi.GetKeyCode(prefix + "R1");
+				m.Select = 0;
 			} else {
 				m.TurboA = InputApi.GetKeyCode(prefix + (altLayout ? "B" : "Y"));
 				m.TurboB = InputApi.GetKeyCode(prefix + (altLayout ? "Y" : "X"));
@@ -306,6 +319,10 @@ namespace Mesen.Config
 				m.TurboB = InputApi.GetKeyCode(prefix + "But4");
 				m.Select = 0;
 				m.Start = 0;
+			} else if(type == ControllerType.LynxController) {
+				m.L = InputApi.GetKeyCode(prefix + "But5");
+				m.R = InputApi.GetKeyCode(prefix + "But6");
+				m.Select = 0;
 			} else {
 				m.TurboA = InputApi.GetKeyCode(prefix + (altLayout ? "But3" : "But4"));
 				m.TurboB = InputApi.GetKeyCode(prefix + (altLayout ? "But4" : "But1"));

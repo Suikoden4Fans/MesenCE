@@ -165,6 +165,13 @@ namespace Mesen.Interop
 				case MemoryType.AtariRiotRam:
 					return CpuType.Atari;
 
+				case MemoryType.LynxMemory:
+				case MemoryType.LynxPrgRom:
+				case MemoryType.LynxWorkRam:
+				case MemoryType.LynxSaveRam:
+				case MemoryType.LynxBootRom:
+					return CpuType.Lynx;
+
 				default:
 					throw new NotImplementedException("Unsupported cpu type");
 			}
@@ -288,6 +295,7 @@ namespace Mesen.Interop
 				case MemoryType.M32xMasterMemory:
 				case MemoryType.M32xSlaveMemory:
 				case MemoryType.AtariMemory:
+				case MemoryType.LynxMemory:
 					return true;
 			}
 			return false;
@@ -319,6 +327,8 @@ namespace Mesen.Interop
 				case MemoryType.McdBios:
 				case MemoryType.M32xBootRom:
 				case MemoryType.AtariPrgRom:
+				case MemoryType.LynxPrgRom:
+				case MemoryType.LynxBootRom:
 					return true;
 			}
 			return false;
@@ -417,6 +427,12 @@ namespace Mesen.Interop
 				case MemoryType.AtariCartRam:
 				case MemoryType.AtariRiotRam:
 					return true;
+
+				//Lynx
+				case MemoryType.LynxMemory:
+				case MemoryType.LynxWorkRam:
+				case MemoryType.LynxBootRom:
+					return true;
 			}
 
 			return false;
@@ -444,6 +460,7 @@ namespace Mesen.Interop
 				case MemoryType.M32xMasterMemory:
 				case MemoryType.M32xSlaveMemory:
 				case MemoryType.AtariMemory:
+				case MemoryType.LynxMemory:
 					return true;
 			}
 
@@ -481,6 +498,7 @@ namespace Mesen.Interop
 				case MemoryType.MdPrgRom:
 				case MemoryType.AtariMemory:
 				case MemoryType.AtariPrgRom:
+				case MemoryType.LynxPrgRom:
 					return true;
 
 				case MemoryType.NesPpuMemory:
@@ -523,7 +541,7 @@ namespace Mesen.Interop
 
 		public static bool SupportsFreezeAddress(this MemoryType memType)
 		{
-			return memType == MemoryType.MdWorkRam || memType == MemoryType.AtariWorkRam || memType == MemoryType.AtariRiotRam || (memType.IsRelativeMemory() && !memType.IsPpuMemory());
+			return memType == MemoryType.MdWorkRam || memType == MemoryType.AtariWorkRam || memType == MemoryType.AtariRiotRam || memType == MemoryType.LynxWorkRam || (memType.IsRelativeMemory() && !memType.IsPpuMemory());
 		}
 
 		//Addresses are frozen by CPU address: returns the CPU address of the memory type's first byte
@@ -678,6 +696,12 @@ namespace Mesen.Interop
 				MemoryType.AtariWorkRam => "RAM",
 				MemoryType.AtariCartRam => "CRAM",
 				MemoryType.AtariRiotRam => "RIOT",
+
+				MemoryType.LynxMemory => "CPU",
+				MemoryType.LynxPrgRom => "ROM",
+				MemoryType.LynxWorkRam => "RAM",
+				MemoryType.LynxSaveRam => "SRAM",
+				MemoryType.LynxBootRom => "BOOT",
 
 				MemoryType.None => "n/a",
 

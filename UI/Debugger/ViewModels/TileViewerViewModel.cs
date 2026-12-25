@@ -313,6 +313,7 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Ws => new Enum[] { TileFormat.Bpp2, TileFormat.SmsBpp4, TileFormat.WsBpp4Packed },
 				CpuType.MdM68k => new Enum[] { TileFormat.WsBpp4Packed }, //Mega Drive tiles use the same packed 4bpp layout
 				CpuType.Atari => new Enum[] { TileFormat.SmsSgBpp1 },
+				CpuType.Lynx => new Enum[] { TileFormat.WsBpp4Packed, TileFormat.SmsSgBpp1 },
 				_ => throw new Exception("Unsupported CPU type")
 			};
 
@@ -876,6 +877,7 @@ namespace Mesen.Debugger.ViewModels
 					};
 
 				case CpuType.Atari:
+				case CpuType.Lynx:
 					return new() {
 						CreatePreset(0, "ROM", () => ApplyPrgPreset())
 					};

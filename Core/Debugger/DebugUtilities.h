@@ -29,6 +29,7 @@ public:
 			case CpuType::M32xMaster: return MemoryType::M32xMasterMemory;
 			case CpuType::M32xSlave: return MemoryType::M32xSlaveMemory;
 			case CpuType::Atari: return MemoryType::AtariMemory;
+			case CpuType::Lynx: return MemoryType::LynxMemory;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -56,6 +57,7 @@ public:
 			case CpuType::M32xMaster: return 8;
 			case CpuType::M32xSlave: return 8;
 			case CpuType::Atari: return 4;
+			case CpuType::Lynx: return 4;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -233,6 +235,13 @@ public:
 			case MemoryType::AtariRiotRam:
 				return CpuType::Atari;
 
+			case MemoryType::LynxMemory:
+			case MemoryType::LynxPrgRom:
+			case MemoryType::LynxWorkRam:
+			case MemoryType::LynxSaveRam:
+			case MemoryType::LynxBootRom:
+				return CpuType::Lynx;
+
 			default:
 				throw std::runtime_error("Invalid CPU type");
 		}
@@ -245,7 +254,7 @@ public:
 
 	static constexpr MemoryType GetLastCpuMemoryType()
 	{
-		return MemoryType::AtariMemory;
+		return MemoryType::LynxMemory;
 	}
 
 	static constexpr bool IsPpuMemory(MemoryType memType)
@@ -310,6 +319,7 @@ public:
 			case MemoryType::WsPrgRom:
 			case MemoryType::MdPrgRom:
 			case MemoryType::AtariPrgRom:
+			case MemoryType::LynxPrgRom:
 				return true;
 
 			default:
@@ -367,7 +377,7 @@ public:
 
 	static constexpr CpuType GetLastCpuType()
 	{
-		return CpuType::Atari;
+		return CpuType::Lynx;
 	}
 
 	static string AddressToHex(CpuType cpuType, int32_t address)

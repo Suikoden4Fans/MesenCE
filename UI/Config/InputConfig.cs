@@ -436,6 +436,9 @@ namespace Mesen.Config
 		Atari7800Joystick,
 		Atari7800LightGun,
 		Atari7800Switches,
+
+		//Atari Lynx
+		LynxController,
 	}
 
 	public static class ControllerTypeExtensions
@@ -471,6 +474,7 @@ namespace Mesen.Config
 				case ControllerType.AtariSwitches:
 				case ControllerType.Atari7800Joystick:
 				case ControllerType.Atari7800Switches:
+				case ControllerType.LynxController:
 					return true;
 			}
 
@@ -503,6 +507,7 @@ namespace Mesen.Config
 				case ControllerType.MdController6Buttons:
 				case ControllerType.AtariJoystick:
 				case ControllerType.Atari7800Joystick:
+				case ControllerType.LynxController:
 					return true;
 			}
 
@@ -566,6 +571,7 @@ namespace Mesen.Config
 				case ControllerType.Atari7800Joystick:
 				case ControllerType.Atari7800LightGun:
 				case ControllerType.Atari7800Switches:
+				case ControllerType.LynxController:
 					return true;
 			}
 

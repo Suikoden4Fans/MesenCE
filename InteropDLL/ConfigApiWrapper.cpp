@@ -85,6 +85,11 @@ extern "C"
 		_emu->GetSettings()->SetAtari7800Config(config);
 	}
 
+	DllExport void __stdcall SetLynxConfig(LynxConfig config)
+	{
+		_emu->GetSettings()->SetLynxConfig(config);
+	}
+
 	DllExport void __stdcall SetWsConfig(WsConfig config)
 	{
 		_emu->GetSettings()->SetWsConfig(config);

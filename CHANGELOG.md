@@ -15,6 +15,19 @@ the test that keeps it fixed.
 - Checked against Stella frame by frame (picture, RAM and every sound sample) on generated cartridges:
   [atari-verification-findings.md](docs/research/atari-verification-findings.md).
 
+### New: Atari 7800
+
+- 6502C, MARIA, TIA and POKEY (1 or 2 chips), NTSC and PAL; SuperGame, Activision, Absolute and bank set
+  cartridges; 2-button joystick, light gun and the console's switches; the same tools as for the 2600.
+- Checked against the circuit of the k7800 core (run with Verilator), access by access and pixel by pixel.
+
+### New: Atari Lynx
+
+- 65C02 (2.53M SingleStepTests), Suzy and Mikey (ported from Gearlynx), cartridges with save RAM or EEPROM, no boot
+  ROM needed; rotated games; the same tools as for the 2600.
+- Checked against Gearlynx after every instruction of 3,850 generated programs. The speed of the memory follows
+  recordings of a real console.
+
 ### New
 
 - Zipped Mega Drive games open.

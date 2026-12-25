@@ -292,6 +292,9 @@ private:
 	unordered_map<string, int64_t>& GetAtariTokens();
 	int64_t GetAtariTokenValue(int64_t token, EvalResultType& resultType);
 
+	unordered_map<string, int64_t>& GetLynxTokens();
+	int64_t GetLynxTokenValue(int64_t token, EvalResultType& resultType);
+
 	unordered_map<string, int64_t>& GetMdM68kTokens();
 	int64_t GetMdM68kTokenValue(int64_t token, EvalResultType& resultType);
 	unordered_map<string, int64_t>& GetSh2Tokens();

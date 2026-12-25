@@ -16,6 +16,7 @@ namespace Mesen.Interop
 				ConsoleType.Ws => CpuType.Ws,
 				ConsoleType.Md => CpuType.MdM68k,
 				ConsoleType.Atari => CpuType.Atari,
+				ConsoleType.Lynx => CpuType.Lynx,
 				_ => throw new Exception("Invalid type")
 			};
 		}
@@ -29,10 +30,16 @@ namespace Mesen.Interop
 			};
 		}
 
-		public static bool HasTilemapsAndSprites(this ConsoleType type)
+		public static bool HasTilemapViewer(this ConsoleType type)
 		{
-			//These consoles have no tile maps or sprite tables: games draw the objects line by line
+			//These consoles have no tile maps: games draw the objects line by line
 			return type != ConsoleType.Atari;
+		}
+
+		public static bool HasSpriteViewer(this ConsoleType type)
+		{
+			//These consoles have no sprite tables
+			return type != ConsoleType.Atari && type != ConsoleType.Lynx;
 		}
 	}
 }

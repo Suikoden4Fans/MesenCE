@@ -124,6 +124,7 @@ namespace Mesen.Interop
 				CpuType.Ws => GetPpuState<WsPpuState>(cpuType),
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => GetPpuState<MdVdpState>(cpuType),
 				CpuType.Atari => GetPpuState<AtariVideoState>(cpuType),
+				CpuType.Lynx => GetPpuState<LynxMikeyState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -148,6 +149,7 @@ namespace Mesen.Interop
 				CpuType.Ws => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.Atari => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
+				CpuType.Lynx => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -424,6 +426,7 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern void SetEventViewerConfig(CpuType cpuType, InteropWsEventViewerConfig config);
 		[DllImport(DllPath)] public static extern void SetEventViewerConfig(CpuType cpuType, InteropMdEventViewerConfig config);
 		[DllImport(DllPath)] public static extern void SetEventViewerConfig(CpuType cpuType, InteropAtariEventViewerConfig config);
+		[DllImport(DllPath)] public static extern void SetEventViewerConfig(CpuType cpuType, InteropLynxEventViewerConfig config);
 
 		[DllImport(DllPath, EntryPoint = "GetEventViewerEvent")] private static extern DebugEventInfo GetEventViewerEventWrapper(CpuType cpuType, UInt16 scanline, UInt16 cycle);
 		public static DebugEventInfo? GetEventViewerEvent(CpuType cpuType, UInt16 scanline, UInt16 cycle)
@@ -576,6 +579,7 @@ namespace Mesen.Interop
 				CpuType.M32xMaster or CpuType.M32xSlave => state is M32xSh2State,
 				CpuType.MdZ80 => state is SmsCpuState,
 				CpuType.Atari => state is AtariCpuState,
+				CpuType.Lynx => state is LynxCpuState,
 				_ => false
 			};
 		}
@@ -592,6 +596,7 @@ namespace Mesen.Interop
 				ConsoleType.Ws => state is WsPpuState,
 				ConsoleType.Md => state is MdVdpState,
 				ConsoleType.Atari => state is AtariVideoState,
+				ConsoleType.Lynx => state is LynxMikeyState,
 				_ => false
 			};
 		}
@@ -627,6 +632,7 @@ namespace Mesen.Interop
 		M32xMasterMemory,
 		M32xSlaveMemory,
 		AtariMemory,
+		LynxMemory,
 
 		SnesPrgRom,
 		SnesWorkRam,
@@ -738,6 +744,11 @@ namespace Mesen.Interop
 		AtariWorkRam,
 		AtariCartRam,
 		AtariRiotRam,
+
+		LynxPrgRom,
+		LynxWorkRam,
+		LynxSaveRam,
+		LynxBootRom,
 
 		None,
 	}
@@ -1111,6 +1122,28 @@ namespace Mesen.Interop
 		[MarshalAs(UnmanagedType.I1)] public bool ShowPreviousFrameEvents;
 	}
 
+	//Mirrors LynxEventViewerConfig in Core/Lynx/Debugger/LynxEventManager.h
+	[StructLayout(LayoutKind.Sequential)]
+	public class InteropLynxEventViewerConfig
+	{
+		public InteropEventViewerCategoryCfg Irq;
+		public InteropEventViewerCategoryCfg MarkedBreakpoints;
+
+		public InteropEventViewerCategoryCfg SuzySpriteWrite;
+		public InteropEventViewerCategoryCfg SuzyMathWrite;
+		public InteropEventViewerCategoryCfg SuzyRead;
+		public InteropEventViewerCategoryCfg CartAccess;
+
+		public InteropEventViewerCategoryCfg MikeyTimerWrite;
+		public InteropEventViewerCategoryCfg MikeyAudioWrite;
+		public InteropEventViewerCategoryCfg MikeyDisplayWrite;
+		public InteropEventViewerCategoryCfg MikeyPaletteWrite;
+		public InteropEventViewerCategoryCfg MikeySystemWrite;
+		public InteropEventViewerCategoryCfg MikeyRead;
+
+		[MarshalAs(UnmanagedType.I1)] public bool ShowPreviousFrameEvents;
+	}
+
 	[StructLayout(LayoutKind.Sequential)]
 	public class InteropWsEventViewerConfig
 	{
@@ -1429,6 +1462,7 @@ namespace Mesen.Interop
 		Rgb444,
 		Bgr444,
 		MdCram, //Mega Drive CRAM word: 0000BBB0GGG0RRR0
+		Gbr444,
 	}
 
 	public unsafe struct DebugPaletteInfo
@@ -1658,7 +1692,8 @@ namespace Mesen.Interop
 		McdM68k,
 		M32xMaster,
 		M32xSlave,
-		Atari
+		Atari,
+		Lynx
 	}
 
 	public enum StepType

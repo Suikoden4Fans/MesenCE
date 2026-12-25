@@ -40,7 +40,8 @@ enum class FirmwareType
 	McdJapan,
 	M32xMasterBios,
 	M32xSlaveBios,
-	M32xVectorBios
+	M32xVectorBios,
+	LynxBootRom
 };
 
 struct MissingFirmwareMessage
@@ -476,6 +477,25 @@ public:
 		}
 
 		MessageManager::DisplayMessage("Error", "Could not find boot rom for the WonderSwan, skipping boot screen.");
+		return false;
+	}
+
+	static bool LoadLynxBootRom(Emulator* emu, vector<uint8_t>& bootRom)
+	{
+		string filename = "lynxboot.img";
+		uint32_t size = 0x200;
+		if(AttemptLoadFirmware(bootRom, filename, size)) {
+			return true;
+		}
+
+		MissingFirmwareMessage msg(filename.c_str(), FirmwareType::LynxBootRom, size);
+		emu->GetNotificationManager()->SendNotification(ConsoleNotificationType::MissingFirmware, &msg);
+
+		if(AttemptLoadFirmware(bootRom, filename, size)) {
+			return true;
+		}
+
+		MessageManager::DisplayMessage("Error", "Could not find the boot ROM of the Lynx, skipping boot screen.");
 		return false;
 	}
 

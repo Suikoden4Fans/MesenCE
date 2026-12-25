@@ -296,7 +296,9 @@ enum class ControllerType
 	//Atari 7800
 	Atari7800Joystick,
 	Atari7800LightGun,
-	Atari7800Switches
+	Atari7800Switches,
+
+	LynxController
 };
 
 struct KeyMapping
@@ -422,7 +424,8 @@ enum class ConsoleType
 	Gba = 5,
 	Ws = 6,
 	Md = 7,
-	Atari = 8
+	Atari = 8,
+	Lynx = 9
 };
 
 enum class GameboyModel
@@ -981,6 +984,21 @@ struct Atari7800Config
 	OverscanDimensions PalOverscan = {};
 };
 
+struct LynxConfig
+{
+	ControllerConfig Controller;
+
+	bool UseBootRom = false;
+	RamState RamPowerOnState = RamState::Random;
+
+	//Some games are played with the console held on its side
+	bool AutoRotate = true;
+	bool BlendFrames = false;
+
+	bool EnableLowPassFilter = true;
+	uint32_t ChannelVolumes[4] = { 100, 100, 100, 100 };
+};
+
 struct AudioPlayerConfig
 {
 	uint32_t Volume = 100;
@@ -1062,6 +1080,9 @@ struct DebugConfig
 
 	bool AtariBreakOnBrk = false;
 	bool AtariBreakOnUnofficialOpCode = false;
+
+	bool LynxBreakOnBrk = false;
+	bool LynxBreakOnUnofficialOpCode = false;
 
 	bool ScriptAllowIoOsAccess = false;
 	bool ScriptAllowNetworkAccess = false;
@@ -1314,4 +1335,5 @@ enum class DebuggerFlags
 	M32xMasterDebuggerEnabled = (1 << 16),
 	M32xSlaveDebuggerEnabled = (1 << 17),
 	AtariDebuggerEnabled = (1 << 18),
+	LynxDebuggerEnabled = (1 << 19),
 };

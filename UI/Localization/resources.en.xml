@@ -688,6 +688,7 @@
 		<Form ID="AtariConfigView">
 			<Control ID="tabAtari2600">Atari 2600</Control>
 			<Control ID="tabAtari7800">Atari 7800</Control>
+			<Control ID="tabLynx">Atari Lynx</Control>
 		</Form>
 
 		<Form ID="Atari2600ConfigView">
@@ -755,6 +756,34 @@
 
 		<Form ID="AtariJoystickView">
 			<Control ID="lblFire">Fire</Control>
+		</Form>
+
+		<Form ID="LynxConfigView">
+			<Control ID="tpgInput">Input</Control>
+			<Control ID="lblController">Keys of the console:</Control>
+			<Control ID="btnSetup">Setup</Control>
+
+			<Control ID="tpgVideo">Video</Control>
+			<Control ID="chkAutoRotate">Turn the picture (and the directions) for the games that are played with the console on its side</Control>
+			<Control ID="chkBlendFrames">Blend frames (the screen of the console is slow)</Control>
+
+			<Control ID="tpgAudio">Audio</Control>
+			<Control ID="grpVolume">Volume</Control>
+			<Control ID="lblChannel1">Channel 1</Control>
+			<Control ID="lblChannel2">Channel 2</Control>
+			<Control ID="lblChannel3">Channel 3</Control>
+			<Control ID="lblChannel4">Channel 4</Control>
+			<Control ID="chkEnableLowPassFilter">Softer sound, like the speaker of the console</Control>
+
+			<Control ID="tpgEmulation">Emulation</Control>
+			<Control ID="chkUseBootRom">Use boot ROM (optional: shows the original start screen)</Control>
+			<Control ID="lblRamPowerOnState">Default power on state for RAM: </Control>
+		</Form>
+
+		<Form ID="LynxControllerView">
+			<Control ID="lblLynxOption1">Option 1</Control>
+			<Control ID="lblLynxOption2">Option 2</Control>
+			<Control ID="lblLynxPause">Pause</Control>
 		</Form>
 
 		<Form ID="Atari7800JoystickView">
@@ -882,7 +911,7 @@
 			<Control ID="chkSgRomFiles">SG-1000 roms: .sg</Control>
 			<Control ID="chkCvRomFiles">ColecoVision roms: .col</Control>
 			<Control ID="chkWsRomFiles">WonderSwan roms: .ws, .wsc, .pc2</Control>
-			<Control ID="chkAtariRomFiles">Atari roms: .a26, .a78</Control>
+			<Control ID="chkAtariRomFiles">Atari roms: .a26, .a78, .lnx</Control>
 
 			<Control ID="grpDataStorageLocation">Data Storage Folder</Control>
 			<Control ID="btnChangeStorageFolder">Change folder...</Control>
@@ -2208,6 +2237,7 @@ E
 			<Value ID="Atari7800Joystick">Joystick - 2 buttons (Atari 7800)</Value>
 			<Value ID="Atari7800LightGun">Light Gun (Atari XG-1)</Value>
 			<Value ID="Atari7800Switches">Console Switches (Atari 7800)</Value>
+			<Value ID="LynxController">Atari Lynx</Value>
 			<Value ID="ColecoVisionController">ColecoVision Controller</Value>
 		</Enum>
 		<Enum ID="NesJissenMahjongButtons">
@@ -2822,6 +2852,7 @@ E
 			<Value ID="MdGameGenie">Mega Drive - Game Genie (e.g ABCD-EFGH)</Value>
 			<Value ID="MdProActionReplay">Mega Drive - Pro Action Replay (AAAAAA:VVVV)</Value>
 			<Value ID="AtariCustom">Atari - Custom (AAAA:VV or AAAA:VV:CC)</Value>
+			<Value ID="LynxCustom">Atari Lynx - Custom (AAAA:VV or AAAA:VV:CC)</Value>
 		</Enum>
 		<Enum ID="VideoLayer">
 			<Value ID="Bg1">BG layer 1</Value>
@@ -3079,6 +3110,7 @@ E
 			<Value ID="Ymf288AdpcmRom">YFM288 ADPCM ROM (EPSM)</Value>
 			<Value ID="SmsBootRom">Master System - Boot ROM</Value>
 			<Value ID="GgBootRom">Game Gear - Boot ROM</Value>
+			<Value ID="LynxBootRom">Atari Lynx - Boot ROM</Value>
 		</Enum>
 
 		<Enum ID="CpuType">
@@ -3101,6 +3133,7 @@ E
 			<Value ID="M32xMaster">32X master SH-2</Value>
 			<Value ID="M32xSlave">32X slave SH-2</Value>
 			<Value ID="Atari">Atari</Value>
+			<Value ID="Lynx">Atari Lynx</Value>
 		</Enum>
 		
 		<Enum ID="MemoryType">
@@ -3227,6 +3260,12 @@ E
 			<Value ID="AtariWorkRam">Work RAM</Value>
 			<Value ID="AtariCartRam">Cart RAM</Value>
 			<Value ID="AtariRiotRam">RIOT RAM</Value>
+
+			<Value ID="LynxMemory">CPU Memory</Value>
+			<Value ID="LynxPrgRom">Cartridge ROM</Value>
+			<Value ID="LynxWorkRam">Work RAM</Value>
+			<Value ID="LynxSaveRam">Save RAM</Value>
+			<Value ID="LynxBootRom">Boot ROM</Value>
 			<Value ID="M32xSdram">32X SDRAM</Value>
 			<Value ID="M32xFrameBuffer">32X Frame Buffer</Value>
 			<Value ID="M32xPalette">32X Palette</Value>

@@ -79,7 +79,7 @@ namespace Mesen.Utilities
 			string fileHash = GetFileHash(selectedFile);
 			bool hashMatches = false;
 			foreach(FirmwareFileInfo knownFirmware in knownFirmwares) {
-				if(Array.IndexOf(knownFirmware.Hashes, fileHash) >= 0) {
+				if(Array.IndexOf(knownFirmware.Hashes, fileHash) >= 0 || (knownFirmware.Hashes.Length == 0 && knownFirmware.Size == fileSize)) {
 					hashMatches = true;
 					break;
 				}

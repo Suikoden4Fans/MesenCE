@@ -29,6 +29,10 @@ say in `docs/research/atari-verification-findings.md` why the new results are ri
 display lists and programs, and every type of cartridge. The pictures were recorded when MesenCE matched
 the k7800 circuit on them.
 
+`Atari/Lynx/` too (`mise run test:lynx`): 190 random programs (sprites, timers, sound, serial port, math) and 51
+cartridges, recorded when MesenCE matched Gearlynx on them. To record a new list, run
+`bin/lynx-check programs bin/lynx tests/Atari/Lynx/expected.txt --record`.
+
 ## Working with the tests
 
 | Task | What it does |

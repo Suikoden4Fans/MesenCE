@@ -28,7 +28,7 @@
 > To build and test, see [CLAUDE.md](CLAUDE.md) (Nix dev shell + `mise` tasks); to contribute, see
 > [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Mesen is a multi-system emulator for Windows, Linux, and macOS. It supports NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine, SMS/Game Gear, WonderSwan (WS/WSC) and, in this fork, **Mega Drive / Genesis with the Sega CD and 32X add-ons** and the **Atari 2600 and 7800**.
+Mesen is a multi-system emulator for Windows, Linux, and macOS. It supports NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine, SMS/Game Gear, WonderSwan (WS/WSC) and, in this fork, **Mega Drive / Genesis with the Sega CD and 32X add-ons** and the **Atari 2600, 7800 and Lynx**.
 
 ## Mega Drive / Genesis, Sega CD and 32X (this fork)
 
@@ -121,6 +121,19 @@ Cartridge games (`.a78`, and `.bin` files of known games; also in `.zip`/`.7z`).
   switches with Pause.
 - **Tools and settings:** the same as for the 2600, with viewers for MARIA's registers, POKEY and the
   display lists' memory.
+
+### Atari Lynx
+
+Cartridge games (`.lnx`, `.lyx`) and programs (`.o`), also in `.zip`/`.7z`. The boot ROM (`lynxboot.img`) is optional: it
+only adds the start screen.
+
+- **Emulation:** 65C02, Suzy (sprites with scaling, stretching, tilting and collisions, math) and Mikey (display, 8
+  timers, 4 stereo channels, serial port), ported from [Gearlynx](https://github.com/drhelius/Gearlynx), with the
+  speed of the memory measured on recordings of a real console.
+- **Cartridges:** all the sizes, LNX and LNX2 headers, save RAM and EEPROMs.
+- **Input:** the 9 buttons. The picture and the directions are turned for the games that are played with the console
+  on its side.
+- **Tools and settings:** the same as for the 2600, with a viewer for the pictures and the collision buffer in memory.
 
 Every test, with its sources: [atari-verification-findings.md](docs/research/atari-verification-findings.md).
 

@@ -37,6 +37,7 @@ enum class RomFormat
 
 	Atari2600,
 	Atari7800,
+	Lynx,
 };
 
 struct DipSwitchInfo

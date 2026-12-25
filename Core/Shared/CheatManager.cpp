@@ -29,6 +29,7 @@ optional<InternalCheatCode> CheatManager::TryConvertCode(CheatCode code)
 		case CheatType::SmsGameGenie: return ConvertFromSmsGameGenie(code.Code);
 		case CheatType::SmsProActionReplay: return ConvertFromSmsProActionReplay(code.Code);
 		case CheatType::AtariCustom: return ConvertFromAtariCustomCode(code.Code);
+		case CheatType::LynxCustom: return ConvertFromLynxCustomCode(code.Code);
 		case CheatType::MdGameGenie:
 		case CheatType::MdProActionReplay: {
 			vector<InternalCheatCode> codes = TryConvertCodes(code);
@@ -488,6 +489,24 @@ optional<InternalCheatCode> CheatManager::ConvertFromAtariCustomCode(string code
 	return cheat;
 }
 
+//Address:value or address:value:compare
+optional<InternalCheatCode> CheatManager::ConvertFromLynxCustomCode(string code)
+{
+	static regex _validator = regex("^[a-f0-9]{2,4}:[a-f0-9]{2}(:[a-f0-9]{2}){0,1}$", std::regex_constants::icase);
+	if(!std::regex_match(code, _validator)) {
+		return std::nullopt;
+	}
+
+	vector<string> parts = StringUtilities::Split(code, ':');
+	InternalCheatCode cheat = {};
+	cheat.Type = CheatType::LynxCustom;
+	cheat.Cpu = CpuType::Lynx;
+	cheat.Address = HexUtilities::FromHex(parts[0]);
+	cheat.Value = (uint8_t)HexUtilities::FromHex(parts[1]);
+	cheat.Compare = parts.size() == 3 ? HexUtilities::FromHex(parts[2]) : -1;
+	return cheat;
+}
+
 //Mega Drive. Both formats patch a 16-bit word at an even 68000 address; it is split into two byte
 //codes (high byte at the even address). ROM addresses ($000000-$3FFFFF) become ROM patches applied
 //on every cartridge bus read (68000, VDP DMA, Z80 bank window); work RAM addresses ($E00000+,
@@ -635,3 +654,4 @@ template void CheatManager::ApplyCheat<CpuType::Gameboy>(uint32_t addr, uint8_t&
 template void CheatManager::ApplyCheat<CpuType::Sms>(uint32_t addr, uint8_t& value);
 template void CheatManager::ApplyCheat<CpuType::MdM68k>(uint32_t addr, uint8_t& value);
 template void CheatManager::ApplyCheat<CpuType::Atari>(uint32_t addr, uint8_t& value);
+template void CheatManager::ApplyCheat<CpuType::Lynx>(uint32_t addr, uint8_t& value);

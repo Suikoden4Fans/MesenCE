@@ -22,6 +22,7 @@ enum class MemoryType
 	M32xMasterMemory,
 	M32xSlaveMemory,
 	AtariMemory,
+	LynxMemory,
 
 	SnesPrgRom,
 	SnesWorkRam,
@@ -133,6 +134,11 @@ enum class MemoryType
 	AtariWorkRam,
 	AtariCartRam,
 	AtariRiotRam,
+
+	LynxPrgRom,
+	LynxWorkRam,
+	LynxSaveRam,
+	LynxBootRom,
 
 	None
 };

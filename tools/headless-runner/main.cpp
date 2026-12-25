@@ -51,6 +51,8 @@
 #include "MD/MdConsole.h"
 #include "Atari/AtariConsole.h"
 #include "Atari/AtariCpu.h"
+#include "Lynx/LynxConsole.h"
+#include "Lynx/LynxCpu.h"
 #include "MD/MdApu.h"
 #include "MD/MdM68k.h"
 #include "MD/MdEeprom.h"
@@ -113,6 +115,7 @@ static int ButtonBit(ConsoleType console, const string& rawName)
 	static const std::map<string, int> md = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "START", 4 }, { "A", 5 }, { "B", 6 }, { "C", 7 }, { "X", 8 }, { "Y", 9 }, { "Z", 10 }, { "MODE", 11 } };
 	//Joystick (ports 1-2), then the console's switches (port 7)
 	static const std::map<string, int> atari = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "FIRE", 4 }, { "1", 4 }, { "2", 5 }, { "SELECT", 0 }, { "RESET", 1 }, { "BW", 2 }, { "PAUSE", 2 }, { "LEFTA", 3 }, { "RIGHTA", 4 } };
+	static const std::map<string, int> lynx = { { "A", 0 }, { "B", 1 }, { "OPTION2", 2 }, { "OPTION1", 3 }, { "RIGHT", 4 }, { "LEFT", 5 }, { "DOWN", 6 }, { "UP", 7 }, { "PAUSE", 8 } };
 	const std::map<string, int>* table = nullptr;
 	switch(console) {
 		case ConsoleType::Nes:
@@ -122,6 +125,7 @@ static int ButtonBit(ConsoleType console, const string& rawName)
 		case ConsoleType::PcEngine: table = &pce; break;
 		case ConsoleType::Md: table = &md; break;
 		case ConsoleType::Atari: table = &atari; break;
+		case ConsoleType::Lynx: table = &lynx; break;
 		default: break;
 	}
 	if(table) {
@@ -321,6 +325,10 @@ static void ConfigureDeterministic(EmuSettings* settings, ConsoleRegion region)
 	atari7800.Port1.Type = ControllerType::Atari7800Joystick;
 	atari7800.Port2.Type = ControllerType::Atari7800Joystick;
 
+	auto& lynx = settings->GetLynxConfig();
+	lynx.RamPowerOnState = RamState::AllZeros;
+	lynx.Controller.Type = ControllerType::LynxController;
+
 	auto& prefs = settings->GetPreferences();
 	prefs.DisableGameSelectionScreen = true;
 	prefs.DisableOsd = true;
@@ -442,6 +450,8 @@ public:
 				}
 			} else if(AtariConsole* atari = dynamic_cast<AtariConsole*>(_emu.GetConsole().get())) {
 				pc = atari->GetCpu()->GetState().PC;
+			} else if(LynxConsole* lynx = dynamic_cast<LynxConsole*>(_emu.GetConsole().get())) {
+				pc = lynx->GetCpu()->GetState().PC;
 			}
 			char buf[64];
 			snprintf(buf, sizeof(buf), "%u %llx %d %x %x", frame, (unsigned long long)_emu.GetMasterClock(), control && control->WasInputRead() ? 1 : 0, pc, subPc);

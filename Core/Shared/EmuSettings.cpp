@@ -39,6 +39,7 @@ void EmuSettings::CopySettings(EmuSettings& src)
 	SetMdConfig(src._md);
 	SetAtari2600Config(src._atari2600);
 	SetAtari7800Config(src._atari7800);
+	SetLynxConfig(src._lynx);
 
 	_shader = src._shader;
 }
@@ -180,6 +181,12 @@ void EmuSettings::Serialize(Serializer& s)
 			SV(_atari7800.AutoDetectControllers);
 			SV(_atari7800.Region);
 			SV(_atari7800.RamPowerOnState);
+			break;
+
+		case ConsoleType::Lynx:
+			SV(_lynx.UseBootRom);
+			SV(_lynx.RamPowerOnState);
+			SV(_lynx.AutoRotate);
 			break;
 
 		default:
@@ -397,6 +404,16 @@ Atari7800Config& EmuSettings::GetAtari7800Config()
 	return _atari7800;
 }
 
+void EmuSettings::SetLynxConfig(LynxConfig& config)
+{
+	_lynx = config;
+}
+
+LynxConfig& EmuSettings::GetLynxConfig()
+{
+	return _lynx;
+}
+
 void EmuSettings::SetGameConfig(GameConfig& config)
 {
 	_game = config;
@@ -565,6 +582,7 @@ OverscanDimensions EmuSettings::GetOverscan()
 		case ConsoleType::Gameboy:
 		case ConsoleType::Gba:
 		case ConsoleType::Ws:
+		case ConsoleType::Lynx:
 		case ConsoleType::Md:
 			break;
 	}

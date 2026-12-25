@@ -61,6 +61,7 @@ namespace Mesen.Debugger.Utilities
 				RomFormat.Ws => true,
 				RomFormat.Atari2600 => true,
 				RomFormat.Atari7800 => true,
+				RomFormat.Lynx => true,
 				_ => false
 			};
 		}

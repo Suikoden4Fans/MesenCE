@@ -1,5 +1,5 @@
 // roundtrip.cpp - find emulation state that save states do not capture (NES, Game Boy,
-// SNES, SMS/Game Gear/SG-1000, PC Engine, WonderSwan, Mega Drive, Atari 2600/7800).
+// SNES, SMS/Game Gear/SG-1000, PC Engine, WonderSwan, Mega Drive, Atari 2600/7800/Lynx).
 //
 // For each ROM:
 //   1. console A: load the ROM, run W frames, take a save state S (the same
@@ -16,8 +16,8 @@
 //
 // The console type is chosen by extension: .nes -> NesConsole, .gb/.gbc -> Gameboy,
 // .sfc/.smc -> SnesConsole, .sms/.gg/.sg -> SmsConsole, .pce -> PceConsole,
-// .ws/.wsc -> WsConsole, .md/.gen -> MdConsole, .a26/.a78 -> AtariConsole. Directories are
-// searched recursively.
+// .ws/.wsc -> WsConsole, .md/.gen -> MdConsole, .a26/.a78 -> AtariConsole, .lnx/.o -> LynxConsole.
+// Directories are searched recursively.
 // EmulationFlags::TestMode is set (as the CI test runner does), so power-on state that
 // is otherwise random (e.g. the SMS VDP's start scanline) is fixed.
 //
@@ -43,6 +43,7 @@
 #include "WS/WsConsole.h"
 #include "MD/MdConsole.h"
 #include "Atari/AtariConsole.h"
+#include "Lynx/LynxConsole.h"
 #include "Shared/EmuSettings.h"
 #include "Utilities/Serializer.h"
 #include "Utilities/VirtualFile.h"
@@ -96,13 +97,15 @@ static shared_ptr<IConsole> MakeConsole(Emulator& emu, const fs::path& rom)
 		return std::make_shared<MdConsole>(&emu);
 	} else if(ext == ".a26" || ext == ".a78") {
 		return std::make_shared<AtariConsole>(&emu);
+	} else if(ext == ".lnx" || ext == ".o") {
+		return std::make_shared<LynxConsole>(&emu);
 	}
 	return nullptr;
 }
 
 static bool IsRom(const fs::path& p)
 {
-	static const vector<string> exts = { ".nes", ".gb", ".gbc", ".sfc", ".smc", ".sms", ".gg", ".sg", ".pce", ".ws", ".wsc", ".md", ".gen", ".a26", ".a78" };
+	static const vector<string> exts = { ".nes", ".gb", ".gbc", ".sfc", ".smc", ".sms", ".gg", ".sg", ".pce", ".ws", ".wsc", ".md", ".gen", ".a26", ".a78", ".lnx", ".o" };
 	return std::find(exts.begin(), exts.end(), Ext(p)) != exts.end();
 }
 

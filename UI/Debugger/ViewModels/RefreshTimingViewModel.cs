@@ -74,6 +74,7 @@ namespace Mesen.Debugger.ViewModels
 				ConsoleType.Ws => 144,
 				ConsoleType.Md => 224,
 				ConsoleType.Atari => 252,
+				ConsoleType.Lynx => 102,
 				_ => throw new Exception("Invalid console type")
 			};
 
