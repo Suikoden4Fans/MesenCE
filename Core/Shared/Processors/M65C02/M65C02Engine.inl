@@ -174,7 +174,9 @@ uint16_t M65C02Engine<THost>::AbsIndexed(uint8_t index)
 {
 	uint16_t baseAddr = ReadOperandWord();
 	uint16_t addr = baseAddr + index;
-	if(alwaysDummyRead || ((addr ^ baseAddr) & 0xFF00)) {
+	if constexpr(alwaysDummyRead) {
+		DummyRead(_state.PC - 1);
+	} else if((addr ^ baseAddr) & 0xFF00) {
 		DummyRead(_state.PC - 1);
 	}
 	return addr;
@@ -194,7 +196,9 @@ uint16_t M65C02Engine<THost>::IndY()
 {
 	uint16_t baseAddr = ReadZeroWord(ReadOperand());
 	uint16_t addr = baseAddr + _state.Y;
-	if(alwaysDummyRead || ((addr ^ baseAddr) & 0xFF00)) {
+	if constexpr(alwaysDummyRead) {
+		DummyRead(_state.PC - 1);
+	} else if((addr ^ baseAddr) & 0xFF00) {
 		DummyRead(_state.PC - 1);
 	}
 	return addr;
