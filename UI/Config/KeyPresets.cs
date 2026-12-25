@@ -77,6 +77,12 @@ namespace Mesen.Config
 			} else if(type == ControllerType.AtariJoystick) {
 				m.B = 0;
 				m.TurboA = InputApi.GetKeyCode("J");
+			} else if(type == ControllerType.Atari7800Joystick) {
+				//The left button is KeyMapping A, the right button is KeyMapping B
+				m.A = InputApi.GetKeyCode("J");
+				m.B = InputApi.GetKeyCode("K");
+				m.TurboA = InputApi.GetKeyCode("N");
+				m.TurboB = InputApi.GetKeyCode("M");
 			} else {
 				m.TurboA = InputApi.GetKeyCode(";");
 				m.TurboB = InputApi.GetKeyCode("M");
@@ -158,6 +164,11 @@ namespace Mesen.Config
 			} else if(type == ControllerType.AtariJoystick) {
 				m.B = 0;
 				m.TurboA = InputApi.GetKeyCode("A");
+			} else if(type == ControllerType.Atari7800Joystick) {
+				m.A = InputApi.GetKeyCode("A");
+				m.B = InputApi.GetKeyCode("S");
+				m.TurboA = InputApi.GetKeyCode("Z");
+				m.TurboB = InputApi.GetKeyCode("X");
 			} else {
 				m.TurboA = InputApi.GetKeyCode("X");
 				m.TurboB = InputApi.GetKeyCode("Z");
@@ -221,6 +232,13 @@ namespace Mesen.Config
 				m.TurboA = InputApi.GetKeyCode(prefix + "X");
 				m.Select = 0;
 				m.Start = 0;
+			} else if(type == ControllerType.Atari7800Joystick) {
+				m.A = InputApi.GetKeyCode(prefix + "A");
+				m.B = InputApi.GetKeyCode(prefix + "B");
+				m.TurboA = InputApi.GetKeyCode(prefix + "X");
+				m.TurboB = InputApi.GetKeyCode(prefix + "Y");
+				m.Select = 0;
+				m.Start = 0;
 			} else {
 				m.TurboA = InputApi.GetKeyCode(prefix + (altLayout ? "B" : "Y"));
 				m.TurboB = InputApi.GetKeyCode(prefix + (altLayout ? "Y" : "X"));
@@ -279,6 +297,13 @@ namespace Mesen.Config
 				m.A = InputApi.GetKeyCode(prefix + "But2");
 				m.B = 0;
 				m.TurboA = InputApi.GetKeyCode(prefix + "But1");
+				m.Select = 0;
+				m.Start = 0;
+			} else if(type == ControllerType.Atari7800Joystick) {
+				m.A = InputApi.GetKeyCode(prefix + "But2");
+				m.B = InputApi.GetKeyCode(prefix + "But3");
+				m.TurboA = InputApi.GetKeyCode(prefix + "But1");
+				m.TurboB = InputApi.GetKeyCode(prefix + "But4");
 				m.Select = 0;
 				m.Start = 0;
 			} else {

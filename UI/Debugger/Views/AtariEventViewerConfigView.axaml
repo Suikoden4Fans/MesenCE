@@ -29,15 +29,27 @@
 			<dc:EventViewerCategoryControl Text="Sound" Config="{Binding TiaAudioWrite}" />
 		</StackPanel>
 
+		<c:OptionSection Header="MARIA (Atari 7800)" />
+		<StackPanel>
+			<dc:EventViewerCategoryControl Text="WSYNC / control" Config="{Binding MariaSyncWrite}" />
+			<dc:EventViewerCategoryControl Text="Colors" Config="{Binding MariaColorWrite}" />
+			<dc:EventViewerCategoryControl Text="Display list addresses" Config="{Binding MariaListWrite}" />
+			<dc:EventViewerCategoryControl Text="Status reads" Config="{Binding MariaRead}" />
+		</StackPanel>
+
 		<c:OptionSection Header="Other registers" />
 		<StackPanel>
 			<dc:EventViewerCategoryControl Text="TIA reads" Config="{Binding TiaRead}" />
 			<dc:EventViewerCategoryControl Text="RIOT writes" Config="{Binding RiotWrite}" />
 			<dc:EventViewerCategoryControl Text="RIOT reads" Config="{Binding RiotRead}" />
+			<dc:EventViewerCategoryControl Text="POKEY writes" Config="{Binding PokeyWrite}" />
+			<dc:EventViewerCategoryControl Text="POKEY reads" Config="{Binding PokeyRead}" />
 		</StackPanel>
 
 		<c:OptionSection Header="Other events" />
 		<StackPanel>
+			<dc:EventViewerCategoryControl Text="NMI (display list interrupt)" Config="{Binding Nmi}" />
+			<dc:EventViewerCategoryControl Text="IRQ" Config="{Binding Irq}" />
 			<dc:EventViewerCategoryControl Text="Marked Breakpoints" Config="{Binding MarkedBreakpoints}" />
 		</StackPanel>
 

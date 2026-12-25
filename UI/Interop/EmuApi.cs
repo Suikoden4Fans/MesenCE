@@ -184,7 +184,8 @@ namespace Mesen.Interop
 
 		Md,
 
-		Atari2600
+		Atari2600,
+		Atari7800
 	}
 
 	public enum ConsoleType

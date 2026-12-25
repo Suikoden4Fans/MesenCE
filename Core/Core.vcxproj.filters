@@ -8,6 +8,9 @@
     <None Include="Shared\Processors\M6502\M6502Engine.inl">
       <Filter>Shared\Processors\M6502</Filter>
     </None>
+    <None Include="Atari\Carts\Atari7800GameDatabase.inc">
+      <Filter>Atari\Carts</Filter>
+    </None>
     <ClCompile Include="pch.cpp" />
     <ClInclude Include="pch.h" />
     <ClCompile Include="Debugger\BaseEventManager.cpp">
@@ -3123,6 +3126,30 @@
     <ClInclude Include="Shared\Processors\M6502\M6502Engine.h">
       <Filter>Shared\Processors\M6502</Filter>
     </ClInclude>
+    <ClInclude Include="Atari\Atari7800MemoryManager.h">
+      <Filter>Atari</Filter>
+    </ClInclude>
+    <ClInclude Include="Atari\AtariMaria.h">
+      <Filter>Atari</Filter>
+    </ClInclude>
+    <ClInclude Include="Atari\AtariPokey.h">
+      <Filter>Atari</Filter>
+    </ClInclude>
+    <ClInclude Include="Atari\AtariVideo.h">
+      <Filter>Atari</Filter>
+    </ClInclude>
+    <ClInclude Include="Atari\Carts\Atari7800Cart.h">
+      <Filter>Atari\Carts</Filter>
+    </ClInclude>
+    <ClInclude Include="Atari\Carts\Atari7800GameInfo.h">
+      <Filter>Atari\Carts</Filter>
+    </ClInclude>
+    <ClInclude Include="Atari\Input\Atari7800Joystick.h">
+      <Filter>Atari\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Atari\Input\Atari7800LightGun.h">
+      <Filter>Atari\Input</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Shared\Video\RotateFilter.cpp">
@@ -3565,6 +3592,21 @@
     </ClCompile>
     <ClCompile Include="Debugger\ExpressionEvaluator.Atari.cpp">
       <Filter>Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Atari\Atari7800MemoryManager.cpp">
+      <Filter>Atari</Filter>
+    </ClCompile>
+    <ClCompile Include="Atari\AtariMaria.cpp">
+      <Filter>Atari</Filter>
+    </ClCompile>
+    <ClCompile Include="Atari\AtariPokey.cpp">
+      <Filter>Atari</Filter>
+    </ClCompile>
+    <ClCompile Include="Atari\Carts\Atari7800Cart.cpp">
+      <Filter>Atari\Carts</Filter>
+    </ClCompile>
+    <ClCompile Include="Atari\Carts\Atari7800GameInfo.cpp">
+      <Filter>Atari\Carts</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

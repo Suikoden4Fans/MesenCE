@@ -74,10 +74,23 @@ void M6502Engine<THost>::ProcessInterrupt()
 	_state.PS |= M6502Flags::Interrupt;
 
 	uint16_t vector = nmi ? NmiVector : IrqVector;
+	LoadVector(vector);
+	Host()->OnInterrupt(originalPc, _state.PC, nmi);
+}
+
+template<typename THost>
+void M6502Engine<THost>::LoadVector(uint16_t vector)
+{
+	bool needNmi = _needNmi;
 	uint8_t low = Read(vector);
 	uint8_t high = Read(vector + 1);
 	_state.PC = low | (high << 8);
-	Host()->OnInterrupt(originalPc, _state.PC, nmi);
+
+	if(!needNmi && _needNmi) {
+		//The CPU ignores the NMI line while it reads a vector: it's checked again after that
+		_needNmi = false;
+		_prevNmiLine = false;
+	}
 }
 
 template<typename THost>
@@ -94,6 +107,12 @@ void M6502Engine<THost>::EndCycle()
 
 	_prevRunIrq = _runIrq;
 	_runIrq = _state.IrqLine && !CheckFlag(M6502Flags::Interrupt);
+}
+
+template<typename THost>
+void M6502Engine<THost>::ProcessWaitCycle()
+{
+	EndCycle();
 }
 
 template<typename THost>
@@ -383,10 +402,15 @@ void M6502Engine<THost>::Branch(bool taken)
 	int8_t offset = (int8_t)ReadOperand();
 	if(taken) {
 		//A taken branch that doesn't cross a page delays an interrupt detected during its second cycle
+		bool delayNmi = _needNmi && !_prevNeedNmi;
+		if(delayNmi) {
+			_needNmi = false;
+		}
 		if(_runIrq && !_prevRunIrq) {
 			_runIrq = false;
 		}
 		DummyRead(_state.PC);
+		_needNmi |= delayNmi;
 
 		uint16_t target = _state.PC + offset;
 		if((target & 0xFF00) != (_state.PC & 0xFF00)) {
@@ -412,9 +436,7 @@ void M6502Engine<THost>::Brk()
 	_state.PS |= M6502Flags::Interrupt;
 
 	uint16_t vector = nmi ? NmiVector : IrqVector;
-	uint8_t low = Read(vector);
-	uint8_t high = Read(vector + 1);
-	_state.PC = low | (high << 8);
+	LoadVector(vector);
 	if(nmi) {
 		Host()->OnInterrupt(originalPc, _state.PC, true);
 	}

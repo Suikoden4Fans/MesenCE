@@ -3,6 +3,7 @@
 #include "Atari/AtariTypes.h"
 #include "Atari/Carts/Atari2600Cart.h"
 #include "Atari/Carts/Atari2600GameInfo.h"
+#include "Atari/Carts/Atari7800Cart.h"
 #include "Shared/Interfaces/IConsole.h"
 #include "Shared/SettingTypes.h"
 
@@ -10,6 +11,8 @@ class Emulator;
 class VirtualFile;
 class AtariCpu;
 class AtariTia;
+class AtariMaria;
+class AtariVideo;
 class AtariRiot;
 class AtariMemoryManager;
 class AtariControlManager;
@@ -22,11 +25,14 @@ private:
 	unique_ptr<AtariCpu> _cpu;
 	unique_ptr<AtariControlManager> _controlManager;
 	unique_ptr<AtariTia> _tia;
+	unique_ptr<AtariMaria> _maria;
 	unique_ptr<AtariRiot> _riot;
 	unique_ptr<Atari2600Cart> _cart;
+	unique_ptr<Atari7800Cart> _cart7800;
 	unique_ptr<AtariMemoryManager> _memoryManager;
 
 	AtariModel _model = AtariModel::Atari2600;
+	AtariVideo* _video = nullptr;
 	Atari2600GameInfo _gameInfo = {};
 
 	//Television standard: the palette and the timing of the frames can be different (PAL60 games)
@@ -35,17 +41,22 @@ private:
 	AtariTvSystem _tvSystem = AtariTvSystem::Ntsc;
 	bool _isDetectingFormat = false;
 
-	void InitComponents(Atari2600CartType cartType, vector<uint8_t>& romData);
+	LoadRomResult LoadAtari2600Rom(VirtualFile& romFile, vector<uint8_t>& romData);
+	LoadRomResult LoadAtari7800Rom(vector<uint8_t>& romData);
+
+	void InitCommonComponents();
+	void InitAtari2600(Atari2600CartType cartType, vector<uint8_t>& romData);
 	static bool HasFormatTag(const string& filename, const string& tag, const string& suffix);
 	bool DetectFormat(string filename, vector<uint8_t>& romData);
 	void DetectFormatFromTiming(Atari2600CartType cartType, vector<uint8_t>& romData);
 	void UpdateTvSystem(bool forceUpdate);
+	void UpdateAtari2600TvSystem(bool forceUpdate);
 
 	static void PadRom(Atari2600CartType cartType, vector<uint8_t>& romData);
 
 public:
 	//.bin is shared with the Mega Drive, which is tried first and only takes files with its header
-	static vector<string> GetSupportedExtensions() { return { ".a26", ".bin" }; }
+	static vector<string> GetSupportedExtensions() { return { ".a26", ".a78", ".bin" }; }
 	static vector<string> GetSupportedSignatures() { return {}; }
 
 	AtariConsole(Emulator* emu);
@@ -54,7 +65,12 @@ public:
 	Emulator* GetEmulator() { return _emu; }
 	AtariCpu* GetCpu() { return _cpu.get(); }
 	AtariTia* GetTia() { return _tia.get(); }
+	AtariMaria* GetMaria() { return _maria.get(); }
 	AtariRiot* GetRiot() { return _riot.get(); }
+
+	//The chip that draws the picture
+	AtariVideo* GetVideo() { return _video; }
+
 	AtariMemoryManager* GetMemoryManager() { return _memoryManager.get(); }
 
 	AtariModel GetModel() { return _model; }
@@ -68,7 +84,9 @@ public:
 
 	void Reset() override;
 	void RunFrame() override;
-	void ProcessEndOfFrame();
+
+	//Called by the video chip when a picture is complete
+	void ProcessEndOfFrame(uint16_t* frameBuffer, uint32_t& frameCount);
 
 	void SaveBattery() override;
 
@@ -84,6 +102,9 @@ public:
 
 	uint64_t GetMasterClock() override;
 	uint32_t GetMasterClockRate() override;
+
+	//Clock of the TIA: one pixel of the 2600 per clock
+	uint32_t GetColorClockRate();
 
 	AudioTrackInfo GetAudioTrackInfo() override;
 	void ProcessAudioPlayerAction(AudioPlayerActionParams p) override;

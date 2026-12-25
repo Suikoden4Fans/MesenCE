@@ -2,6 +2,8 @@
 #include "Atari/AtariControlManager.h"
 #include "Atari/AtariConsole.h"
 #include "Atari/AtariTia.h"
+#include "Atari/Input/Atari7800Joystick.h"
+#include "Atari/Input/Atari7800LightGun.h"
 #include "Atari/Input/AtariDrivingController.h"
 #include "Atari/Input/AtariJoystick.h"
 #include "Atari/Input/AtariKeypad.h"
@@ -16,12 +18,32 @@ AtariControlManager::AtariControlManager(Emulator* emu, AtariConsole* console) :
 	_console = console;
 }
 
+ControllerConfig& AtariControlManager::GetPortConfig(uint8_t port)
+{
+	EmuSettings* settings = _emu->GetSettings();
+	if(_console->GetModel() == AtariModel::Atari7800) {
+		return port == 0 ? settings->GetAtari7800Config().Port1 : settings->GetAtari7800Config().Port2;
+	}
+	return port == 0 ? settings->GetAtari2600Config().Port1 : settings->GetAtari2600Config().Port2;
+}
+
+ControllerConfig& AtariControlManager::GetSwitchesConfig()
+{
+	EmuSettings* settings = _emu->GetSettings();
+	return _console->GetModel() == AtariModel::Atari7800 ? settings->GetAtari7800Config().Switches : settings->GetAtari2600Config().Switches;
+}
+
+bool AtariControlManager::IsAutoDetectEnabled()
+{
+	EmuSettings* settings = _emu->GetSettings();
+	return _console->GetModel() == AtariModel::Atari7800 ? settings->GetAtari7800Config().AutoDetectControllers : settings->GetAtari2600Config().AutoDetectControllers;
+}
+
 ControllerType AtariControlManager::GetPortType(uint8_t port)
 {
-	Atari2600Config& cfg = _emu->GetSettings()->GetAtari2600Config();
-	ControllerType type = port == 0 ? cfg.Port1.Type : cfg.Port2.Type;
-	if(cfg.AutoDetectControllers && type != ControllerType::None) {
-		ControllerType detectedType = port == 0 ? _gameInfo.LeftController : _gameInfo.RightController;
+	ControllerType type = GetPortConfig(port).Type;
+	if(IsAutoDetectEnabled() && type != ControllerType::None) {
+		ControllerType detectedType = port == 0 ? _gameControllers.Left : _gameControllers.Right;
 		return detectedType == ControllerType::None ? type : detectedType;
 	}
 	return type;
@@ -31,12 +53,15 @@ shared_ptr<BaseControlDevice> AtariControlManager::CreateControllerDevice(Contro
 {
 	shared_ptr<BaseControlDevice> device;
 
-	Atari2600Config& cfg = _emu->GetSettings()->GetAtari2600Config();
-	KeyMappingSet keys = port == 0 ? cfg.Port1.Keys : cfg.Port2.Keys;
+	KeyMappingSet keys = GetPortConfig(port).Keys;
+	bool is7800 = _console->GetModel() == AtariModel::Atari7800;
+	bool& allowInvalidInput = is7800 ? _emu->GetSettings()->GetAtari7800Config().AllowInvalidInput : _emu->GetSettings()->GetAtari2600Config().AllowInvalidInput;
 
 	switch(type) {
 		default: break;
-		case ControllerType::AtariJoystick: device.reset(new AtariJoystick(_emu, port, keys)); break;
+		case ControllerType::AtariJoystick: device.reset(new AtariJoystick(_emu, port, keys, allowInvalidInput)); break;
+		case ControllerType::Atari7800Joystick: device.reset(new Atari7800Joystick(_emu, port, keys, allowInvalidInput)); break;
+		case ControllerType::Atari7800LightGun: device.reset(new Atari7800LightGun(_emu, _console, port, keys)); break;
 		case ControllerType::AtariKeypad: device.reset(new AtariKeypad(_emu, port, keys)); break;
 
 		//The mouse is used by the first controller that needs it
@@ -50,11 +75,11 @@ shared_ptr<BaseControlDevice> AtariControlManager::CreateControllerDevice(Contro
 void AtariControlManager::UpdateControlDevices()
 {
 	EmuSettings* settings = _emu->GetSettings();
-	Atari2600Config& cfg = settings->GetAtari2600Config();
-	bool isUnchanged = settings->IsEqual(_prevConfig.Port1, cfg.Port1);
-	isUnchanged &= settings->IsEqual(_prevConfig.Port2, cfg.Port2);
-	isUnchanged &= settings->IsEqual(_prevConfig.Switches, cfg.Switches);
-	isUnchanged &= settings->IsEqual(_prevConfig.AutoDetectControllers, cfg.AutoDetectControllers);
+	bool autoDetect = IsAutoDetectEnabled();
+	bool isUnchanged = settings->IsEqual(_prevPorts[0], GetPortConfig(0));
+	isUnchanged &= settings->IsEqual(_prevPorts[1], GetPortConfig(1));
+	isUnchanged &= settings->IsEqual(_prevSwitches, GetSwitchesConfig());
+	isUnchanged &= settings->IsEqual(_prevAutoDetect, autoDetect);
 	if(isUnchanged && _controlDevices.size() > 0) {
 		//Keep the devices if their configuration is unchanged (some of them have a position)
 		return;
@@ -63,8 +88,8 @@ void AtariControlManager::UpdateControlDevices()
 	auto lock = _deviceLock.AcquireSafe();
 
 	ClearDevices();
-	_swapPorts = cfg.AutoDetectControllers && _gameInfo.SwapPorts;
-	_swapPaddles = cfg.AutoDetectControllers && _gameInfo.SwapPaddles;
+	_swapPorts = autoDetect && _gameControllers.SwapPorts;
+	_swapPaddles = autoDetect && _gameControllers.SwapPaddles;
 	for(int i = 0; i < 2; i++) {
 		shared_ptr<BaseControlDevice> device = CreateControllerDevice(GetPortType(i), i);
 		_ports[_swapPorts ? (i ^ 1) : i] = (AtariControlDevice*)device.get();
@@ -73,7 +98,7 @@ void AtariControlManager::UpdateControlDevices()
 		}
 	}
 
-	shared_ptr<BaseControlDevice> switches(new AtariSwitches(_emu, cfg.Switches.Keys));
+	shared_ptr<BaseControlDevice> switches(new AtariSwitches(_emu, _console->GetModel(), GetSwitchesConfig().Keys));
 	_switches = (AtariSwitches*)switches.get();
 	RegisterControlDevice(switches);
 
@@ -116,7 +141,15 @@ uint8_t AtariControlManager::ReadSwitches()
 
 bool AtariControlManager::GetFireButton(uint8_t port)
 {
-	return _simulateInput || (_ports[port] && _ports[port]->IsConnected() && _ports[port]->IsFirePressed());
+	if(_simulateInput) {
+		return true;
+	} else if(!_ports[port] || !_ports[port]->IsConnected() || !_ports[port]->IsFirePressed()) {
+		return false;
+	}
+
+	//The 7800's joysticks have 2 buttons, that both use this input, unless the console disables it (bits 2 and 4 of port B)
+	bool isFireDisabled = _ports[port]->GetControllerType() == ControllerType::Atari7800Joystick && !(_portBOutput & (port == 0 ? 0x04 : 0x10));
+	return !isFireDisabled;
 }
 
 AtariPotLine AtariControlManager::GetPotLine(uint8_t index)
@@ -133,6 +166,7 @@ void AtariControlManager::Serialize(Serializer& s)
 {
 	BaseControlManager::Serialize(s);
 	SV(_portAOutput);
+	SV(_portBOutput);
 
 	if(!s.IsSaving()) {
 		UpdateControlDevices();

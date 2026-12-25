@@ -1,8 +1,8 @@
 #include "pch.h"
 #include "Atari/Debugger/AtariTraceLogger.h"
 #include "Atari/AtariConsole.h"
-#include "Atari/AtariTia.h"
 #include "Atari/AtariTypes.h"
+#include "Atari/AtariVideo.h"
 #include "Debugger/DisassemblyInfo.h"
 #include "Debugger/Debugger.h"
 #include "Debugger/DebugTypes.h"
@@ -49,11 +49,11 @@ void AtariTraceLogger::GetTraceRow(string& output, AtariCpuState& cpuState, Trac
 
 void AtariTraceLogger::LogPpuState()
 {
-	AtariTia* tia = _console->GetTia();
+	AtariVideo* video = _console->GetVideo();
 	_ppuState[_currentPos] = {
-		tia->GetCycle(),
-		tia->GetCycle(),
-		tia->GetScanline(),
-		tia->GetFrameCount()
+		video->GetCycle(),
+		video->GetCycle(),
+		video->GetScanline(),
+		video->GetFrameCount()
 	};
 }

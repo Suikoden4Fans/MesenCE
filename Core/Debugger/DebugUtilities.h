@@ -230,6 +230,7 @@ public:
 			case MemoryType::AtariPrgRom:
 			case MemoryType::AtariWorkRam:
 			case MemoryType::AtariCartRam:
+			case MemoryType::AtariRiotRam:
 				return CpuType::Atari;
 
 			default:

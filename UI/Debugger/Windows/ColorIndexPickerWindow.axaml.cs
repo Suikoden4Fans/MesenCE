@@ -57,7 +57,8 @@ namespace Mesen.Debugger.Windows
 					break;
 
 				case CpuType.Atari:
-					Palette = DebugApi.GetAtariPalette(DebugApi.GetConsoleState<AtariState>(ConsoleType.Atari).TvSystem);
+					AtariState atariState = DebugApi.GetConsoleState<AtariState>(ConsoleType.Atari);
+					Palette = DebugApi.GetAtariPalette(atariState.Model, atariState.TvSystem);
 					break;
 
 				default:

@@ -98,6 +98,7 @@ namespace Mesen.Config
 			CreateMimeType("x-mesen-pc2", "pc2", "Pocket Challenge V2 ROM", mimeTypes, cfg.AssociateWsRomFiles);
 
 			CreateMimeType("x-mesen-a26", "a26", "Atari 2600 ROM", mimeTypes, cfg.AssociateAtariRomFiles);
+			CreateMimeType("x-mesen-a78", "a78", "Atari 7800 ROM", mimeTypes, cfg.AssociateAtariRomFiles);
 
 			//Icon used for shortcuts
 			using(FileStream file = File.Open(Path.Combine(iconFolder, "MesenIcon.png"), FileMode.OpenOrCreate, FileAccess.Write)) {
@@ -225,6 +226,7 @@ namespace Mesen.Config
 			FileAssociationHelper.UpdateFileAssociation("wsc", cfg.AssociateWsRomFiles);
 			FileAssociationHelper.UpdateFileAssociation("pc2", cfg.AssociateWsRomFiles);
 			FileAssociationHelper.UpdateFileAssociation("a26", cfg.AssociateAtariRomFiles);
+			FileAssociationHelper.UpdateFileAssociation("a78", cfg.AssociateAtariRomFiles);
 		}
 
 		static private void UpdateFileAssociation(string extension, bool associate)

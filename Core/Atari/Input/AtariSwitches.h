@@ -6,14 +6,16 @@
 #include "Shared/InputHud.h"
 #include "Shared/KeyManager.h"
 #include "Shared/MessageManager.h"
+#include "Atari/AtariTypes.h"
 #include "Atari/Input/AtariControlDevice.h"
 #include "Utilities/Serializer.h"
 
-//The switches on the console itself. Select and Reset are buttons. The 3 others keep their position:
-//they start at the position chosen in the settings, and a key flips them.
+//The switches on the console itself. Select, Reset and Pause (7800) are buttons. The others keep their
+//position: they start at the position chosen in the settings, and a key flips them.
 class AtariSwitches : public BaseControlDevice
 {
 private:
+	AtariModel _model = AtariModel::Atari2600;
 	bool _flipped[3] = {};
 	bool _prevPressed[3] = {};
 
@@ -30,7 +32,7 @@ private:
 protected:
 	string GetKeyNames() override
 	{
-		return "SRBlr";
+		return _model == AtariModel::Atari7800 ? "SRPlr" : "SRBlr";
 	}
 
 	void InternalSetStateFromInput() override
@@ -45,9 +47,22 @@ protected:
 			}
 		}
 
-		Atari2600Config& cfg = _emu->GetSettings()->GetAtari2600Config();
-		bool position[3] = { cfg.BlackAndWhite, cfg.LeftDifficultyA, cfg.RightDifficultyA };
-		for(int i = 0; i < 3; i++) {
+		bool position[3] = {};
+		int firstSwitch = 0;
+		if(_model == AtariModel::Atari7800) {
+			Atari7800Config& cfg = _emu->GetSettings()->GetAtari7800Config();
+			position[1] = cfg.LeftDifficultyA;
+			position[2] = cfg.RightDifficultyA;
+			SetBitValue(Buttons::Pause, pressed[0]);
+			firstSwitch = 1;
+		} else {
+			Atari2600Config& cfg = _emu->GetSettings()->GetAtari2600Config();
+			position[0] = cfg.BlackAndWhite;
+			position[1] = cfg.LeftDifficultyA;
+			position[2] = cfg.RightDifficultyA;
+		}
+
+		for(int i = firstSwitch; i < 3; i++) {
 			if(pressed[i] && !_prevPressed[i]) {
 				_flipped[i] = !_flipped[i];
 				DisplayPosition(i, position[i] != _flipped[i]);
@@ -63,12 +78,14 @@ public:
 		Select = 0,
 		Reset,
 		BlackAndWhite,
+		Pause = BlackAndWhite,
 		LeftDifficultyA,
 		RightDifficultyA
 	};
 
-	AtariSwitches(Emulator* emu, KeyMappingSet keyMappings) : BaseControlDevice(emu, ControllerType::AtariSwitches, BaseControlDevice::MapperInputPort, keyMappings)
+	AtariSwitches(Emulator* emu, AtariModel model, KeyMappingSet keyMappings) : BaseControlDevice(emu, model == AtariModel::Atari7800 ? ControllerType::Atari7800Switches : ControllerType::AtariSwitches, BaseControlDevice::MapperInputPort, keyMappings)
 	{
+		_model = model;
 	}
 
 	uint8_t GetValue()
@@ -90,7 +107,7 @@ public:
 		return {
 			{ "select", Buttons::Select },
 			{ "reset", Buttons::Reset },
-			{ "blackAndWhite", Buttons::BlackAndWhite },
+			{ _model == AtariModel::Atari7800 ? "pause" : "blackAndWhite", Buttons::BlackAndWhite },
 			{ "leftDifficultyA", Buttons::LeftDifficultyA },
 			{ "rightDifficultyA", Buttons::RightDifficultyA },
 		};

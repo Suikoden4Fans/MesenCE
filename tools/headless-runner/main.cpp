@@ -112,7 +112,7 @@ static int ButtonBit(ConsoleType console, const string& rawName)
 	static const std::map<string, int> pce = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "RUN", 4 }, { "SELECT", 5 }, { "I", 6 }, { "II", 7 } };
 	static const std::map<string, int> md = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "START", 4 }, { "A", 5 }, { "B", 6 }, { "C", 7 }, { "X", 8 }, { "Y", 9 }, { "Z", 10 }, { "MODE", 11 } };
 	//Joystick (ports 1-2), then the console's switches (port 7)
-	static const std::map<string, int> atari = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "FIRE", 4 }, { "SELECT", 0 }, { "RESET", 1 }, { "BW", 2 }, { "LEFTA", 3 }, { "RIGHTA", 4 } };
+	static const std::map<string, int> atari = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "FIRE", 4 }, { "1", 4 }, { "2", 5 }, { "SELECT", 0 }, { "RESET", 1 }, { "BW", 2 }, { "PAUSE", 2 }, { "LEFTA", 3 }, { "RIGHTA", 4 } };
 	const std::map<string, int>* table = nullptr;
 	switch(console) {
 		case ConsoleType::Nes:
@@ -314,6 +314,12 @@ static void ConfigureDeterministic(EmuSettings* settings, ConsoleRegion region)
 	atari.RamPowerOnState = RamState::AllZeros;
 	atari.Port1.Type = ControllerType::AtariJoystick;
 	atari.Port2.Type = ControllerType::AtariJoystick;
+
+	auto& atari7800 = settings->GetAtari7800Config();
+	atari7800.Region = region;
+	atari7800.RamPowerOnState = RamState::AllZeros;
+	atari7800.Port1.Type = ControllerType::Atari7800Joystick;
+	atari7800.Port2.Type = ControllerType::Atari7800Joystick;
 
 	auto& prefs = settings->GetPreferences();
 	prefs.DisableGameSelectionScreen = true;

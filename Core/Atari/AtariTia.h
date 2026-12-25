@@ -2,6 +2,7 @@
 #include "pch.h"
 #include "Atari/AtariTypes.h"
 #include "Atari/AtariTiaObjects.h"
+#include "Atari/AtariVideo.h"
 #include "Utilities/ISerializable.h"
 
 class Emulator;
@@ -66,7 +67,7 @@ namespace AtariTiaReg
 	};
 }
 
-// Atari 2600/7800 TIA: video and sound chip.
+// Atari 2600/7800 TIA: video and sound chip. The 7800 only uses its sound and its inputs.
 //
 // Emulated one color clock at a time (228 per scanline: 68 of horizontal blank, then 160 pixels).
 // Register writes reach each part of the chip after its own delay, as on the real chip.
@@ -75,7 +76,7 @@ namespace AtariTiaReg
 // Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony and the Stella Team
 // (TIA emulation by Christian Speckner). Stella is distributed under the terms of the GNU General
 // Public License version 2 or any later version; this file, as part of MesenCE, under version 3.
-class AtariTia final : public ISerializable
+class AtariTia final : public AtariVideo, public ISerializable
 {
 public:
 	static constexpr uint32_t ClocksPerLine = 228;
@@ -165,6 +166,7 @@ private:
 	int16_t _mixingTable[31] = {};
 	double _filteredSample = 0;
 	int16_t _prevSample = 0;
+	uint32_t* _channelVolumes = nullptr;
 	std::function<void(int16_t sample)> _audioObserver;
 
 	__forceinline void ExecClock();
@@ -175,6 +177,7 @@ private:
 	__forceinline void DrawPixel(uint32_t x);
 	__forceinline void TickAudio();
 
+	void ProcessAudioEvent();
 	void AddSample();
 	void PushWrite(uint8_t reg, uint8_t value, uint8_t delay);
 	void ProcessPendingWrites();
@@ -211,6 +214,9 @@ public:
 	//Runs the chip for one CPU cycle (3 color clocks)
 	void ExecCpuCycle();
 
+	//Runs the sound channels only, until the specified color clock
+	void RunAudio(uint64_t endClock);
+
 	//WSYNC: the CPU is paused until the start of the next scanline
 	bool IsCpuHalted() { return _cpuHalted; }
 
@@ -220,19 +226,24 @@ public:
 
 	AtariTiaState& GetState();
 	void SetState(AtariTiaState& state);
-	uint32_t GetFrameCount() { return _state.FrameCount; }
-	uint16_t GetScanline() { return _state.Scanline; }
-	uint16_t GetCycle() { return _state.Cycle; }
-	uint32_t GetScreenHeight() { return _screenHeight; }
-	uint32_t GetFirstVisibleLine() { return _firstLine; }
-	uint32_t GetLinesLastFrame() { return _linesLastFrame; }
+	uint32_t GetFrameCount() override { return _state.FrameCount; }
+	uint16_t GetScanline() override { return _state.Scanline; }
+	uint16_t GetCycle() override { return _state.Cycle; }
+	bool IsVblank() override { return _state.Vblank; }
+	uint32_t GetCyclesPerLine() override { return ClocksPerLine; }
+	uint32_t GetFirstVisibleCycle() override { return HblankClocks; }
+	uint32_t GetScreenWidth() override { return ScreenWidth; }
+	uint32_t GetScreenHeight() override { return _screenHeight; }
+	uint32_t GetFirstVisibleLine() override { return _firstLine; }
+	uint32_t GetLinesLastFrame() override { return _linesLastFrame; }
 
 	//Lines per frame used to time the emulation: games are free to use any number
 	uint32_t GetTimingLines() { return _timingLines; }
 
-	uint16_t* GetScreenBuffer(bool previousBuffer);
-	void DebugSendFrame();
+	uint16_t* GetScreenBuffer(bool previousBuffer) override;
+	void DebugSendFrame() override;
 
+	void SetChannelVolumes(uint32_t* volumes) { _channelVolumes = volumes; }
 	void PlayQueuedAudio();
 
 	//Receives the chip's output before the filter and the volume settings (for tests)

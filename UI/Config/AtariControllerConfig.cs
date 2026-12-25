@@ -35,18 +35,19 @@ namespace Mesen.Config
 				mapping.ClearKeys(ControllerType.AtariPaddles);
 				mapping.ClearKeys(ControllerType.AtariDrivingController);
 				mapping.ClearKeys(ControllerType.AtariKeypad);
+				mapping.ClearKeys(ControllerType.Atari7800LightGun);
 			}
 		}
 
 		//Sets the keys of every controller, because the emulator picks the right one for each game by itself
-		public void InitPort1Defaults(DefaultKeyMappingType defaultMappings)
+		public void InitPort1Defaults(DefaultKeyMappingType defaultMappings, ControllerType joystickType)
 		{
 			ClearPort();
 
 			int count = 0;
 			AtariKeyMapping[] mappings = GetMappings();
 			foreach(KeyPresetType preset in GetPresets(defaultMappings)) {
-				mappings[count].SetDefaultKeys(ControllerType.AtariJoystick, preset);
+				mappings[count].SetDefaultKeys(joystickType, preset);
 				mappings[count].SetDefaultKeys(ControllerType.AtariPaddles, preset);
 				mappings[count].SetDefaultKeys(ControllerType.AtariDrivingController, preset);
 				count++;
@@ -60,6 +61,7 @@ namespace Mesen.Config
 			}
 
 			Mapping1.SetDefaultKeys(ControllerType.AtariKeypad, null);
+			Mapping1.SetDefaultKeys(ControllerType.Atari7800LightGun, null);
 		}
 
 		public void InitPort2Defaults()
@@ -96,20 +98,23 @@ namespace Mesen.Config
 		private const int PaddlesOffset = 0;
 		private const int DrivingOffset = 6;
 		private const int KeypadOffset = 9;
+		private const int LightGunOffset = 21;
 
 		public UInt16[]? PaddlesButtons { get; set; } = null;
 		public UInt16[]? DrivingControllerButtons { get; set; } = null;
 		public UInt16[]? KeypadButtons { get; set; } = null;
+		public UInt16[]? LightGunButtons { get; set; } = null;
 		public UInt16[]? SwitchesButtons { get; set; } = null;
 
 		public override InteropKeyMapping ToInterop(ControllerType type, int mappingIndex)
 		{
 			InteropKeyMapping mapping = base.ToInterop(type, mappingIndex);
-			if(type != ControllerType.AtariSwitches) {
+			if(type != ControllerType.AtariSwitches && type != ControllerType.Atari7800Switches) {
 				UInt16[] keys = new UInt16[100];
 				CopyKeys(PaddlesButtons, ControllerType.AtariPaddles, mappingIndex, keys, PaddlesOffset);
 				CopyKeys(DrivingControllerButtons, ControllerType.AtariDrivingController, mappingIndex, keys, DrivingOffset);
 				CopyKeys(KeypadButtons, ControllerType.AtariKeypad, mappingIndex, keys, KeypadOffset);
+				CopyKeys(LightGunButtons, ControllerType.Atari7800LightGun, mappingIndex, keys, LightGunOffset);
 				mapping.CustomKeys = keys;
 			}
 			return mapping;
@@ -129,7 +134,8 @@ namespace Mesen.Config
 				ControllerType.AtariPaddles => PaddlesButtons,
 				ControllerType.AtariDrivingController => DrivingControllerButtons,
 				ControllerType.AtariKeypad => KeypadButtons,
-				ControllerType.AtariSwitches => SwitchesButtons,
+				ControllerType.AtariSwitches or ControllerType.Atari7800Switches => SwitchesButtons,
+				ControllerType.Atari7800LightGun => LightGunButtons,
 				_ => null
 			};
 		}
@@ -157,6 +163,8 @@ namespace Mesen.Config
 				ControllerType.AtariDrivingController => Enum.GetValues<AtariDrivingControllerButtons>().Select(val => new CustomKeyMapping(ResourceHelper.GetEnumText(val), buttonMappings, (int)val)).ToList(),
 				ControllerType.AtariKeypad => Enum.GetValues<AtariKeypadButtons>().Select(val => new CustomKeyMapping(ResourceHelper.GetEnumText(val), buttonMappings, (int)val)).ToList(),
 				ControllerType.AtariSwitches => Enum.GetValues<AtariSwitchesButtons>().Select(val => new CustomKeyMapping(ResourceHelper.GetEnumText(val), buttonMappings, (int)val)).ToList(),
+				ControllerType.Atari7800Switches => Enum.GetValues<Atari7800SwitchesButtons>().Select(val => new CustomKeyMapping(ResourceHelper.GetEnumText(val), buttonMappings, (int)val)).ToList(),
+				ControllerType.Atari7800LightGun => Enum.GetValues<Atari7800LightGunButtons>().Select(val => new CustomKeyMapping(ResourceHelper.GetEnumText(val), buttonMappings, (int)val)).ToList(),
 				_ => new()
 			};
 		}
@@ -167,7 +175,8 @@ namespace Mesen.Config
 				case ControllerType.AtariPaddles: PaddlesButtons = new UInt16[6]; break;
 				case ControllerType.AtariDrivingController: DrivingControllerButtons = new UInt16[3]; break;
 				case ControllerType.AtariKeypad: KeypadButtons = new UInt16[12]; break;
-				case ControllerType.AtariSwitches: SwitchesButtons = new UInt16[5]; break;
+				case ControllerType.AtariSwitches or ControllerType.Atari7800Switches: SwitchesButtons = new UInt16[5]; break;
+				case ControllerType.Atari7800LightGun: LightGunButtons = new UInt16[2]; break;
 				default: base.ClearKeys(type); break;
 			}
 		}
@@ -211,6 +220,19 @@ namespace Mesen.Config
 					_ => new string[] { "Q", "W", "1", "2", "3" },
 				},
 
+				//Select, Reset, Pause, left difficulty, right difficulty
+				ControllerType.Atari7800Switches => preset switch {
+					KeyPresetType.WasdKeys => new string[] { "U", "I", "O", "2", "3" },
+					KeyPresetType.XboxP1 => new string[] { "Pad1 Back", "Pad1 Start", "Pad1 L1", "", "" },
+					KeyPresetType.XboxP2 => new string[] { "Pad2 Back", "Pad2 Start", "Pad2 L1", "", "" },
+					KeyPresetType.Ps4P1 => new string[] { "Joy1 But9", "Joy1 But10", "Joy1 But5", "", "" },
+					KeyPresetType.Ps4P2 => new string[] { "Joy2 But9", "Joy2 But10", "Joy2 But5", "", "" },
+					_ => new string[] { "Q", "W", "E", "2", "3" },
+				},
+
+				//Trigger, shoot outside of the screen
+				ControllerType.Atari7800LightGun => new string[] { "Mouse Left", "Mouse Right" },
+
 				_ => null
 			};
 
@@ -223,7 +245,8 @@ namespace Mesen.Config
 				case ControllerType.AtariPaddles: PaddlesButtons = GetDefaultCustomKeys(type, preset); break;
 				case ControllerType.AtariDrivingController: DrivingControllerButtons = GetDefaultCustomKeys(type, preset); break;
 				case ControllerType.AtariKeypad: KeypadButtons = GetDefaultCustomKeys(type, preset); break;
-				case ControllerType.AtariSwitches: SwitchesButtons = GetDefaultCustomKeys(type, preset); break;
+				case ControllerType.AtariSwitches or ControllerType.Atari7800Switches: SwitchesButtons = GetDefaultCustomKeys(type, preset); break;
+				case ControllerType.Atari7800LightGun: LightGunButtons = GetDefaultCustomKeys(type, preset); break;
 				default: base.SetDefaultKeys(type, preset); break;
 			}
 		}
@@ -233,4 +256,6 @@ namespace Mesen.Config
 	public enum AtariDrivingControllerButtons { Left, Right, Fire }
 	public enum AtariKeypadButtons { Num1, Num2, Num3, Num4, Num5, Num6, Num7, Num8, Num9, Star, Num0, Pound }
 	public enum AtariSwitchesButtons { Select, Reset, BlackAndWhite, LeftDifficulty, RightDifficulty }
+	public enum Atari7800SwitchesButtons { Select, Reset, Pause, LeftDifficulty, RightDifficulty }
+	public enum Atari7800LightGunButtons { Trigger, FireOffscreen }
 }

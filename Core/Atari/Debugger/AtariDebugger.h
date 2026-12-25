@@ -16,7 +16,7 @@ class AtariAssembler;
 class Emulator;
 class CodeDataLogger;
 class AtariCpu;
-class AtariTia;
+class AtariVideo;
 class AtariPpuTools;
 class AtariEventManager;
 class DummyAtariCpu;
@@ -28,7 +28,7 @@ class AtariDebugger final : public IDebugger
 	Debugger* _debugger;
 	Emulator* _emu;
 	AtariCpu* _cpu;
-	AtariTia* _tia;
+	AtariVideo* _video;
 	AtariMemoryManager* _memoryManager;
 	Disassembler* _disassembler;
 	MemoryAccessCounter* _memoryAccessCounter;

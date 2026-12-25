@@ -1,5 +1,6 @@
 #pragma once
 #include "pch.h"
+#include "Atari/AtariCpu.h"
 #include "Atari/AtariTypes.h"
 #include "Debugger/DebugTypes.h"
 #include "Shared/CheatManager.h"
@@ -17,14 +18,15 @@ protected:
 	Emulator* _emu = nullptr;
 	AtariConsole* _console = nullptr;
 	CheatManager* _cheatManager = nullptr;
+	AtariCpu* _cpu = nullptr;
 	AtariCpuState* _cpuState = nullptr;
 	uint8_t _openBus = 0;
 
-	//Runs the other chips for 1 CPU cycle
-	virtual void ExecCpuCycle() = 0;
+	//Runs the other chips for 1 CPU cycle, up to the moment when the CPU accesses the bus
+	virtual void ExecCpuCycle(uint16_t addr) = 0;
 
-	//Whether the CPU has to wait before its next read
-	virtual bool IsCpuHalted() = 0;
+	//Same as ExecCpuCycle, for as many cycles as the CPU has to wait before it can read
+	virtual void ExecReadCycles(uint16_t addr) = 0;
 
 	virtual uint8_t ReadBus(uint16_t addr) = 0;
 	virtual void WriteBus(uint16_t addr, uint8_t value) = 0;
@@ -33,17 +35,13 @@ protected:
 	virtual uint16_t GetUniqueAddress(uint16_t addr) { return addr; }
 
 public:
-	AtariMemoryManager(Emulator* emu, AtariConsole* console, AtariCpuState* cpuState);
+	AtariMemoryManager(Emulator* emu, AtariConsole* console, AtariCpu* cpu);
 	virtual ~AtariMemoryManager() {}
 
 	template<MemoryOperationType type>
 	__forceinline uint8_t Read(uint16_t addr)
 	{
-		while(IsCpuHalted()) {
-			ExecCpuCycle();
-			_cpuState->CycleCount++;
-		}
-		ExecCpuCycle();
+		ExecReadCycles(addr);
 
 		uint8_t value = ReadBus(addr);
 		if(_cheatManager->HasCheats<CpuType::Atari>()) {
@@ -58,7 +56,7 @@ public:
 	__forceinline void Write(uint16_t addr, uint8_t value)
 	{
 		//The CPU's writes can't be delayed
-		ExecCpuCycle();
+		ExecCpuCycle(addr);
 		_openBus = value;
 		if(_emu->ProcessMemoryWrite<CpuType::Atari>(addr, value, type)) {
 			WriteBus(addr, value);

@@ -661,7 +661,12 @@ namespace Mesen.ViewModels
 					ConsoleType.Snes => ConfigManager.Config.Snes.Region == region,
 					ConsoleType.Nes => ConfigManager.Config.Nes.Region == region,
 					ConsoleType.Md => ConfigManager.Config.Md.Region == region,
-					ConsoleType.Atari => ConfigManager.Config.Atari2600.TvFormat == GetAtari2600TvFormat(region),
+					ConsoleType.Atari => (
+						MainWindow.RomInfo.Format switch {
+							RomFormat.Atari7800 => ConfigManager.Config.Atari7800.Region == region,
+							_ => ConfigManager.Config.Atari2600.TvFormat == GetAtari2600TvFormat(region)
+						}
+					),
 					ConsoleType.Sms => (
 						MainWindow.RomInfo.Format switch {
 							RomFormat.ColecoVision => ConfigManager.Config.Cv.Region,
@@ -690,8 +695,13 @@ namespace Mesen.ViewModels
 							break;
 
 						case ConsoleType.Atari:
-							ConfigManager.Config.Atari2600.TvFormat = GetAtari2600TvFormat(region);
-							ConfigManager.Config.Atari2600.ApplyConfig();
+							if(MainWindow.RomInfo.Format == RomFormat.Atari7800) {
+								ConfigManager.Config.Atari7800.Region = region;
+								ConfigManager.Config.Atari7800.ApplyConfig();
+							} else {
+								ConfigManager.Config.Atari2600.TvFormat = GetAtari2600TvFormat(region);
+								ConfigManager.Config.Atari2600.ApplyConfig();
+							}
 							break;
 
 						case ConsoleType.Sms:

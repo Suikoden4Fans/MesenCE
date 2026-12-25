@@ -204,6 +204,7 @@ public class CommandLineHelper
 		result["WS"] = GetSwichesForObject("ws.", typeof(WsConfig));
 		result["CV"] = GetSwichesForObject("cv.", typeof(CvConfig));
 		result["Atari 2600"] = GetSwichesForObject("atari2600.", typeof(Atari2600Config));
+		result["Atari 7800"] = GetSwichesForObject("atari7800.", typeof(Atari7800Config));
 
 		return result;
 	}

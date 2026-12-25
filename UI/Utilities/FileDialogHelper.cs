@@ -62,7 +62,7 @@ namespace Mesen.Utilities
 								"*.gba",
 								"*.ws", "*.wsc", "*.pc2",
 								"*.md", "*.gen", "*.smd", "*.32x",
-								"*.a26",
+								"*.a26", "*.a78",
 								"*.zip", "*.7z",
 								"*.ips", "*.bps"
 							}
@@ -79,6 +79,7 @@ namespace Mesen.Utilities
 						filter.Add(new FilePickerFileType("Mega Drive / Genesis ROM files") { Patterns = new List<string>() { "*.md", "*.gen", "*.smd", "*.32x", "*.bin" } });
 						filter.Add(new FilePickerFileType("Sega CD / Mega-CD disc images") { Patterns = new List<string>() { "*.cue" } });
 						filter.Add(new FilePickerFileType("Atari 2600 ROM files") { Patterns = new List<string>() { "*.a26", "*.bin" } });
+						filter.Add(new FilePickerFileType("Atari 7800 ROM files") { Patterns = new List<string>() { "*.a78", "*.bin" } });
 						filter.Add(new FilePickerFileType("Patch files (IPS/BPS)") { Patterns = new List<string>() { "*.ips", "*.bps" } });
 					} else if(ext == FileDialogHelper.FirmwareExt) {
 						filter.Add(new FilePickerFileType("All firmware files") { Patterns = new List<string>() { "*.sfc", "*.pce", "*.nes", "*.bin", "*.rom", "*.col", "*.sms", "*.gg", "*.gba", "*.ws", "*.wsc" } });

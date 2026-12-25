@@ -44,7 +44,8 @@ struct M6502State : BaseState
 //   template<MemoryOperationType type> void BusWrite(uint16_t addr, uint8_t value);
 //   void OnInstruction();                                                  before the opcode is fetched
 //   void OnInterrupt(uint16_t originalPc, uint16_t handlerPc, bool nmi);   once the vector is loaded
-// The host pauses the CPU (RDY/HALT pins) by running the other chips inside BusRead.
+// The host pauses the CPU (RDY/HALT pins) by running the other chips inside BusRead, and calls
+// ProcessWaitCycle for each cycle of these pauses during which the CPU's clock isn't stopped.
 template<typename THost>
 class M6502Engine
 {
@@ -131,6 +132,7 @@ protected:
 
 	__forceinline void ExecOpCode(uint8_t opCode);
 	void ProcessInterrupt();
+	void LoadVector(uint16_t vector);
 
 public:
 	__forceinline M6502State& GetState() { return _state; }
@@ -138,6 +140,9 @@ public:
 
 	void SetIrqLine(bool active) { _state.IrqLine = active; }
 	void SetNmiLine(bool active) { _state.NmiLine = active; }
+
+	//Must be called for each cycle that a read is delayed by (RDY pin): the interrupt lines are still checked
+	void ProcessWaitCycle();
 
 	void Reset(bool softReset);
 	void Exec();

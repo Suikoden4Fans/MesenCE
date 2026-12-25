@@ -58,7 +58,7 @@ public partial class Atari2600Config : BaseConfig<Atari2600Config>
 
 	internal void InitializeDefaults(DefaultKeyMappingType defaultMappings)
 	{
-		Port1.InitPort1Defaults(defaultMappings);
+		Port1.InitPort1Defaults(defaultMappings, ControllerType.AtariJoystick);
 		Port1.Type = ControllerType.AtariJoystick;
 		Port2.InitPort2Defaults();
 		Port2.Type = ControllerType.AtariJoystick;

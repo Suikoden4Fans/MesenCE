@@ -94,7 +94,7 @@
 				<Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto">
 					<TextBlock>Scanline:</TextBlock>
 					<c:MesenNumericTextBox Grid.Column="1" Value="{Binding Scanline}" IsEnabled="False" />
-					<TextBlock Grid.Row="1">Color clock:</TextBlock>
+					<TextBlock Grid.Row="1" Text="{Binding CycleLabel}" />
 					<c:MesenNumericTextBox Grid.Row="1" Grid.Column="1" Value="{Binding Cycle}" IsEnabled="False" />
 					<TextBlock Grid.Row="2">Frame:</TextBlock>
 					<c:MesenNumericTextBox Grid.Row="2" Grid.Column="1" Value="{Binding FrameCount}" IsEnabled="False" />
@@ -106,8 +106,9 @@
 					<c:MesenNumericTextBox Grid.Row="1" Grid.Column="1" Value="{Binding TimerInterval}" IsEnabled="False" />
 				</Grid>
 				<StackPanel Margin="10 0 0 0">
-					<CheckBox IsChecked="{Binding Vsync, Mode=OneWay}" IsEnabled="False" Content="Vertical Sync" />
+					<CheckBox IsChecked="{Binding Vsync, Mode=OneWay}" IsVisible="{Binding IsAtari2600}" IsEnabled="False" Content="Vertical Sync" />
 					<CheckBox IsChecked="{Binding Vblank, Mode=OneWay}" IsEnabled="False" Content="Vertical Blank" />
+					<CheckBox IsChecked="{Binding WaitSync, Mode=OneWay}" IsVisible="{Binding !IsAtari2600}" IsEnabled="False" Content="WSYNC (CPU waiting)" />
 				</StackPanel>
 			</WrapPanel>
 		</StackPanel>

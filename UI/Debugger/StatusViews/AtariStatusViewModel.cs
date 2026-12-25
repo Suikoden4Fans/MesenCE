@@ -27,6 +27,10 @@ namespace Mesen.Debugger.StatusViews
 		[ObservableProperty] public partial UInt32 FrameCount { get; private set; }
 		[ObservableProperty] public partial bool Vsync { get; private set; }
 		[ObservableProperty] public partial bool Vblank { get; private set; }
+		[ObservableProperty] public partial bool WaitSync { get; private set; }
+
+		[ObservableProperty] public partial bool IsAtari2600 { get; private set; }
+		[ObservableProperty] public partial string CycleLabel { get; private set; } = "Color clock:";
 
 		[ObservableProperty] public partial byte Timer { get; private set; }
 		[ObservableProperty] public partial UInt32 TimerInterval { get; private set; }
@@ -82,11 +86,14 @@ namespace Mesen.Debugger.StatusViews
 			}
 			StackPreview = sb.ToString();
 
-			Cycle = state.Tia.Cycle;
-			Scanline = state.Tia.Scanline;
-			FrameCount = state.Tia.FrameCount;
+			IsAtari2600 = state.Model == AtariModel.Atari2600;
+			CycleLabel = IsAtari2600 ? "Color clock:" : "Clock (7.16 MHz):";
+			Cycle = state.Video.Cycle;
+			Scanline = state.Video.Scanline;
+			FrameCount = state.Video.FrameCount;
+			Vblank = state.Video.Vblank;
 			Vsync = state.Tia.Vsync;
-			Vblank = state.Tia.Vblank;
+			WaitSync = state.Maria.WaitSync;
 
 			Timer = state.Riot.Timer;
 			TimerInterval = (UInt32)1 << state.Riot.TimerShift;

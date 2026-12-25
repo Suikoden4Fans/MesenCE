@@ -31,8 +31,8 @@ unordered_map<string, int64_t>& ExpressionEvaluator::GetAtariTokens()
 
 int64_t ExpressionEvaluator::GetAtariTokenValue(int64_t token, EvalResultType& resultType)
 {
-	auto ppu = [this]() -> AtariTiaState {
-		AtariTiaState ppu;
+	auto ppu = [this]() -> AtariVideoState {
+		AtariVideoState ppu;
 		((AtariDebugger*)_cpuDebugger)->GetPpuState(ppu);
 		return ppu;
 	};

@@ -123,7 +123,7 @@ namespace Mesen.Interop
 				CpuType.Gba => GetPpuState<GbaPpuState>(cpuType),
 				CpuType.Ws => GetPpuState<WsPpuState>(cpuType),
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => GetPpuState<MdVdpState>(cpuType),
-				CpuType.Atari => GetPpuState<AtariTiaState>(cpuType),
+				CpuType.Atari => GetPpuState<AtariVideoState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -385,11 +385,11 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern DebugPaletteInfo GetPaletteInfo(CpuType cpuType, GetPaletteInfoOptions options = new());
 		[DllImport(DllPath)] public static extern void SetPaletteColor(CpuType cpuType, int colorIndex, UInt32 color);
 
-		[DllImport(DllPath)] private static extern void GetAtariPalette(AtariTvSystem tvSystem, [In, Out] UInt32[] palette);
-		public static UInt32[] GetAtariPalette(AtariTvSystem tvSystem)
+		[DllImport(DllPath)] private static extern void GetAtariPalette(AtariModel model, AtariTvSystem tvSystem, [In, Out] UInt32[] palette);
+		public static UInt32[] GetAtariPalette(AtariModel model, AtariTvSystem tvSystem)
 		{
 			UInt32[] palette = new UInt32[256];
-			DebugApi.GetAtariPalette(tvSystem, palette);
+			DebugApi.GetAtariPalette(model, tvSystem, palette);
 			return palette;
 		}
 
@@ -591,7 +591,7 @@ namespace Mesen.Interop
 				ConsoleType.Gba => state is GbaPpuState,
 				ConsoleType.Ws => state is WsPpuState,
 				ConsoleType.Md => state is MdVdpState,
-				ConsoleType.Atari => state is AtariTiaState,
+				ConsoleType.Atari => state is AtariVideoState,
 				_ => false
 			};
 		}
@@ -737,6 +737,7 @@ namespace Mesen.Interop
 		AtariPrgRom,
 		AtariWorkRam,
 		AtariCartRam,
+		AtariRiotRam,
 
 		None,
 	}
@@ -1098,6 +1099,14 @@ namespace Mesen.Interop
 
 		public InteropEventViewerCategoryCfg RiotWrite;
 		public InteropEventViewerCategoryCfg RiotRead;
+
+		public InteropEventViewerCategoryCfg MariaSyncWrite;
+		public InteropEventViewerCategoryCfg MariaColorWrite;
+		public InteropEventViewerCategoryCfg MariaListWrite;
+		public InteropEventViewerCategoryCfg MariaRead;
+
+		public InteropEventViewerCategoryCfg PokeyWrite;
+		public InteropEventViewerCategoryCfg PokeyRead;
 
 		[MarshalAs(UnmanagedType.I1)] public bool ShowPreviousFrameEvents;
 	}

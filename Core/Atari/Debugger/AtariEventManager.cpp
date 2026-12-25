@@ -4,20 +4,23 @@
 #include "Atari/AtariCpu.h"
 #include "Atari/AtariDefaultVideoFilter.h"
 #include "Atari/AtariTia.h"
+#include "Atari/AtariVideo.h"
 #include "Debugger/BaseEventManager.h"
 #include "Debugger/DebugBreakHelper.h"
 #include "Debugger/DebugTypes.h"
 #include "Debugger/Debugger.h"
 
-AtariEventManager::AtariEventManager(Debugger* debugger, AtariConsole* console, AtariCpu* cpu, AtariTia* tia)
+AtariEventManager::AtariEventManager(Debugger* debugger, AtariConsole* console, AtariCpu* cpu, AtariVideo* video)
 {
 	_debugger = debugger;
 	_console = console;
 	_cpu = cpu;
-	_tia = tia;
+	_video = video;
+	_cycleWidth = _video->GetCyclesPerLine() < 300 ? 2 : 1;
+	_scanlineWidth = _video->GetCyclesPerLine() * _cycleWidth;
 
-	_ppuBuffer = new uint16_t[AtariTia::ScreenWidth * AtariTia::MaxScreenHeight];
-	memset(_ppuBuffer, 0, AtariTia::ScreenWidth * AtariTia::MaxScreenHeight * sizeof(uint16_t));
+	_ppuBuffer = new uint16_t[MaxScreenWidth * MaxScreenHeight];
+	memset(_ppuBuffer, 0, MaxScreenWidth * MaxScreenHeight * sizeof(uint16_t));
 }
 
 AtariEventManager::~AtariEventManager()
@@ -31,8 +34,8 @@ void AtariEventManager::AddEvent(DebugEventType type, MemoryOperationInfo& opera
 	evt.Type = type;
 	evt.Flags = (uint32_t)EventFlags::ReadWriteOp;
 	evt.Operation = operation;
-	evt.Scanline = _tia->GetScanline();
-	evt.Cycle = _tia->GetCycle();
+	evt.Scanline = _video->GetScanline();
+	evt.Cycle = _video->GetCycle();
 	evt.BreakpointId = breakpointId;
 	evt.DmaChannel = -1;
 	evt.ProgramCounter = _debugger->GetProgramCounter(CpuType::Atari, true);
@@ -43,8 +46,8 @@ void AtariEventManager::AddEvent(DebugEventType type)
 {
 	DebugEventInfo evt = {};
 	evt.Type = type;
-	evt.Scanline = _tia->GetScanline();
-	evt.Cycle = _tia->GetCycle();
+	evt.Scanline = _video->GetScanline();
+	evt.Cycle = _video->GetCycle();
 	evt.BreakpointId = -1;
 	evt.DmaChannel = -1;
 	evt.ProgramCounter = _cpu->GetState().PC;
@@ -55,7 +58,7 @@ DebugEventInfo AtariEventManager::GetEvent(uint16_t y, uint16_t x)
 {
 	auto lock = _lock.AcquireSafe();
 
-	x /= 2; //convert to cycle value
+	x /= _cycleWidth; //convert to cycle value
 	y /= 2; //convert to scanline value
 
 	//Search without including larger background color first
@@ -100,14 +103,44 @@ EventViewerCategoryCfg AtariEventManager::GetEventConfig(DebugEventInfo& evt)
 
 	bool isRead = evt.Operation.Type == MemoryOperationType::Read;
 	uint16_t addr = (uint16_t)evt.Operation.Address;
-	if(addr & 0x80) {
-		return isRead ? _config.RiotRead : _config.RiotWrite;
-	} else if(isRead) {
-		return _config.TiaRead;
+	if(_console->GetModel() == AtariModel::Atari7800) {
+		if(addr >= 0x400) {
+			return isRead ? _config.PokeyRead : _config.PokeyWrite;
+		} else if((addr & 0xA0) == 0x20) {
+			return isRead ? _config.MariaRead : GetMariaWriteConfig(addr & 0x1F);
+		}
 	}
 
+	if(addr & 0x80) {
+		return isRead ? _config.RiotRead : _config.RiotWrite;
+	}
+	return isRead ? _config.TiaRead : GetTiaWriteConfig(addr & 0x3F);
+}
+
+EventViewerCategoryCfg AtariEventManager::GetMariaWriteConfig(uint8_t addr)
+{
+	switch(addr) {
+		case 0x04: //WSYNC
+		case 0x1C: //CTRL
+			return _config.MariaSyncWrite;
+
+		case 0x0C: //DPPH
+		case 0x10: //DPPL
+		case 0x14: //CHARBASE
+			return _config.MariaListWrite;
+
+		case 0x08:
+		case 0x18:
+			return {};
+
+		default: return _config.MariaColorWrite;
+	}
+}
+
+EventViewerCategoryCfg AtariEventManager::GetTiaWriteConfig(uint8_t addr)
+{
 	using namespace AtariTiaReg;
-	switch(addr & 0x3F) {
+	switch(addr) {
 		case VSYNC:
 		case VBLANK:
 		case WSYNC:
@@ -172,7 +205,7 @@ EventViewerCategoryCfg AtariEventManager::GetEventConfig(DebugEventInfo& evt)
 void AtariEventManager::ConvertScanlineCycleToRowColumn(int32_t& x, int32_t& y)
 {
 	y *= 2;
-	x *= 2;
+	x *= _cycleWidth;
 }
 
 uint32_t AtariEventManager::TakeEventSnapshot(bool forAutoRefresh)
@@ -180,42 +213,44 @@ uint32_t AtariEventManager::TakeEventSnapshot(bool forAutoRefresh)
 	DebugBreakHelper breakHelper(_debugger);
 	auto lock = _lock.AcquireSafe();
 
-	uint16_t cycle = _tia->GetCycle();
-	uint16_t scanline = _tia->GetScanline();
-	_screenHeight = _tia->GetScreenHeight();
-	_firstVisibleLine = _tia->GetFirstVisibleLine();
+	uint16_t cycle = _video->GetCycle();
+	uint16_t scanline = _video->GetScanline();
+	_screenHeight = _video->GetScreenHeight();
+	_firstVisibleLine = _video->GetFirstVisibleLine();
 
 	//Lines the beam already drew in this frame, followed by the previous frame's
 	uint32_t drawnLines = scanline > _firstVisibleLine ? std::min<uint32_t>(scanline - _firstVisibleLine, _screenHeight) : 0;
-	uint32_t offset = drawnLines * AtariTia::ScreenWidth;
-	memcpy(_ppuBuffer, _tia->GetScreenBuffer(false), offset * sizeof(uint16_t));
-	memcpy(_ppuBuffer + offset, _tia->GetScreenBuffer(true) + offset, (AtariTia::ScreenWidth * _screenHeight - offset) * sizeof(uint16_t));
+	uint32_t offset = drawnLines * _video->GetScreenWidth();
+	memcpy(_ppuBuffer, _video->GetScreenBuffer(false), offset * sizeof(uint16_t));
+	memcpy(_ppuBuffer + offset, _video->GetScreenBuffer(true) + offset, (_video->GetScreenWidth() * _screenHeight - offset) * sizeof(uint16_t));
 
 	_snapshotCurrentFrame = _debugEvents;
 	_snapshotPrevFrame = _prevDebugEvents;
 	_snapshotScanline = scanline;
 	_snapshotCycle = cycle;
 	_forAutoRefresh = forAutoRefresh;
-	_scanlineCount = std::max<uint32_t>(_tia->GetLinesLastFrame(), _firstVisibleLine + _screenHeight);
+	_scanlineCount = std::max<uint32_t>(_video->GetLinesLastFrame(), _firstVisibleLine + _screenHeight);
 	return _scanlineCount;
 }
 
 FrameInfo AtariEventManager::GetDisplayBufferSize()
 {
 	FrameInfo size;
-	size.Width = AtariEventManager::ScanlineWidth;
+	size.Width = _scanlineWidth;
 	size.Height = _scanlineCount * 2;
 	return size;
 }
 
 void AtariEventManager::DrawScreen(uint32_t* buffer)
 {
+	AtariModel model = _console->GetModel();
 	AtariTvSystem tvSystem = _console->GetTvSystem();
+	uint32_t screenWidth = _video->GetScreenWidth();
 	for(uint32_t y = 0; y < _screenHeight * 2; y++) {
-		uint32_t* row = buffer + (_firstVisibleLine * 2 + y) * ScanlineWidth + AtariTia::HblankClocks * 2;
-		uint16_t* src = _ppuBuffer + (y >> 1) * AtariTia::ScreenWidth;
-		for(uint32_t x = 0; x < AtariTia::ScreenWidth; x++) {
-			row[x] = 0xFF000000 | AtariDefaultVideoFilter::GetColor(tvSystem, (uint8_t)src[x]);
+		uint32_t* row = buffer + (_firstVisibleLine * 2 + y) * _scanlineWidth + _video->GetFirstVisibleCycle() * _cycleWidth;
+		uint16_t* src = _ppuBuffer + (y >> 1) * screenWidth;
+		for(uint32_t x = 0; x < screenWidth; x++) {
+			row[x] = 0xFF000000 | AtariDefaultVideoFilter::GetColor(model, tvSystem, (uint8_t)src[x]);
 		}
 	}
 }

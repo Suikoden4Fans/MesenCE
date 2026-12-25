@@ -80,6 +80,11 @@ extern "C"
 		_emu->GetSettings()->SetAtari2600Config(config);
 	}
 
+	DllExport void __stdcall SetAtari7800Config(Atari7800Config config)
+	{
+		_emu->GetSettings()->SetAtari7800Config(config);
+	}
+
 	DllExport void __stdcall SetWsConfig(WsConfig config)
 	{
 		_emu->GetSettings()->SetWsConfig(config);

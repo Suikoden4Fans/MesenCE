@@ -162,6 +162,7 @@ namespace Mesen.Interop
 				case MemoryType.AtariPrgRom:
 				case MemoryType.AtariWorkRam:
 				case MemoryType.AtariCartRam:
+				case MemoryType.AtariRiotRam:
 					return CpuType.Atari;
 
 				default:
@@ -414,6 +415,7 @@ namespace Mesen.Interop
 				case MemoryType.AtariPrgRom:
 				case MemoryType.AtariWorkRam:
 				case MemoryType.AtariCartRam:
+				case MemoryType.AtariRiotRam:
 					return true;
 			}
 
@@ -521,7 +523,7 @@ namespace Mesen.Interop
 
 		public static bool SupportsFreezeAddress(this MemoryType memType)
 		{
-			return memType == MemoryType.MdWorkRam || memType == MemoryType.AtariWorkRam || (memType.IsRelativeMemory() && !memType.IsPpuMemory());
+			return memType == MemoryType.MdWorkRam || memType == MemoryType.AtariWorkRam || memType == MemoryType.AtariRiotRam || (memType.IsRelativeMemory() && !memType.IsPpuMemory());
 		}
 
 		//Addresses are frozen by CPU address: returns the CPU address of the memory type's first byte
@@ -529,7 +531,8 @@ namespace Mesen.Interop
 		{
 			return memType switch {
 				MemoryType.MdWorkRam => 0xFF0000u,
-				MemoryType.AtariWorkRam => 0x80,
+				MemoryType.AtariWorkRam => EmuApi.GetRomInfo().Format == RomFormat.Atari7800 ? 0x1800u : 0x80,
+				MemoryType.AtariRiotRam => 0x480,
 				_ => 0
 			};
 		}
@@ -674,6 +677,7 @@ namespace Mesen.Interop
 				MemoryType.AtariPrgRom => "ROM",
 				MemoryType.AtariWorkRam => "RAM",
 				MemoryType.AtariCartRam => "CRAM",
+				MemoryType.AtariRiotRam => "RIOT",
 
 				MemoryType.None => "n/a",
 

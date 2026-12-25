@@ -2,6 +2,7 @@
 #include "Atari/Debugger/AtariPpuTools.h"
 #include "Atari/AtariConsole.h"
 #include "Atari/AtariDefaultVideoFilter.h"
+#include "Atari/AtariMaria.h"
 #include "Atari/AtariTia.h"
 #include "Debugger/DebugBreakHelper.h"
 #include "Debugger/Debugger.h"
@@ -13,6 +14,10 @@ AtariPpuTools::AtariPpuTools(Debugger* debugger, Emulator* emu, AtariConsole* co
 
 DebugPaletteInfo AtariPpuTools::GetPaletteInfo(GetPaletteInfoOptions options)
 {
+	if(_console->GetModel() == AtariModel::Atari7800) {
+		return GetMariaPaletteInfo();
+	}
+
 	DebugPaletteInfo info = {};
 	AtariTiaState& state = _console->GetTia()->GetState();
 
@@ -26,7 +31,26 @@ DebugPaletteInfo AtariPpuTools::GetPaletteInfo(GetPaletteInfoOptions options)
 	info.RawFormat = RawPaletteFormat::Indexed;
 	for(int i = 0; i < 4; i++) {
 		info.RawPalette[i] = colors[i];
-		info.RgbPalette[i] = 0xFF000000 | AtariDefaultVideoFilter::GetColor(_console->GetTvSystem(), colors[i]);
+		info.RgbPalette[i] = 0xFF000000 | AtariDefaultVideoFilter::GetColor(_console->GetModel(), _console->GetTvSystem(), colors[i]);
+	}
+	return info;
+}
+
+DebugPaletteInfo AtariPpuTools::GetMariaPaletteInfo()
+{
+	//8 palettes of 3 colors, and the background's color
+	DebugPaletteInfo info = {};
+	AtariMariaState& state = _console->GetMaria()->GetState();
+	info.ColorCount = 32;
+	info.BgColorCount = 0;
+	info.SpriteColorCount = 32;
+	info.SpritePaletteOffset = 0;
+	info.ColorsPerPalette = 4;
+	info.RawFormat = RawPaletteFormat::Indexed;
+	for(int i = 0; i < 32; i++) {
+		uint8_t color = (i & 0x03) ? state.Colors[i >> 2][(i & 0x03) - 1] : state.Background;
+		info.RawPalette[i] = color;
+		info.RgbPalette[i] = 0xFF000000 | AtariDefaultVideoFilter::GetColor(_console->GetModel(), _console->GetTvSystem(), color);
 	}
 	return info;
 }
@@ -34,6 +58,17 @@ DebugPaletteInfo AtariPpuTools::GetPaletteInfo(GetPaletteInfoOptions options)
 void AtariPpuTools::SetPaletteColor(int32_t colorIndex, uint32_t color)
 {
 	DebugBreakHelper helper(_debugger);
+	if(_console->GetModel() == AtariModel::Atari7800) {
+		AtariMariaState state = _console->GetMaria()->GetState();
+		if(colorIndex & 0x03) {
+			state.Colors[(colorIndex >> 2) & 0x07][(colorIndex & 0x03) - 1] = (uint8_t)color;
+		} else {
+			state.Background = (uint8_t)color;
+		}
+		_console->GetMaria()->SetState(state);
+		return;
+	}
+
 	AtariTiaState state = _console->GetTia()->GetState();
 	switch(colorIndex) {
 		case 0: state.ColorBk = (uint8_t)color; break;

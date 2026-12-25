@@ -8,15 +8,18 @@ namespace Mesen.ViewModels
 		[ObservableProperty] public partial AtariConfigTab SelectedTab { get; set; } = 0;
 
 		public Atari2600ConfigViewModel Atari2600 { get; }
+		public Atari7800ConfigViewModel Atari7800 { get; }
 
 		public AtariConfigViewModel()
 		{
 			Atari2600 = AddDisposable(new Atari2600ConfigViewModel());
+			Atari7800 = AddDisposable(new Atari7800ConfigViewModel());
 		}
 	}
 
 	public enum AtariConfigTab
 	{
-		Atari2600
+		Atari2600,
+		Atari7800
 	}
 }

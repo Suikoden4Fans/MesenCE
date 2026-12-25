@@ -21,7 +21,7 @@ private:
 		InitConversionMatrix(config.Hue, config.Saturation);
 
 		for(int i = 0; i < 256; i++) {
-			uint32_t color = GetColor(_tvSystem, (uint8_t)i);
+			uint32_t color = GetColor(_console->GetModel(), _tvSystem, (uint8_t)i);
 			uint8_t r = (uint8_t)(color >> 16);
 			uint8_t g = (uint8_t)(color >> 8);
 			uint8_t b = (uint8_t)color;
@@ -53,8 +53,12 @@ public:
 		InitLookupTable();
 	}
 
-	static uint32_t GetColor(AtariTvSystem tvSystem, uint8_t colorCode)
+	static uint32_t GetColor(AtariModel model, AtariTvSystem tvSystem, uint8_t colorCode)
 	{
+		if(model == AtariModel::Atari7800) {
+			return Atari7800Palette[tvSystem == AtariTvSystem::Pal ? ((Atari7800PalHues[colorCode >> 4] << 4) | (colorCode & 0x0F)) : colorCode];
+		}
+
 		switch(tvSystem) {
 			default:
 			case AtariTvSystem::Ntsc: return AtariPaletteNtsc[colorCode >> 1];

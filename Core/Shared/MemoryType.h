@@ -132,6 +132,7 @@ enum class MemoryType
 	AtariPrgRom,
 	AtariWorkRam,
 	AtariCartRam,
+	AtariRiotRam,
 
 	None
 };

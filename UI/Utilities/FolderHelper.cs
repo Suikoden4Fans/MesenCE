@@ -19,7 +19,7 @@ namespace Mesen.Utilities
 			".gba",
 			".ws", ".wsc", ".pc2",
 			".md", ".gen", ".smd", ".32x",
-			".a26"
+			".a26", ".a78"
 		};
 
 		public static bool IsRomFile(string path)

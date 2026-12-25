@@ -20,6 +20,15 @@ enum class AtariTvSystem : uint8_t
 
 typedef M6502State AtariCpuState;
 
+//What the video chips of all the consoles have in common
+struct AtariVideoState : BaseState
+{
+	uint32_t FrameCount;
+	uint16_t Scanline;
+	uint16_t Cycle;
+	bool Vblank;
+};
+
 struct AtariTiaState : BaseState
 {
 	uint32_t FrameCount;
@@ -83,6 +92,32 @@ struct AtariTiaState : BaseState
 	uint8_t Audv1;
 };
 
+struct AtariMariaState : BaseState
+{
+	uint32_t FrameCount;
+	uint16_t Scanline; //0 = first line of the vertical blank
+	uint16_t Cycle; //7.16 MHz clock, 0-453 (the picture starts at 94)
+
+	bool Vblank;
+	bool WaitSync; //The CPU waits for the end of the line (WSYNC)
+
+	uint8_t Background;
+	uint8_t Colors[8][3]; //Colors 1 to 3 of the 8 palettes
+	uint8_t Ctrl;
+	uint8_t CharBase;
+	uint16_t ZoneListAddr; //DPPH/DPPL: address of the display list list
+
+	//Current zone
+	uint16_t NextZoneAddr; //Next entry of the display list list
+	uint16_t DisplayListAddr;
+	uint8_t Offset; //Lines left in the zone, added to the high byte of the graphics' addresses
+	bool Holey8;
+	bool Holey16;
+	bool DliEnabled; //The next DMA ends with an interrupt
+
+	bool WriteMode; //2 cells per byte instead of 4, set by the last 5-byte header
+};
+
 struct AtariRiotState
 {
 	uint8_t OutA;
@@ -97,6 +132,21 @@ struct AtariRiotState
 	bool EdgeDetectPositive;
 };
 
+struct AtariPokeyState
+{
+	uint8_t Audf[4];
+	uint8_t Audc[4];
+	uint8_t Audctl;
+	uint8_t Skctl;
+	uint8_t Irqen;
+	uint8_t Irqst; //Pending interrupts (the register's bits are inverted)
+	uint8_t Skstat;
+	uint8_t Kbcode;
+	uint8_t PotCounter;
+	bool IsShiftPressed;
+	bool IsKeyDown;
+};
+
 struct AtariCartState
 {
 	char Type[16]; //Name of the bank switching type, e.g. "F8"
@@ -109,9 +159,13 @@ struct AtariCartState
 struct AtariState
 {
 	AtariCpuState Cpu;
+	AtariVideoState Video;
 	AtariTiaState Tia;
+	AtariMariaState Maria;
 	AtariRiotState Riot;
+	AtariPokeyState Pokey;
 	AtariCartState Cart;
 	AtariModel Model;
 	AtariTvSystem TvSystem;
+	bool HasPokey;
 };

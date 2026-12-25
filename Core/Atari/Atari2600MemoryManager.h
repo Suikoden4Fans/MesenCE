@@ -28,14 +28,14 @@ private:
 	__forceinline static bool IsRamAddress(uint16_t addr) { return (addr & 0x1280) == 0x0080; }
 
 protected:
-	void ExecCpuCycle() override;
-	bool IsCpuHalted() override { return _tia->IsCpuHalted(); }
+	void ExecCpuCycle(uint16_t addr) override;
+	void ExecReadCycles(uint16_t addr) override;
 	uint8_t ReadBus(uint16_t addr) override;
 	void WriteBus(uint16_t addr, uint8_t value) override;
 	uint16_t GetUniqueAddress(uint16_t addr) override;
 
 public:
-	Atari2600MemoryManager(Emulator* emu, AtariConsole* console, AtariCpuState* cpuState, AtariTia* tia, AtariRiot* riot, Atari2600Cart* cart, Atari2600CartType cartType, vector<uint8_t>& romData);
+	Atari2600MemoryManager(Emulator* emu, AtariConsole* console, AtariCpu* cpu, AtariTia* tia, AtariRiot* riot, Atari2600Cart* cart, Atari2600CartType cartType, vector<uint8_t>& romData);
 	~Atari2600MemoryManager();
 
 	uint8_t DebugRead(uint16_t addr) override;

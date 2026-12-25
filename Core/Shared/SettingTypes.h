@@ -291,7 +291,12 @@ enum class ControllerType
 	AtariPaddles,
 	AtariDrivingController,
 	AtariKeypad,
-	AtariSwitches
+	AtariSwitches,
+
+	//Atari 7800
+	Atari7800Joystick,
+	Atari7800LightGun,
+	Atari7800Switches
 };
 
 struct KeyMapping
@@ -947,6 +952,30 @@ struct Atari2600Config
 	Atari2600BlendMode BlendFrames = Atari2600BlendMode::Auto;
 
 	uint32_t ChannelVolumes[2] = { 100, 100 };
+
+	OverscanDimensions NtscOverscan = {};
+	OverscanDimensions PalOverscan = {};
+};
+
+struct Atari7800Config
+{
+	ControllerConfig Port1;
+	ControllerConfig Port2;
+	ControllerConfig Switches;
+
+	//Use the controllers that each game was made for
+	bool AutoDetectControllers = true;
+	bool AllowInvalidInput = false;
+
+	//Position of the console's switches at power on
+	bool LeftDifficultyA = false;
+	bool RightDifficultyA = false;
+
+	ConsoleRegion Region = ConsoleRegion::Auto;
+	RamState RamPowerOnState = RamState::AllZeros;
+
+	uint32_t ChannelVolumes[2] = { 100, 100 };
+	uint32_t PokeyVolume = 100;
 
 	OverscanDimensions NtscOverscan = {};
 	OverscanDimensions PalOverscan = {};

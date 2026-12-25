@@ -46,7 +46,7 @@ namespace Mesen.Debugger.ViewModels
 			HasShoulderButtons = consoleType == ConsoleType.Snes || consoleType == ConsoleType.Gba;
 			HasSelectButton = consoleType != ConsoleType.Sms && consoleType != ConsoleType.Atari;
 			HasStartButton = (consoleType != ConsoleType.Sms || index == 0) && consoleType != ConsoleType.Atari;
-			HasButtonB = consoleType != ConsoleType.Atari;
+			HasButtonB = consoleType != ConsoleType.Atari || EmuApi.GetRomInfo().Format != RomFormat.Atari2600;
 			ViewHeight = consoleType != ConsoleType.Ws ? (HasShoulderButtons ? 34 : 30) : 64;
 
 			if(Design.IsDesignMode) {

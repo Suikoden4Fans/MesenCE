@@ -31,7 +31,11 @@ namespace Mesen.Debugger.Labels
 			} else if(cpuTypes.Contains(CpuType.Ws)) {
 				SetWsDefaultLabels();
 			} else if(cpuTypes.Contains(CpuType.Atari)) {
-				SetAtariDefaultLabels();
+				if(EmuApi.GetRomInfo().Format == RomFormat.Atari7800) {
+					SetAtari7800DefaultLabels();
+				} else {
+					SetAtari2600DefaultLabels();
+				}
 			}
 		}
 
@@ -678,7 +682,7 @@ namespace Mesen.Debugger.Labels
 			addLabel(0x3E, 2, "WS_SCR_PAL_15_PORT", "Palette 15 (sprite palette 7).");
 		}
 
-		private static void SetAtariDefaultLabels()
+		private static void SetAtari2600DefaultLabels()
 		{
 			//TIA registers. Reads and writes use different registers: the core looks up the ones that are read at $30-$3D.
 			LabelManager.SetLabel(0x00, MemoryType.AtariMemory, "VSYNC", "Vertical sync set-clear");
@@ -742,7 +746,46 @@ namespace Mesen.Debugger.Labels
 			LabelManager.SetLabel(0x3C, MemoryType.AtariMemory, "INPT4", "Read input (trigger 0)");
 			LabelManager.SetLabel(0x3D, MemoryType.AtariMemory, "INPT5", "Read input (trigger 1)");
 
-			//RIOT registers
+			SetAtariRiotLabels();
+		}
+
+		private static void SetAtari7800DefaultLabels()
+		{
+			//TIA registers: sound and buttons
+			LabelManager.SetLabel(0x01, MemoryType.AtariMemory, "INPTCTRL", "Input port control (selects the 2600 or 7800 mode)");
+			LabelManager.SetLabel(0x08, MemoryType.AtariMemory, "INPT0", "Left player: right button (bit 7)");
+			LabelManager.SetLabel(0x09, MemoryType.AtariMemory, "INPT1", "Left player: left button (bit 7)");
+			LabelManager.SetLabel(0x0A, MemoryType.AtariMemory, "INPT2", "Right player: right button (bit 7)");
+			LabelManager.SetLabel(0x0B, MemoryType.AtariMemory, "INPT3", "Right player: left button (bit 7)");
+			LabelManager.SetLabel(0x0C, MemoryType.AtariMemory, "INPT4", "Left player: fire button of a 2600 joystick (bit 7, 0 = pressed)");
+			LabelManager.SetLabel(0x0D, MemoryType.AtariMemory, "INPT5", "Right player: fire button of a 2600 joystick (bit 7, 0 = pressed)");
+			LabelManager.SetLabel(0x15, MemoryType.AtariMemory, "AUDC0", "Audio control 0");
+			LabelManager.SetLabel(0x16, MemoryType.AtariMemory, "AUDC1", "Audio control 1");
+			LabelManager.SetLabel(0x17, MemoryType.AtariMemory, "AUDF0", "Audio frequency 0");
+			LabelManager.SetLabel(0x18, MemoryType.AtariMemory, "AUDF1", "Audio frequency 1");
+			LabelManager.SetLabel(0x19, MemoryType.AtariMemory, "AUDV0", "Audio volume 0");
+			LabelManager.SetLabel(0x1A, MemoryType.AtariMemory, "AUDV1", "Audio volume 1");
+
+			//MARIA registers
+			LabelManager.SetLabel(0x20, MemoryType.AtariMemory, "BACKGRND", "Background color");
+			for(uint i = 0; i < 8; i++) {
+				for(uint j = 1; j < 4; j++) {
+					LabelManager.SetLabel(0x20 + i * 4 + j, MemoryType.AtariMemory, $"P{i}C{j}", $"Palette {i} - color {j}");
+				}
+			}
+			LabelManager.SetLabel(0x24, MemoryType.AtariMemory, "WSYNC", "Wait for the end of the line");
+			LabelManager.SetLabel(0x28, MemoryType.AtariMemory, "MSTAT", "Status: vertical blank (bit 7)");
+			LabelManager.SetLabel(0x2C, MemoryType.AtariMemory, "DPPH", "Address of the display list list (high byte)");
+			LabelManager.SetLabel(0x30, MemoryType.AtariMemory, "DPPL", "Address of the display list list (low byte)");
+			LabelManager.SetLabel(0x34, MemoryType.AtariMemory, "CHBASE", "Character base address (high byte)");
+			LabelManager.SetLabel(0x38, MemoryType.AtariMemory, "OFFSET", "Unused: should be 0");
+			LabelManager.SetLabel(0x3C, MemoryType.AtariMemory, "CTRL", "Control");
+
+			SetAtariRiotLabels();
+		}
+
+		private static void SetAtariRiotLabels()
+		{
 			LabelManager.SetLabel(0x280, MemoryType.AtariMemory, "SWCHA", "Port A (controllers)");
 			LabelManager.SetLabel(0x281, MemoryType.AtariMemory, "SWACNT", "Port A data direction");
 			LabelManager.SetLabel(0x282, MemoryType.AtariMemory, "SWCHB", "Port B (console switches)");

@@ -33,6 +33,15 @@ public struct AtariCpuState : BaseState
 	[MarshalAs(UnmanagedType.I1)] public bool Stopped;
 }
 
+//What the video chips of all the consoles have in common
+public struct AtariVideoState : BaseState
+{
+	public UInt32 FrameCount;
+	public UInt16 Scanline;
+	public UInt16 Cycle;
+	[MarshalAs(UnmanagedType.I1)] public bool Vblank;
+}
+
 public struct AtariTiaState : BaseState
 {
 	public UInt32 FrameCount;
@@ -94,6 +103,31 @@ public struct AtariTiaState : BaseState
 	public byte Audv1;
 }
 
+public struct AtariMariaState : BaseState
+{
+	public UInt32 FrameCount;
+	public UInt16 Scanline;
+	public UInt16 Cycle;
+
+	[MarshalAs(UnmanagedType.I1)] public bool Vblank;
+	[MarshalAs(UnmanagedType.I1)] public bool WaitSync;
+
+	public byte Background;
+	[MarshalAs(UnmanagedType.ByValArray, SizeConst = 8 * 3)] public byte[] Colors;
+	public byte Ctrl;
+	public byte CharBase;
+	public UInt16 ZoneListAddr;
+
+	public UInt16 NextZoneAddr;
+	public UInt16 DisplayListAddr;
+	public byte Offset;
+	[MarshalAs(UnmanagedType.I1)] public bool Holey8;
+	[MarshalAs(UnmanagedType.I1)] public bool Holey16;
+	[MarshalAs(UnmanagedType.I1)] public bool DliEnabled;
+
+	[MarshalAs(UnmanagedType.I1)] public bool WriteMode;
+}
+
 public struct AtariRiotState
 {
 	public byte OutA;
@@ -108,6 +142,21 @@ public struct AtariRiotState
 	[MarshalAs(UnmanagedType.I1)] public bool EdgeDetectPositive;
 }
 
+public struct AtariPokeyState
+{
+	[MarshalAs(UnmanagedType.ByValArray, SizeConst = 4)] public byte[] Audf;
+	[MarshalAs(UnmanagedType.ByValArray, SizeConst = 4)] public byte[] Audc;
+	public byte Audctl;
+	public byte Skctl;
+	public byte Irqen;
+	public byte Irqst;
+	public byte Skstat;
+	public byte Kbcode;
+	public byte PotCounter;
+	[MarshalAs(UnmanagedType.I1)] public bool IsShiftPressed;
+	[MarshalAs(UnmanagedType.I1)] public bool IsKeyDown;
+}
+
 public struct AtariCartState
 {
 	[MarshalAs(UnmanagedType.ByValArray, SizeConst = 16)] public byte[] Type;
@@ -118,9 +167,13 @@ public struct AtariCartState
 public struct AtariState : BaseState
 {
 	public AtariCpuState Cpu;
+	public AtariVideoState Video;
 	public AtariTiaState Tia;
+	public AtariMariaState Maria;
 	public AtariRiotState Riot;
+	public AtariPokeyState Pokey;
 	public AtariCartState Cart;
 	public AtariModel Model;
 	public AtariTvSystem TvSystem;
+	[MarshalAs(UnmanagedType.I1)] public bool HasPokey;
 }

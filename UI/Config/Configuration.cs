@@ -37,6 +37,7 @@ namespace Mesen.Config
 		[ObservableProperty] public partial WsConfig Ws { get; set; } = new();
 		[ObservableProperty] public partial MdConfig Md { get; set; } = new();
 		[ObservableProperty] public partial Atari2600Config Atari2600 { get; set; } = new();
+		[ObservableProperty] public partial Atari7800Config Atari7800 { get; set; } = new();
 		[ObservableProperty] public partial PreferencesConfig Preferences { get; set; } = new();
 		[ObservableProperty] public partial AudioPlayerConfig AudioPlayer { get; set; } = new();
 		[ObservableProperty] public partial DebugConfig Debug { get; set; } = new();
@@ -95,6 +96,7 @@ namespace Mesen.Config
 			Ws.ApplyConfig();
 			Md.ApplyConfig();
 			Atari2600.ApplyConfig();
+			Atari7800.ApplyConfig();
 			Preferences.ApplyConfig();
 			AudioPlayer.ApplyConfig();
 			Debug.ApplyConfig();
@@ -140,6 +142,10 @@ namespace Mesen.Config
 				Atari2600.InitializeDefaults(DefaultKeyMappings);
 			}
 
+			if(ConfigUpgrade < (int)ConfigUpgradeHint.Atari7800Input) {
+				Atari7800.InitializeDefaults(DefaultKeyMappings);
+			}
+
 			if(ConfigUpgrade < (int)ConfigUpgradeHint.WindowsAudioLatency) {
 				//Set audio back down to 30ms when upgrading from DirectSound to WASAPI
 				if(OperatingSystem.IsWindows()) {
@@ -164,6 +170,7 @@ namespace Mesen.Config
 				Ws.InitializeDefaults(DefaultKeyMappings);
 				Md.InitializeDefaults(DefaultKeyMappings);
 				Atari2600.InitializeDefaults(DefaultKeyMappings);
+				Atari7800.InitializeDefaults(DefaultKeyMappings);
 				ConfigUpgrade = (int)ConfigUpgradeHint.NextValue - 1;
 			}
 			Preferences.InitializeDefaultShortcuts();
@@ -345,6 +352,7 @@ namespace Mesen.Config
 		WindowsAudioLatency,
 		MdInput,
 		Atari2600Input,
+		Atari7800Input,
 		NextValue,
 	}
 }

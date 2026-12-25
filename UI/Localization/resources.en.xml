@@ -687,6 +687,7 @@
 
 		<Form ID="AtariConfigView">
 			<Control ID="tabAtari2600">Atari 2600</Control>
+			<Control ID="tabAtari7800">Atari 7800</Control>
 		</Form>
 
 		<Form ID="Atari2600ConfigView">
@@ -721,8 +722,44 @@
 			<Control ID="lblRamPowerOnState">Default power on state for RAM: </Control>
 		</Form>
 
+		<Form ID="Atari7800ConfigView">
+			<Control ID="tpgInput">Input</Control>
+			<Control ID="chkAutoDetectControllers">Use the right controller for each game (recommended)</Control>
+			<Control ID="lblController1">Left port:</Control>
+			<Control ID="lblController2">Right port:</Control>
+			<Control ID="lblControllerNote">To change the keys of a controller, select it in the list and click Setup. The light gun is aimed with the mouse.</Control>
+			<Control ID="chkAllowInvalidInput">Allow invalid input (e.g Down + Up or Left + Right at the same time)</Control>
+
+			<Control ID="lblConsoleSwitches">Console Switches</Control>
+			<Control ID="lblSwitchesKeys">Keys for Select, Reset, Pause and the other switches:</Control>
+			<Control ID="btnSetup">Setup</Control>
+			<Control ID="lblSwitchesPosition">Position of the switches when a game starts:</Control>
+			<Control ID="chkLeftDifficultyA">Left difficulty: A (expert)</Control>
+			<Control ID="chkRightDifficultyA">Right difficulty: A (expert)</Control>
+
+			<Control ID="tpgVideo">Video</Control>
+			<Control ID="lblRegion">Region:</Control>
+			<Control ID="lblOverscan">Overscan</Control>
+			<Control ID="lblOverscanNtsc">NTSC</Control>
+			<Control ID="lblOverscanPal">PAL</Control>
+
+			<Control ID="tpgAudio">Audio</Control>
+			<Control ID="grpVolume">Volume</Control>
+			<Control ID="lblChannel1">Channel 1</Control>
+			<Control ID="lblChannel2">Channel 2</Control>
+			<Control ID="lblPokey">POKEY</Control>
+
+			<Control ID="tpgEmulation">Emulation</Control>
+			<Control ID="lblRamPowerOnState">Default power on state for RAM: </Control>
+		</Form>
+
 		<Form ID="AtariJoystickView">
 			<Control ID="lblFire">Fire</Control>
+		</Form>
+
+		<Form ID="Atari7800JoystickView">
+			<Control ID="lblLeftButton">1 (left)</Control>
+			<Control ID="lblRightButton">2 (right)</Control>
 		</Form>
 
 		<Form ID="WsConfigView">
@@ -845,7 +882,7 @@
 			<Control ID="chkSgRomFiles">SG-1000 roms: .sg</Control>
 			<Control ID="chkCvRomFiles">ColecoVision roms: .col</Control>
 			<Control ID="chkWsRomFiles">WonderSwan roms: .ws, .wsc, .pc2</Control>
-			<Control ID="chkAtariRomFiles">Atari 2600 roms: .a26</Control>
+			<Control ID="chkAtariRomFiles">Atari roms: .a26, .a78</Control>
 
 			<Control ID="grpDataStorageLocation">Data Storage Folder</Control>
 			<Control ID="btnChangeStorageFolder">Change folder...</Control>
@@ -2168,6 +2205,9 @@ E
 			<Value ID="AtariDrivingController">Driving Controller (Atari)</Value>
 			<Value ID="AtariKeypad">Keypad (Atari)</Value>
 			<Value ID="AtariSwitches">Console Switches (Atari)</Value>
+			<Value ID="Atari7800Joystick">Joystick - 2 buttons (Atari 7800)</Value>
+			<Value ID="Atari7800LightGun">Light Gun (Atari XG-1)</Value>
+			<Value ID="Atari7800Switches">Console Switches (Atari 7800)</Value>
 			<Value ID="ColecoVisionController">ColecoVision Controller</Value>
 		</Enum>
 		<Enum ID="NesJissenMahjongButtons">
@@ -2291,6 +2331,17 @@ E
 			<Value ID="BlackAndWhite">Color / Black and white (on/off)</Value>
 			<Value ID="LeftDifficulty">Left difficulty A/B (on/off)</Value>
 			<Value ID="RightDifficulty">Right difficulty A/B (on/off)</Value>
+		</Enum>
+		<Enum ID="Atari7800SwitchesButtons">
+			<Value ID="Select">Select</Value>
+			<Value ID="Reset">Reset (start the game)</Value>
+			<Value ID="Pause">Pause</Value>
+			<Value ID="LeftDifficulty">Left difficulty A/B (on/off)</Value>
+			<Value ID="RightDifficulty">Right difficulty A/B (on/off)</Value>
+		</Enum>
+		<Enum ID="Atari7800LightGunButtons">
+			<Value ID="Trigger">Trigger</Value>
+			<Value ID="FireOffscreen">Point outside of the screen</Value>
 		</Enum>
 		<Enum ID="SnesSuperScopeButtons">
 			<Value ID="Fire">Fire</Value>
@@ -3175,6 +3226,7 @@ E
 			<Value ID="AtariPrgRom">ROM</Value>
 			<Value ID="AtariWorkRam">Work RAM</Value>
 			<Value ID="AtariCartRam">Cart RAM</Value>
+			<Value ID="AtariRiotRam">RIOT RAM</Value>
 			<Value ID="M32xSdram">32X SDRAM</Value>
 			<Value ID="M32xFrameBuffer">32X Frame Buffer</Value>
 			<Value ID="M32xPalette">32X Palette</Value>

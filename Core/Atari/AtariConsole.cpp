@@ -1,10 +1,13 @@
 #include "pch.h"
 #include "Atari/AtariConsole.h"
 #include "Atari/Atari2600MemoryManager.h"
+#include "Atari/Atari7800MemoryManager.h"
 #include "Atari/AtariControlManager.h"
 #include "Atari/AtariCpu.h"
 #include "Atari/AtariDefaultVideoFilter.h"
 #include "Atari/AtariFormatDetector.h"
+#include "Atari/AtariMaria.h"
+#include "Atari/AtariPokey.h"
 #include "Atari/AtariRiot.h"
 #include "Atari/AtariTia.h"
 #include "Atari/Carts/Atari2600BankedCarts.h"
@@ -12,7 +15,12 @@
 #include "Atari/Carts/Atari2600RomSearch.h"
 #include "Shared/Emulator.h"
 #include "Shared/EmuSettings.h"
+#include "Shared/EventType.h"
 #include "Shared/MessageManager.h"
+#include "Shared/NotificationManager.h"
+#include "Shared/RenderedFrame.h"
+#include "Shared/RewindManager.h"
+#include "Shared/Video/VideoDecoder.h"
 #include "Utilities/Serializer.h"
 #include "Utilities/StringUtilities.h"
 #include "Utilities/VirtualFile.h"
@@ -31,11 +39,26 @@ LoadRomResult AtariConsole::LoadRom(VirtualFile& romFile)
 	vector<uint8_t> romData;
 	romFile.ReadFile(romData);
 
+	string extension = romFile.GetFileExtension();
+	static constexpr size_t maxSize = 1024 * 1024 + 128;
+	if(romData.empty() || romData.size() > maxSize || (extension == ".bin" && romData.size() < 1024)) {
+		return extension == ".bin" ? LoadRomResult::UnknownType : LoadRomResult::Failure;
+	}
+
+	if(extension == ".a78" || Atari7800GameInfo::IsAtari7800Rom(romData)) {
+		return LoadAtari7800Rom(romData);
+	}
+	return LoadAtari2600Rom(romFile, romData);
+}
+
+LoadRomResult AtariConsole::LoadAtari2600Rom(VirtualFile& romFile, vector<uint8_t>& romData)
+{
 	static constexpr size_t maxSize = 512 * 1024;
-	if(romData.empty() || romData.size() > maxSize || (romFile.GetFileExtension() == ".bin" && romData.size() < 1024)) {
+	if(romData.size() > maxSize) {
 		return romFile.GetFileExtension() == ".bin" ? LoadRomResult::UnknownType : LoadRomResult::Failure;
 	}
 
+	_model = AtariModel::Atari2600;
 	_gameInfo = Atari2600GameInfo::Get(romData);
 	Atari2600CartType cartType = Atari2600Cart::DetectType(romData);
 	if(!Atari2600Cart::IsSupported(cartType)) {
@@ -47,9 +70,53 @@ LoadRomResult AtariConsole::LoadRom(VirtualFile& romFile)
 	if(!DetectFormat(romFile.GetFileName(), romData)) {
 		DetectFormatFromTiming(cartType, romData);
 	}
-	InitComponents(cartType, romData);
+	InitAtari2600(cartType, romData);
 
 	return LoadRomResult::Success;
+}
+
+LoadRomResult AtariConsole::LoadAtari7800Rom(vector<uint8_t>& romData)
+{
+	Atari7800GameInfo info = Atari7800GameInfo::Load(romData);
+	if(romData.empty()) {
+		return LoadRomResult::Failure;
+	} else if(info.Type == Atari7800GameInfo::Mapper::Unsupported) {
+		MessageManager::DisplayMessage("Error", "This type of Atari 7800 cartridge is not supported.");
+		return LoadRomResult::Failure;
+	} else if(info.HasYm2151) {
+		MessageManager::DisplayMessage("Warning", "The cartridge's YM2151 sound chip is not supported.");
+	}
+	Atari7800Cart::PadRom(info, romData);
+
+	_model = AtariModel::Atari7800;
+	_detectedSystem = info.IsPal ? AtariTvSystem::Pal : AtariTvSystem::Ntsc;
+
+	InitCommonComponents();
+	_controlManager->SetGameControllers({ info.LeftController, info.RightController });
+	_maria.reset(new AtariMaria(_emu, this));
+	_video = _maria.get();
+	_tia->SetChannelVolumes(_emu->GetSettings()->GetAtari7800Config().ChannelVolumes);
+	_cart7800.reset(new Atari7800Cart(_emu, this, info));
+
+	Atari7800MemoryManager* memoryManager = new Atari7800MemoryManager(_emu, this, _cpu.get(), _maria.get(), _tia.get(), _riot.get(), _cart7800.get(), romData);
+	_memoryManager.reset(memoryManager);
+	_maria->SetMemoryManager(memoryManager);
+
+	UpdateTvSystem(true);
+	_cpu->Init(_emu, memoryManager);
+	_cpu->Reset(false);
+	_maria->ResetClock();
+	return LoadRomResult::Success;
+}
+
+void AtariConsole::InitCommonComponents()
+{
+	_memoryManager.reset();
+
+	_cpu.reset(new AtariCpu());
+	_controlManager.reset(new AtariControlManager(_emu, this));
+	_tia.reset(new AtariTia(_emu, this, _controlManager.get()));
+	_riot.reset(new AtariRiot(_controlManager.get()));
 }
 
 void AtariConsole::PadRom(Atari2600CartType cartType, vector<uint8_t>& romData)
@@ -134,20 +201,17 @@ void AtariConsole::PadRom(Atari2600CartType cartType, vector<uint8_t>& romData)
 	}
 }
 
-void AtariConsole::InitComponents(Atari2600CartType cartType, vector<uint8_t>& romData)
+void AtariConsole::InitAtari2600(Atari2600CartType cartType, vector<uint8_t>& romData)
 {
-	_memoryManager.reset();
-
-	_cpu.reset(new AtariCpu());
-	_controlManager.reset(new AtariControlManager(_emu, this));
-	_controlManager->SetGameInfo(_gameInfo);
-	_tia.reset(new AtariTia(_emu, this, _controlManager.get()));
-	_riot.reset(new AtariRiot(_controlManager.get()));
+	InitCommonComponents();
+	_controlManager->SetGameControllers({ _gameInfo.LeftController, _gameInfo.RightController, _gameInfo.SwapPorts, _gameInfo.SwapPaddles });
+	_tia->SetChannelVolumes(_emu->GetSettings()->GetAtari2600Config().ChannelVolumes);
+	_video = _tia.get();
 	_cart = Atari2600Cart::Create(cartType, romData);
 	if(cartType == Atari2600CartType::UA && _gameInfo.UaSwapped) {
 		((Atari2600ConsoleHotspotCart*)_cart.get())->SwapHotspots();
 	}
-	_memoryManager.reset(new Atari2600MemoryManager(_emu, this, &_cpu->GetState(), _tia.get(), _riot.get(), _cart.get(), cartType, romData));
+	_memoryManager.reset(new Atari2600MemoryManager(_emu, this, _cpu.get(), _tia.get(), _riot.get(), _cart.get(), cartType, romData));
 
 	UpdateTvSystem(true);
 
@@ -240,7 +304,7 @@ void AtariConsole::DetectFormatFromTiming(Atari2600CartType cartType, vector<uin
 	_detectedSystem = AtariTvSystem::Ntsc;
 	_detected60Hz = true;
 	_isDetectingFormat = true;
-	InitComponents(cartType, romData);
+	InitAtari2600(cartType, romData);
 
 	AtariFormatDetector detector;
 	_tia->SetFormatDetector(&detector);
@@ -261,6 +325,27 @@ void AtariConsole::DetectFormatFromTiming(Atari2600CartType cartType, vector<uin
 }
 
 void AtariConsole::UpdateTvSystem(bool forceUpdate)
+{
+	if(_model == AtariModel::Atari2600) {
+		UpdateAtari2600TvSystem(forceUpdate);
+		return;
+	}
+
+	AtariTvSystem tvSystem = _detectedSystem;
+	switch(_emu->GetSettings()->GetAtari7800Config().Region) {
+		default: break;
+		case ConsoleRegion::Ntsc: tvSystem = AtariTvSystem::Ntsc; break;
+		case ConsoleRegion::Pal: tvSystem = AtariTvSystem::Pal; break;
+	}
+
+	if(_tvSystem != tvSystem || forceUpdate) {
+		_tvSystem = tvSystem;
+		_maria->SetRegion(tvSystem == AtariTvSystem::Pal);
+		_cart7800->UpdateClockRate();
+	}
+}
+
+void AtariConsole::UpdateAtari2600TvSystem(bool forceUpdate)
 {
 	AtariTvSystem tvSystem = _detectedSystem;
 	bool is60Hz = _detected60Hz;
@@ -294,6 +379,10 @@ void AtariConsole::UpdateTvSystem(bool forceUpdate)
 
 bool AtariConsole::IsFrameBlendingEnabled()
 {
+	if(_model != AtariModel::Atari2600) {
+		return false;
+	}
+
 	switch(_emu->GetSettings()->GetAtari2600Config().BlendFrames) {
 		default:
 		case Atari2600BlendMode::Auto: return _gameInfo.Flickers;
@@ -312,16 +401,29 @@ void AtariConsole::RunFrame()
 {
 	UpdateTvSystem(false);
 
-	uint32_t frame = _tia->GetFrameCount();
-	while(frame == _tia->GetFrameCount()) {
+	uint32_t frame = _video->GetFrameCount();
+	while(frame == _video->GetFrameCount()) {
 		_cpu->Exec();
 	}
 
+	if(_model == AtariModel::Atari7800) {
+		_tia->RunAudio(_maria->GetClock() / 2);
+	}
 	_tia->PlayQueuedAudio();
 }
 
-void AtariConsole::ProcessEndOfFrame()
+void AtariConsole::ProcessEndOfFrame(uint16_t* frameBuffer, uint32_t& frameCount)
 {
+	_emu->ProcessEvent(EventType::EndFrame, CpuType::Atari);
+	frameCount++;
+
+	_emu->GetNotificationManager()->SendNotification(ConsoleNotificationType::PpuFrameDone);
+
+	RenderedFrame frame(frameBuffer, _video->GetScreenWidth(), _video->GetScreenHeight(), 1.0, frameCount, _controlManager->GetPortStates());
+	bool rewinding = _emu->GetRewindManager()->IsRewinding();
+	_emu->GetVideoDecoder()->UpdateFrame(frame, rewinding, rewinding);
+
+	_emu->ProcessEndOfFrame();
 	_controlManager->UpdateControlDevices();
 	_controlManager->UpdateInputState();
 	_tia->UpdatePots();
@@ -338,7 +440,10 @@ BaseControlManager* AtariConsole::GetControlManager()
 
 ConsoleRegion AtariConsole::GetRegion()
 {
-	return _tia->Is60Hz() ? ConsoleRegion::Ntsc : ConsoleRegion::Pal;
+	if(_model == AtariModel::Atari2600) {
+		return _tia->Is60Hz() ? ConsoleRegion::Ntsc : ConsoleRegion::Pal;
+	}
+	return _tvSystem == AtariTvSystem::Ntsc ? ConsoleRegion::Ntsc : ConsoleRegion::Pal;
 }
 
 ConsoleType AtariConsole::GetConsoleType()
@@ -353,16 +458,21 @@ vector<CpuType> AtariConsole::GetCpuTypes()
 
 RomFormat AtariConsole::GetRomFormat()
 {
-	return RomFormat::Atari2600;
+	return _model == AtariModel::Atari7800 ? RomFormat::Atari7800 : RomFormat::Atari2600;
 }
 
 uint64_t AtariConsole::GetMasterClock()
 {
-	//Color clocks
-	return _cpu->GetCycleCount() * 3;
+	//The video chip's clock: 1 (2600) or 2 (7800) per color clock
+	return _model == AtariModel::Atari7800 ? _maria->GetClock() : (_cpu->GetCycleCount() * 3);
 }
 
 uint32_t AtariConsole::GetMasterClockRate()
+{
+	return _model == AtariModel::Atari7800 ? (GetColorClockRate() * 2) : GetColorClockRate();
+}
+
+uint32_t AtariConsole::GetColorClockRate()
 {
 	switch(_tvSystem) {
 		default:
@@ -374,7 +484,8 @@ uint32_t AtariConsole::GetMasterClockRate()
 
 double AtariConsole::GetFps()
 {
-	return (double)GetMasterClockRate() / (AtariTia::ClocksPerLine * _tia->GetTimingLines());
+	uint32_t lines = _model == AtariModel::Atari2600 ? _tia->GetTimingLines() : _video->GetLinesLastFrame();
+	return (double)GetMasterClockRate() / (_video->GetCyclesPerLine() * lines);
 }
 
 BaseVideoFilter* AtariConsole::GetVideoFilter(bool getDefaultFilter)
@@ -386,19 +497,19 @@ PpuFrameInfo AtariConsole::GetPpuFrame()
 {
 	PpuFrameInfo frame = {};
 	frame.FirstScanline = 0;
-	frame.FrameCount = _tia->GetFrameCount();
-	frame.Width = AtariTia::ScreenWidth;
-	frame.Height = _tia->GetScreenHeight();
-	frame.ScanlineCount = _tia->GetLinesLastFrame();
-	frame.CycleCount = AtariTia::ClocksPerLine;
+	frame.FrameCount = _video->GetFrameCount();
+	frame.Width = _video->GetScreenWidth();
+	frame.Height = _video->GetScreenHeight();
+	frame.ScanlineCount = _video->GetLinesLastFrame();
+	frame.CycleCount = _video->GetCyclesPerLine();
 	frame.FrameBufferSize = frame.Width * frame.Height * sizeof(uint16_t);
-	frame.FrameBuffer = (uint8_t*)_tia->GetScreenBuffer(false);
+	frame.FrameBuffer = (uint8_t*)_video->GetScreenBuffer(false);
 	return frame;
 }
 
 uint32_t AtariConsole::GetFrameCount()
 {
-	return _tia->GetFrameCount();
+	return _video->GetFrameCount();
 }
 
 AudioTrackInfo AtariConsole::GetAudioTrackInfo()
@@ -429,9 +540,19 @@ AtariState AtariConsole::GetState()
 {
 	AtariState state = {};
 	state.Cpu = _cpu->GetState();
+	state.Video = _video->GetVideoState();
 	state.Tia = _tia->GetState();
 	state.Riot = _riot->GetState();
-	_cart->GetState(state.Cart);
+	if(_model == AtariModel::Atari7800) {
+		state.Maria = _maria->GetState();
+		_cart7800->GetState(state.Cart);
+		if(_cart7800->GetPokeyByIndex(0)) {
+			state.Pokey = _cart7800->GetPokeyByIndex(0)->GetState();
+			state.HasPokey = true;
+		}
+	} else {
+		_cart->GetState(state.Cart);
+	}
 	state.Model = _model;
 	state.TvSystem = _tvSystem;
 	return state;
@@ -445,7 +566,8 @@ void AtariConsole::GetConsoleState(BaseState& state, ConsoleType consoleType)
 void AtariConsole::InitializeRam(void* data, uint32_t length)
 {
 	EmuSettings* settings = _emu->GetSettings();
-	settings->InitializeRam(settings->GetAtari2600Config().RamPowerOnState, data, length);
+	RamState state = _model == AtariModel::Atari7800 ? settings->GetAtari7800Config().RamPowerOnState : settings->GetAtari2600Config().RamPowerOnState;
+	settings->InitializeRam(state, data, length);
 }
 
 void AtariConsole::Serialize(Serializer& s)
@@ -455,5 +577,10 @@ void AtariConsole::Serialize(Serializer& s)
 	SV(_riot);
 	SV(_controlManager);
 	SV(_memoryManager);
-	SV(_cart);
+	if(_model == AtariModel::Atari7800) {
+		SV(_maria);
+		SV(_cart7800);
+	} else {
+		SV(_cart);
+	}
 }

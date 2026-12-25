@@ -6,6 +6,7 @@ class AtariJoystick : public AtariControlDevice
 {
 private:
 	uint32_t _turboSpeed = 0;
+	bool& _allowInvalidInput;
 
 protected:
 	string GetKeyNames() override
@@ -27,7 +28,7 @@ protected:
 			}
 		}
 
-		if(!_emu->GetSettings()->GetAtari2600Config().AllowInvalidInput) {
+		if(!_allowInvalidInput) {
 			//If both U+D or L+R are pressed at the same time, act as if neither is pressed
 			if(IsPressed(Buttons::Up) && IsPressed(Buttons::Down)) {
 				ClearBit(Buttons::Down);
@@ -50,7 +51,7 @@ public:
 		Fire
 	};
 
-	AtariJoystick(Emulator* emu, uint8_t port, KeyMappingSet keyMappings) : AtariControlDevice(emu, ControllerType::AtariJoystick, port, keyMappings)
+	AtariJoystick(Emulator* emu, uint8_t port, KeyMappingSet keyMappings, bool& allowInvalidInput) : AtariControlDevice(emu, ControllerType::AtariJoystick, port, keyMappings), _allowInvalidInput(allowInvalidInput)
 	{
 		_turboSpeed = keyMappings.TurboSpeed;
 	}

@@ -119,8 +119,14 @@ void AtariRiot::Write(uint16_t addr, uint8_t value)
 				_state.DdrA = value;
 				UpdatePortAOutput();
 				break;
-			case 0x02: _state.OutB = value; break;
-			case 0x03: _state.DdrB = value; break;
+			case 0x02:
+				_state.OutB = value;
+				_controlManager->WritePortB(_state.OutB | ~_state.DdrB);
+				break;
+			case 0x03:
+				_state.DdrB = value;
+				_controlManager->WritePortB(_state.OutB | ~_state.DdrB);
+				break;
 		}
 	}
 }

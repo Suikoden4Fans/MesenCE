@@ -20,5 +20,8 @@
 		<TabItem Header="{l:Translate tabAtari2600}">
 			<v:Atari2600ConfigView DataContext="{Binding Atari2600}" />
 		</TabItem>
+		<TabItem Header="{l:Translate tabAtari7800}">
+			<v:Atari7800ConfigView DataContext="{Binding Atari7800}" />
+		</TabItem>
 	</TabControl>
 </UserControl>

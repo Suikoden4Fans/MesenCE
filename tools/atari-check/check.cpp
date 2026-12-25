@@ -134,7 +134,7 @@ static bool RunCart(string path, CartResult& result)
 		test.RunFrame();
 		uint16_t* screen = tia->GetScreenBuffer(true);
 		for(uint32_t pixel = 0; pixel < AtariTia::ScreenWidth * tia->GetScreenHeight(); pixel += 2) {
-			picture.push_back(AtariDefaultVideoFilter::GetColor(test.Console->GetTvSystem(), (uint8_t)screen[pixel]));
+			picture.push_back(AtariDefaultVideoFilter::GetColor(test.Console->GetModel(), test.Console->GetTvSystem(), (uint8_t)screen[pixel]));
 		}
 		ram.insert(ram.end(), riotRam, riotRam + 128);
 	}

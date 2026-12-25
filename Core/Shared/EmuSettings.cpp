@@ -38,6 +38,7 @@ void EmuSettings::CopySettings(EmuSettings& src)
 	SetWsConfig(src._ws);
 	SetMdConfig(src._md);
 	SetAtari2600Config(src._atari2600);
+	SetAtari7800Config(src._atari7800);
 
 	_shader = src._shader;
 }
@@ -173,6 +174,12 @@ void EmuSettings::Serialize(Serializer& s)
 			SV(_atari2600.AutoDetectControllers);
 			SV(_atari2600.TvFormat);
 			SV(_atari2600.RamPowerOnState);
+
+			SV(_atari7800.Port1.Type);
+			SV(_atari7800.Port2.Type);
+			SV(_atari7800.AutoDetectControllers);
+			SV(_atari7800.Region);
+			SV(_atari7800.RamPowerOnState);
 			break;
 
 		default:
@@ -380,6 +387,16 @@ Atari2600Config& EmuSettings::GetAtari2600Config()
 	return _atari2600;
 }
 
+void EmuSettings::SetAtari7800Config(Atari7800Config& config)
+{
+	_atari7800 = config;
+}
+
+Atari7800Config& EmuSettings::GetAtari7800Config()
+{
+	return _atari7800;
+}
+
 void EmuSettings::SetGameConfig(GameConfig& config)
 {
 	_game = config;
@@ -539,7 +556,11 @@ OverscanDimensions EmuSettings::GetOverscan()
 				return _emu->GetRegion() == ConsoleRegion::Ntsc ? _sms.NtscOverscan : _sms.PalOverscan;
 			}
 
-		case ConsoleType::Atari: return _emu->GetRegion() == ConsoleRegion::Ntsc ? _atari2600.NtscOverscan : _atari2600.PalOverscan;
+		case ConsoleType::Atari:
+			if(romFormat == RomFormat::Atari7800) {
+				return _emu->GetRegion() == ConsoleRegion::Ntsc ? _atari7800.NtscOverscan : _atari7800.PalOverscan;
+			}
+			return _emu->GetRegion() == ConsoleRegion::Ntsc ? _atari2600.NtscOverscan : _atari2600.PalOverscan;
 
 		case ConsoleType::Gameboy:
 		case ConsoleType::Gba:

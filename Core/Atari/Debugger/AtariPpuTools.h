@@ -16,6 +16,8 @@ private:
 
 	AtariConsole* _console = nullptr;
 
+	DebugPaletteInfo GetMariaPaletteInfo();
+
 public:
 	AtariPpuTools(Debugger* debugger, Emulator* emu, AtariConsole* console);
 

@@ -21,7 +21,7 @@ const std::initializer_list<string> VirtualFile::RomExtensions = {
 	".gba",
 	".ws", ".wsc", ".pc2",
 	".md", ".gen", ".smd", ".32x",
-	".a26"
+	".a26", ".a78"
 };
 // clang-format on
 

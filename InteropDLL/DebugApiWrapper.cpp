@@ -401,10 +401,10 @@ extern "C"
 	}
 
 	//The RGB colors of the 256 color codes
-	DllExport void __stdcall GetAtariPalette(AtariTvSystem tvSystem, uint32_t* palette)
+	DllExport void __stdcall GetAtariPalette(AtariModel model, AtariTvSystem tvSystem, uint32_t* palette)
 	{
 		for(int i = 0; i < 256; i++) {
-			palette[i] = 0xFF000000 | AtariDefaultVideoFilter::GetColor(tvSystem, (uint8_t)i);
+			palette[i] = 0xFF000000 | AtariDefaultVideoFilter::GetColor(model, tvSystem, (uint8_t)i);
 		}
 	}
 

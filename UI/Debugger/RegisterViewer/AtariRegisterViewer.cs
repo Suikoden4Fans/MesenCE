@@ -7,11 +7,24 @@ using static Mesen.Debugger.ViewModels.RegEntry;
 
 namespace Mesen.Debugger.RegisterViewer;
 
-//Atari 2600: register names and bits from the Stella Programmer's Guide
+//Register names and bits from the Stella Programmer's Guide (2600) and the Atari 7800 Software Guide
 public class AtariRegisterViewer
 {
 	public static List<RegisterViewerTab> GetTabs(ref AtariState state)
 	{
+		if(state.Model == AtariModel.Atari7800) {
+			List<RegisterViewerTab> tabs = new List<RegisterViewerTab>() {
+				GetMariaTab(ref state),
+				new RegisterViewerTab("TIA", GetTiaSoundEntries(ref state), CpuType.Atari, MemoryType.AtariMemory),
+				GetRiotTab(ref state),
+			};
+			if(state.HasPokey) {
+				tabs.Add(GetPokeyTab(ref state));
+			}
+			tabs.Add(GetCartTab(ref state));
+			return tabs;
+		}
+
 		return new List<RegisterViewerTab>() {
 			GetTiaTab(ref state),
 			GetRiotTab(ref state),
@@ -124,7 +137,16 @@ public class AtariRegisterViewer
 			}
 		}
 
-		entries.AddRange(new List<RegEntry>() {
+		entries.AddRange(GetTiaSoundEntries(ref state));
+
+		return new RegisterViewerTab("TIA", entries, CpuType.Atari, MemoryType.AtariMemory);
+	}
+
+	private static List<RegEntry> GetTiaSoundEntries(ref AtariState state)
+	{
+		AtariTiaState tia = state.Tia;
+
+		return new List<RegEntry>() {
 			new RegEntry("", "Sound channel 0"),
 			new RegEntry("$15.0-3", "Control", tia.Audc0),
 			new RegEntry("$17.0-4", "Frequency", tia.Audf0),
@@ -134,9 +156,91 @@ public class AtariRegisterViewer
 			new RegEntry("$16.0-3", "Control", tia.Audc1),
 			new RegEntry("$18.0-4", "Frequency", tia.Audf1),
 			new RegEntry("$1A.0-3", "Volume", tia.Audv1),
+		};
+	}
+
+	private static RegisterViewerTab GetMariaTab(ref AtariState state)
+	{
+		AtariMariaState maria = state.Maria;
+
+		string readMode = (maria.Ctrl & 0x03) switch {
+			2 => "320 pixels (320B, 320D)",
+			3 => "320 pixels (320A, 320C)",
+			_ => "160 pixels (160A, 160B)"
+		};
+
+		List<RegEntry> entries = new List<RegEntry>() {
+			new RegEntry("", "State"),
+			new RegEntry("", "Clock (H)", maria.Cycle),
+			new RegEntry("", "Scanline (V)", maria.Scanline),
+			new RegEntry("", "Frame Number", maria.FrameCount),
+			new RegEntry("$28.7", "Vertical blank", maria.Vblank),
+			new RegEntry("$24", "CPU waits for the end of the line", maria.WaitSync),
+
+			new RegEntry("$3C", "Control"),
+			new RegEntry("$3C.0-1", "Read mode", readMode, maria.Ctrl & 0x03),
+			new RegEntry("$3C.2", "No transparent color", (maria.Ctrl & 0x04) != 0),
+			new RegEntry("$3C.3", "Border uses the background color", (maria.Ctrl & 0x08) != 0),
+			new RegEntry("$3C.4", "2 bytes per character", (maria.Ctrl & 0x10) != 0),
+			new RegEntry("$3C.5-6", "DMA", (maria.Ctrl & 0x60) == 0x40 ? "Enabled" : "Disabled", (maria.Ctrl >> 5) & 0x03),
+			new RegEntry("$3C.7", "Black and white", (maria.Ctrl & 0x80) != 0),
+
+			new RegEntry("", "Display lists"),
+			new RegEntry("$2C/$30", "Address of the display list list", maria.ZoneListAddr, Format.X16),
+			new RegEntry("$34", "Character base", maria.CharBase),
+			new RegEntry("", "Next entry of the display list list", maria.NextZoneAddr, Format.X16),
+			new RegEntry("", "Current display list", maria.DisplayListAddr, Format.X16),
+			new RegEntry("", "Lines left in the zone", maria.Offset),
+			new RegEntry("", "8-line holes", maria.Holey8),
+			new RegEntry("", "16-line holes", maria.Holey16),
+			new RegEntry("", "Interrupt requested", maria.DliEnabled),
+			new RegEntry("", "Write mode (160B, 320B, 320C)", maria.WriteMode),
+
+			new RegEntry("", "Colors"),
+			new RegEntry("$20", "Background", maria.Background),
+		};
+		for(int i = 0; i < 24; i++) {
+			entries.Add(new RegEntry($"${0x21 + i / 3 * 4 + i % 3:X2}", $"Palette {i / 3} - color {i % 3 + 1}", maria.Colors[i]));
+		}
+
+		return new RegisterViewerTab("MARIA", entries, CpuType.Atari, MemoryType.AtariMemory);
+	}
+
+	private static RegisterViewerTab GetPokeyTab(ref AtariState state)
+	{
+		AtariPokeyState pokey = state.Pokey;
+
+		List<RegEntry> entries = new List<RegEntry>();
+		for(int i = 0; i < 4; i++) {
+			byte control = pokey.Audc[i];
+			entries.AddRange(new List<RegEntry>() {
+				new RegEntry("", $"Sound channel {i + 1}"),
+				new RegEntry($"+${i * 2:X}", "Frequency", pokey.Audf[i]),
+				new RegEntry($"+${i * 2 + 1:X}.0-3", "Volume", control & 0x0F),
+				new RegEntry($"+${i * 2 + 1:X}.4", "Volume only", (control & 0x10) != 0),
+				new RegEntry($"+${i * 2 + 1:X}.5-7", "Distortion", control >> 5),
+			});
+		}
+
+		entries.AddRange(new List<RegEntry>() {
+			new RegEntry("+$8", "Audio control"),
+			new RegEntry("+$8.0", "Base clock: 15 KHz (instead of 64 KHz)", (pokey.Audctl & 0x01) != 0),
+			new RegEntry("+$8.1", "High-pass filter: channel 2 (clock: 4)", (pokey.Audctl & 0x02) != 0),
+			new RegEntry("+$8.2", "High-pass filter: channel 1 (clock: 3)", (pokey.Audctl & 0x04) != 0),
+			new RegEntry("+$8.3", "Join channels 3 and 4 (16 bits)", (pokey.Audctl & 0x08) != 0),
+			new RegEntry("+$8.4", "Join channels 1 and 2 (16 bits)", (pokey.Audctl & 0x10) != 0),
+			new RegEntry("+$8.5", "Channel 3 clock: 1.79 MHz", (pokey.Audctl & 0x20) != 0),
+			new RegEntry("+$8.6", "Channel 1 clock: 1.79 MHz", (pokey.Audctl & 0x40) != 0),
+			new RegEntry("+$8.7", "9-bit noise (instead of 17-bit)", (pokey.Audctl & 0x80) != 0),
+
+			new RegEntry("", "Other registers"),
+			new RegEntry("+$9", "Keyboard code", pokey.Kbcode, Format.X8),
+			new RegEntry("+$E", "Enabled interrupts", pokey.Irqen, Format.X8),
+			new RegEntry("+$E", "Pending interrupts", pokey.Irqst, Format.X8),
+			new RegEntry("+$F", "Serial port control", pokey.Skctl, Format.X8),
 		});
 
-		return new RegisterViewerTab("TIA", entries, CpuType.Atari, MemoryType.AtariMemory);
+		return new RegisterViewerTab("POKEY", entries, CpuType.Atari);
 	}
 
 	private static RegisterViewerTab GetRiotTab(ref AtariState state)
@@ -178,8 +282,9 @@ public class AtariRegisterViewer
 			new RegEntry("", "Type", type, null),
 			new RegEntry("", "Memory mappings"),
 		};
+		string[] ranges7800 = { "$4000-$7FFF", "$8000-$9FFF", "$A000-$DFFF", "$E000-$FFFF" };
 		for(int i = 0; i < 4; i++) {
-			string range = $"${0x1000 + i * 0x400:X4}-${0x13FF + i * 0x400:X4}";
+			string range = state.Model == AtariModel.Atari7800 ? ranges7800[i] : $"${0x1000 + i * 0x400:X4}-${0x13FF + i * 0x400:X4}";
 			if(cart.Offset[i] < 0) {
 				entries.Add(new RegEntry(range, "Mapped to", "Not mapped", null));
 			} else {

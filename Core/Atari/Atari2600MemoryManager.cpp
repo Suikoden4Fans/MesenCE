@@ -5,7 +5,7 @@
 #include "Shared/MemoryType.h"
 #include "Utilities/Serializer.h"
 
-Atari2600MemoryManager::Atari2600MemoryManager(Emulator* emu, AtariConsole* console, AtariCpuState* cpuState, AtariTia* tia, AtariRiot* riot, Atari2600Cart* cart, Atari2600CartType cartType, vector<uint8_t>& romData) : AtariMemoryManager(emu, console, cpuState)
+Atari2600MemoryManager::Atari2600MemoryManager(Emulator* emu, AtariConsole* console, AtariCpu* cpu, AtariTia* tia, AtariRiot* riot, Atari2600Cart* cart, Atari2600CartType cartType, vector<uint8_t>& romData) : AtariMemoryManager(emu, console, cpu)
 {
 	_tia = tia;
 	_riot = riot;
@@ -40,13 +40,23 @@ Atari2600MemoryManager::~Atari2600MemoryManager()
 	delete[] _cartRam;
 }
 
-void Atari2600MemoryManager::ExecCpuCycle()
+void Atari2600MemoryManager::ExecCpuCycle(uint16_t addr)
 {
 	_tia->ExecCpuCycle();
 	_riot->ExecCpuCycle();
 	if(_cartHasClock) {
 		_cart->ExecCpuCycle();
 	}
+}
+
+void Atari2600MemoryManager::ExecReadCycles(uint16_t addr)
+{
+	//WSYNC
+	while(_tia->IsCpuHalted()) {
+		ExecCpuCycle(addr);
+		_cpu->ProcessWaitCycle();
+	}
+	ExecCpuCycle(addr);
 }
 
 uint8_t Atari2600MemoryManager::ReadBus(uint16_t addr)

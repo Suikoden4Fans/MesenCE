@@ -31,6 +31,7 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern void SetWsConfig(InteropWsConfig config);
 		[DllImport(DllPath)] public static extern void SetMdConfig(InteropMdConfig config);
 		[DllImport(DllPath)] public static extern void SetAtari2600Config(InteropAtari2600Config config);
+		[DllImport(DllPath)] public static extern void SetAtari7800Config(InteropAtari7800Config config);
 
 		[DllImport(DllPath)] public static extern void SetGameConfig(InteropGameConfig config);
 

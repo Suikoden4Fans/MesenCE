@@ -4,11 +4,8 @@
 #include "Atari/AtariControlManager.h"
 #include "Atari/AtariFormatDetector.h"
 #include "Shared/Emulator.h"
-#include "Shared/EmuSettings.h"
 #include "Shared/EventType.h"
-#include "Shared/NotificationManager.h"
 #include "Shared/RenderedFrame.h"
-#include "Shared/RewindManager.h"
 #include "Shared/Audio/SoundMixer.h"
 #include "Shared/Video/VideoDecoder.h"
 #include "Utilities/Serializer.h"
@@ -364,17 +361,7 @@ void AtariTia::ProcessEndOfFrame()
 
 	UpdateTimingLines();
 
-	_emu->ProcessEvent(EventType::EndFrame, CpuType::Atari);
-	_state.FrameCount++;
-
-	_emu->GetNotificationManager()->SendNotification(ConsoleNotificationType::PpuFrameDone);
-
-	RenderedFrame frame(_currentBuffer, ScreenWidth, _screenHeight, 1.0, _state.FrameCount, _controlManager->GetPortStates());
-	bool rewinding = _emu->GetRewindManager()->IsRewinding();
-	_emu->GetVideoDecoder()->UpdateFrame(frame, rewinding, rewinding);
-
-	_emu->ProcessEndOfFrame();
-	_console->ProcessEndOfFrame();
+	_console->ProcessEndOfFrame(_currentBuffer, _state.FrameCount);
 
 	_state.Scanline = 0;
 	_currentBuffer = _currentBuffer == _outputBuffers[0] ? _outputBuffers[1] : _outputBuffers[0];
@@ -387,8 +374,34 @@ void AtariTia::TickAudio()
 	_audioSum[0] += _channels[0].GetOutput();
 	_audioSum[1] += _channels[1].GetOutput();
 	_audioSumCount++;
+	_audioCounter++;
+	ProcessAudioEvent();
+}
 
-	switch(++_audioCounter) {
+void AtariTia::RunAudio(uint64_t endClock)
+{
+	static constexpr uint8_t eventClocks[5] = { 10, 38, 82, 150, ClocksPerLine };
+	while(_clock < endClock) {
+		uint32_t count = 0;
+		for(uint8_t eventClock : eventClocks) {
+			if(eventClock > _audioCounter) {
+				count = (uint32_t)std::min<uint64_t>(eventClock - _audioCounter, endClock - _clock);
+				break;
+			}
+		}
+
+		_audioSum[0] += _channels[0].GetOutput() * count;
+		_audioSum[1] += _channels[1].GetOutput() * count;
+		_audioSumCount += count;
+		_audioCounter += count;
+		_clock += count;
+		ProcessAudioEvent();
+	}
+}
+
+void AtariTia::ProcessAudioEvent()
+{
+	switch(_audioCounter) {
 		case 10:
 		case 82:
 			_channels[0].Phase0();
@@ -420,11 +433,10 @@ void AtariTia::AddSample()
 	}
 
 	if(_sampleCount < MaxSamples) {
-		Atari2600Config& cfg = _emu->GetSettings()->GetAtari2600Config();
-		if(cfg.ChannelVolumes[0] != 100 || cfg.ChannelVolumes[1] != 100) {
+		if(_channelVolumes[0] != 100 || _channelVolumes[1] != 100) {
 			//Share the output between the channels, then apply each channel's volume
 			int32_t total = std::max(1, channel0 + channel1);
-			output = (int16_t)(output * (channel0 * (int32_t)cfg.ChannelVolumes[0] + channel1 * (int32_t)cfg.ChannelVolumes[1]) / (total * 100));
+			output = (int16_t)(output * (channel0 * (int32_t)_channelVolumes[0] + channel1 * (int32_t)_channelVolumes[1]) / (total * 100));
 		}
 
 		//The chip's output only goes up from 0: remove the constant part (10 Hz high-pass filter)
@@ -439,7 +451,7 @@ void AtariTia::AddSample()
 void AtariTia::PlayQueuedAudio()
 {
 	//2 samples per scanline
-	uint32_t sampleRate = _console->GetMasterClockRate() / (ClocksPerLine / 2);
+	uint32_t sampleRate = _console->GetColorClockRate() / (ClocksPerLine / 2);
 	_emu->GetSoundMixer()->PlayAudioBuffer(_soundBuffer, _sampleCount, sampleRate);
 	_sampleCount = 0;
 }

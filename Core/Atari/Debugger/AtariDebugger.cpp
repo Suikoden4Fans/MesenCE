@@ -6,11 +6,13 @@
 #include "Atari/Debugger/AtariPpuTools.h"
 #include "Atari/Debugger/AtariTraceLogger.h"
 #include "Atari/Debugger/DummyAtariCpu.h"
+#include "Atari/Input/Atari7800Joystick.h"
 #include "Atari/Input/AtariJoystick.h"
 #include "Atari/AtariConsole.h"
 #include "Atari/AtariCpu.h"
 #include "Atari/AtariMemoryManager.h"
-#include "Atari/AtariTia.h"
+#include "Atari/AtariVideo.h"
+#include "Atari/Carts/Atari7800GameInfo.h"
 #include "Debugger/DisassemblyInfo.h"
 #include "Debugger/Disassembler.h"
 #include "Debugger/CallstackManager.h"
@@ -40,7 +42,7 @@ AtariDebugger::AtariDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulat
 	_console = ((AtariConsole*)debugger->GetConsole());
 
 	_cpu = _console->GetCpu();
-	_tia = _console->GetTia();
+	_video = _console->GetVideo();
 	_memoryManager = _console->GetMemoryManager();
 
 	_settings = debugger->GetEmulator()->GetSettings();
@@ -53,7 +55,7 @@ AtariDebugger::AtariDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulat
 	_ppuTools.reset(new AtariPpuTools(debugger, debugger->GetEmulator(), _console));
 
 	_stepBackManager.reset(new StepBackManager(_emu, this));
-	_eventManager.reset(new AtariEventManager(debugger, _console, _cpu, _tia));
+	_eventManager.reset(new AtariEventManager(debugger, _console, _cpu, _video));
 	_callstackManager.reset(new CallstackManager(debugger, this));
 	_breakpointManager.reset(new BreakpointManager(debugger, this, CpuType::Atari, _eventManager.get()));
 	_step.reset(new StepRequest());
@@ -65,6 +67,13 @@ AtariDebugger::AtariDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulat
 	if(_console->GetModel() == AtariModel::Atari2600) {
 		//The 128 bytes of RAM can be accessed through many addresses
 		_frozenAddressManager.AddMirror(0x1280, 0x0080, 0x007F, 0x0080);
+	} else if(_console->GetModel() == AtariModel::Atari7800) {
+		//Zero page and stack: $0040-$00FF and $0140-$01FF
+		_frozenAddressManager.AddMirror(0xFEC0, 0x0040, 0x01FF, 0x2000);
+		_frozenAddressManager.AddMirror(0xFEC0, 0x0080, 0x01FF, 0x2000);
+		_frozenAddressManager.AddMirror(0xFEC0, 0x00C0, 0x01FF, 0x2000);
+		//RAM of the RIOT
+		_frozenAddressManager.AddMirror(0xFE80, 0x0480, 0x007F, 0x0480);
 	}
 }
 
@@ -198,7 +207,7 @@ void AtariDebugger::ProcessWrite(uint32_t addr, uint8_t value, MemoryOperationTy
 		_eventManager->AddEvent(DebugEventType::Register, operation);
 	}
 
-	if(addressInfo.Type == MemoryType::AtariWorkRam || addressInfo.Type == MemoryType::AtariCartRam) {
+	if(addressInfo.Type == MemoryType::AtariWorkRam || addressInfo.Type == MemoryType::AtariCartRam || addressInfo.Type == MemoryType::AtariRiotRam) {
 		_disassembler->InvalidateCache(addressInfo, CpuType::Atari);
 	}
 
@@ -239,8 +248,8 @@ void AtariDebugger::Step(int32_t stepCount, StepType type)
 
 		case StepType::CpuCycleStep: step.CpuCycleStepCount = stepCount; break;
 		case StepType::PpuStep: step.PpuStepCount = stepCount; break;
-		case StepType::PpuScanline: step.PpuStepCount = AtariTia::ClocksPerLine * stepCount; break;
-		case StepType::PpuFrame: step.PpuStepCount = AtariTia::ClocksPerLine * _tia->GetLinesLastFrame() * stepCount; break;
+		case StepType::PpuScanline: step.PpuStepCount = _video->GetCyclesPerLine() * stepCount; break;
+		case StepType::PpuFrame: step.PpuStepCount = _video->GetCyclesPerLine() * _video->GetLinesLastFrame() * stepCount; break;
 		case StepType::SpecificScanline: step.BreakScanline = stepCount; break;
 	}
 
@@ -249,16 +258,14 @@ void AtariDebugger::Step(int32_t stepCount, StepType type)
 
 StepBackConfig AtariDebugger::GetStepBackConfig()
 {
-	return {
-		_cpu->GetCycleCount(),
-		AtariTia::ClocksPerLine / 3,
-		AtariTia::ClocksPerLine / 3 * _tia->GetLinesLastFrame()
-	};
+	//The CPU cycle lasts 3 clocks of the 2600's video chip, and 4 of the 7800's
+	uint32_t cyclesPerLine = _video->GetCyclesPerLine() / (_console->GetModel() == AtariModel::Atari7800 ? 4 : 3);
+	return { _cpu->GetCycleCount(), cyclesPerLine, cyclesPerLine * _video->GetLinesLastFrame() };
 }
 
 void AtariDebugger::DrawPartialFrame()
 {
-	_tia->DebugSendFrame();
+	_video->DebugSendFrame();
 }
 
 void AtariDebugger::ProcessCallStackUpdates(AddressInfo& destAddr, uint16_t destPc, uint8_t sp)
@@ -301,11 +308,11 @@ void AtariDebugger::ProcessInterrupt(uint32_t originalPc, uint32_t currentPc, bo
 void AtariDebugger::ProcessPpuCycle()
 {
 	if(_ppuTools->HasOpenedViewer()) {
-		_ppuTools->UpdateViewers(_tia->GetScanline(), _tia->GetCycle());
+		_ppuTools->UpdateViewers(_video->GetScanline(), _video->GetCycle());
 	}
 
 	if(_step->HasRequest) {
-		if(_step->HasScanlineBreakRequest() && _tia->GetCycle() == 0 && _tia->GetScanline() == _step->BreakScanline) {
+		if(_step->HasScanlineBreakRequest() && _video->GetCycle() == 0 && _video->GetScanline() == _step->BreakScanline) {
 			_debugger->SleepUntilResume(CpuType::Atari, _step->GetBreakSource());
 		} else if(_step->PpuStepCount > 0) {
 			_step->PpuStepCount--;
@@ -397,12 +404,12 @@ BaseState& AtariDebugger::GetState()
 
 void AtariDebugger::GetPpuState(BaseState& state)
 {
-	(AtariTiaState&)state = _tia->GetState();
+	(AtariVideoState&)state = _video->GetVideoState();
 }
 
 void AtariDebugger::SetPpuState(BaseState& srcState)
 {
-	_tia->SetState((AtariTiaState&)srcState);
+	//The position of the beam can't be changed
 }
 
 ITraceLogger* AtariDebugger::GetTraceLogger()
@@ -437,10 +444,17 @@ bool AtariDebugger::SaveRomToDisk(string filename, bool saveAsIps, CdlStripOptio
 		memcpy(rom.data() + prgRomSize - 4, prgRom + prgRomSize - 4, 4);
 	}
 
-	if(originalRom.size() < rom.size()) {
+	uint32_t headerSize = _console->GetModel() == AtariModel::Atari7800 ? Atari7800GameInfo::GetHeaderSize(originalRom) : 0;
+	size_t fileSize = originalRom.size() - headerSize;
+	if(fileSize < rom.size()) {
 		//The size of some games is rounded up when they are loaded
-		rom.resize(originalRom.size());
+		if(_console->GetModel() == AtariModel::Atari7800 && rom.size() < 0x10000) {
+			rom.erase(rom.begin(), rom.end() - fileSize);
+		} else {
+			rom.resize(fileSize);
+		}
 	}
+	rom.insert(rom.begin(), originalRom.begin(), originalRom.begin() + headerSize);
 
 	output = saveAsIps ? IpsPatcher::CreatePatch(originalRom, rom) : rom;
 
@@ -457,6 +471,16 @@ void AtariDebugger::ProcessInputOverrides(DebugControllerState inputOverrides[8]
 {
 	BaseControlManager* controlManager = _console->GetControlManager();
 	for(int i = 0; i < 8; i++) {
+		shared_ptr<Atari7800Joystick> joystick7800 = std::dynamic_pointer_cast<Atari7800Joystick>(controlManager->GetControlDeviceByIndex(i));
+		if(joystick7800 && inputOverrides[i].HasPressedButton()) {
+			joystick7800->SetBitValue(Atari7800Joystick::Buttons::Button1, inputOverrides[i].A);
+			joystick7800->SetBitValue(Atari7800Joystick::Buttons::Button2, inputOverrides[i].B);
+			joystick7800->SetBitValue(Atari7800Joystick::Buttons::Up, inputOverrides[i].Up);
+			joystick7800->SetBitValue(Atari7800Joystick::Buttons::Down, inputOverrides[i].Down);
+			joystick7800->SetBitValue(Atari7800Joystick::Buttons::Left, inputOverrides[i].Left);
+			joystick7800->SetBitValue(Atari7800Joystick::Buttons::Right, inputOverrides[i].Right);
+		}
+
 		shared_ptr<AtariJoystick> controller = std::dynamic_pointer_cast<AtariJoystick>(controlManager->GetControlDeviceByIndex(i));
 		if(controller && inputOverrides[i].HasPressedButton()) {
 			controller->SetBitValue(AtariJoystick::Buttons::Fire, inputOverrides[i].A);

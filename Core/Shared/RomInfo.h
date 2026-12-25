@@ -36,6 +36,7 @@ enum class RomFormat
 	Md,
 
 	Atari2600,
+	Atari7800,
 };
 
 struct DipSwitchInfo

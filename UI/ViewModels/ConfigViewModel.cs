@@ -96,6 +96,7 @@ namespace Mesen.ViewModels
 			ConfigManager.Config.Ws = Ws?.OriginalConfig ?? ConfigManager.Config.Ws;
 			ConfigManager.Config.Md = Md?.OriginalConfig ?? ConfigManager.Config.Md;
 			ConfigManager.Config.Atari2600 = Atari?.Atari2600.OriginalConfig ?? ConfigManager.Config.Atari2600;
+			ConfigManager.Config.Atari7800 = Atari?.Atari7800.OriginalConfig ?? ConfigManager.Config.Atari7800;
 			ConfigManager.Config.Cv = OtherConsoles?.CvOriginalConfig ?? ConfigManager.Config.Cv;
 			ConfigManager.Config.ApplyConfig();
 			ConfigManager.Config.Save();
@@ -118,6 +119,7 @@ namespace Mesen.ViewModels
 				Ws?.OriginalConfig.IsIdentical(ConfigManager.Config.Ws) == false ||
 				Md?.OriginalConfig.IsIdentical(ConfigManager.Config.Md) == false ||
 				Atari?.Atari2600.OriginalConfig.IsIdentical(ConfigManager.Config.Atari2600) == false ||
+				Atari?.Atari7800.OriginalConfig.IsIdentical(ConfigManager.Config.Atari7800) == false ||
 				OtherConsoles?.CvOriginalConfig.IsIdentical(ConfigManager.Config.Cv) == false
 			);
 		}
