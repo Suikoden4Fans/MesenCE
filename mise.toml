@@ -588,6 +588,23 @@ bin/atari-check inputs bin/atari2600
 bin/savestate-roundtrip bin/atari2600
 '''
 
+[tasks."test:atari7800"]
+description = "Atari 7800: 172 generated cartridges (tests/Atari/7800: pictures, sound, bank switching) vs the recorded results that match the k7800 circuit, then controllers, switches, light gun, cheats, frozen memory and save states"
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+python3 tests/Atari/7800/gen.py bin/atari7800
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/atari-check/check.cpp "$lib" -pthread -o bin/atari-check
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/savestate-roundtrip/roundtrip.cpp "$lib" -pthread -o bin/savestate-roundtrip
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+bin/atari-check carts bin/atari7800 tests/Atari/7800/expected.txt
+bin/atari-check inputs bin/atari7800
+bin/savestate-roundtrip bin/atari7800
+'''
+
 [tasks."test:md-xarch"]
 description = "Mega Drive: byte-identical captures and cross-loadable states between this build and another (e.g. x86-64) runner: mise run test:md-xarch -- <other mesen-headless>"
 depends = ["headless"]

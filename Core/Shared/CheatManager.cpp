@@ -472,6 +472,11 @@ optional<InternalCheatCode> CheatManager::ConvertFromAtariCustomCode(string code
 		} else if((address & 0x1280) == 0x0080) {
 			address &= 0xFF;
 		}
+	} else if(address < 0x200 && (address & 0xFF) >= 0x40) {
+		//Atari 7800: the zero page and the stack are also at $2040 and $2140
+		address |= 0x2000;
+	} else if((address & 0xFF80) == 0x0580) {
+		address &= ~0x0100;
 	}
 
 	InternalCheatCode cheat = {};

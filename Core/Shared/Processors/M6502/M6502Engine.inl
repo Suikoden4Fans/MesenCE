@@ -74,6 +74,10 @@ void M6502Engine<THost>::ProcessInterrupt()
 	_state.PS |= M6502Flags::Interrupt;
 
 	uint16_t vector = nmi ? NmiVector : IrqVector;
+	if(nmi) {
+		//Another NMI that occurs before the vector is read is lost
+		_needNmi = false;
+	}
 	LoadVector(vector);
 	Host()->OnInterrupt(originalPc, _state.PC, nmi);
 }
@@ -436,6 +440,10 @@ void M6502Engine<THost>::Brk()
 	_state.PS |= M6502Flags::Interrupt;
 
 	uint16_t vector = nmi ? NmiVector : IrqVector;
+	if(nmi) {
+		//Another NMI that occurs before the vector is read is lost
+		_needNmi = false;
+	}
 	LoadVector(vector);
 	if(nmi) {
 		Host()->OnInterrupt(originalPc, _state.PC, true);

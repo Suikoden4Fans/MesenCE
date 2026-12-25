@@ -1,13 +1,13 @@
-// check.cpp - Atari regression checks (mise run test:atari2600)
+// check.cpp - Atari regression checks (mise run test:atari2600, mise run test:atari7800)
 //
 // atari-check carts DIR EXPECTED [--record]
 //   Runs every cartridge listed in EXPECTED for 60 frames and compares the checksums of what it showed
 //   (picture), stored (RAM) and played (sound) with the ones in the list. They were recorded when
-//   MesenCE matched Stella on all of these cartridges, frame by frame (docs/research/
-//   atari-verification-findings.md). --record writes a new list from the files in DIR.
+//   MesenCE matched Stella (Atari 2600) or the k7800 circuit (Atari 7800) on these cartridges, see
+//   docs/research/atari-verification-findings.md. --record writes a new list from the files in DIR.
 //
 // atari-check inputs DIR
-//   Controllers, console switches, cheats and frozen memory, with DIR/inputs.a26.
+//   Controllers, console switches, cheats and frozen memory, with DIR/inputs.a26 or DIR/inputs.a78.
 
 #include "pch.h"
 #include <algorithm>
@@ -20,14 +20,18 @@
 #define protected public
 #include "Shared/Emulator.h"
 #include "Shared/BaseControlDevice.h"
+#include "Atari/Atari7800MemoryManager.h"
 #undef private
 #undef protected
 #include "Atari/AtariConsole.h"
 #include "Atari/AtariCpu.h"
 #include "Atari/AtariDefaultVideoFilter.h"
+#include "Atari/AtariMaria.h"
 #include "Atari/AtariMemoryManager.h"
+#include "Atari/AtariPokey.h"
 #include "Atari/AtariRiot.h"
 #include "Atari/AtariTia.h"
+#include "Atari/Carts/Atari7800Cart.h"
 #include "Atari/Input/AtariControlDevice.h"
 #include "Debugger/Debugger.h"
 #include "Debugger/FrozenAddressManager.h"
@@ -65,6 +69,11 @@ public:
 		cfg.Port1.Type = ControllerType::AtariJoystick;
 		cfg.Port2.Type = ControllerType::AtariJoystick;
 
+		Atari7800Config& cfg7800 = GetConfig7800();
+		cfg7800.RamPowerOnState = RamState::AllZeros;
+		cfg7800.Port1.Type = ControllerType::Atari7800Joystick;
+		cfg7800.Port2.Type = ControllerType::Atari7800Joystick;
+
 		Emu.Initialize(false);
 		Emu._isRunAheadFrame = true; //No video output
 	}
@@ -72,6 +81,9 @@ public:
 	~TestConsole() { Emu.Release(); }
 
 	Atari2600Config& GetConfig() { return Emu.GetSettings()->GetAtari2600Config(); }
+	Atari7800Config& GetConfig7800() { return Emu.GetSettings()->GetAtari7800Config(); }
+	bool Is7800() { return Console->GetModel() == AtariModel::Atari7800; }
+	AtariVideo* GetVideo() { return Is7800() ? (AtariVideo*)Console->GetMaria() : Console->GetTia(); }
 
 	bool Load(string path)
 	{
@@ -84,8 +96,9 @@ public:
 
 	void RunFrame()
 	{
-		uint32_t frame = Console->GetTia()->GetFrameCount();
-		while(frame == Console->GetTia()->GetFrameCount()) {
+		AtariVideo* video = GetVideo();
+		uint32_t frame = video->GetFrameCount();
+		while(frame == video->GetFrameCount()) {
 			Console->GetCpu()->Exec();
 		}
 	}
@@ -127,16 +140,28 @@ static bool RunCart(string path, CartResult& result)
 	vector<uint32_t> picture;
 	vector<uint8_t> ram;
 	vector<int16_t> sound;
-	AtariTia* tia = test.Console->GetTia();
-	uint8_t* riotRam = test.Console->GetRiot()->GetRam();
-	tia->SetAudioObserver([&](int16_t sample) { sound.push_back(sample); });
+	AtariVideo* video = test.GetVideo();
+	test.Console->GetTia()->SetAudioObserver([&](int16_t sample) { sound.push_back(sample); });
+	for(int i = 0; test.Is7800() && i < 2; i++) {
+		AtariPokey* pokey = ((Atari7800MemoryManager*)test.Console->GetMemoryManager())->_cart->GetPokeyByIndex(i);
+		if(pokey) {
+			pokey->SetLevelObserver([&](uint32_t level) { sound.push_back((int16_t)level); });
+		}
+	}
+
+	//The 2600's pixels are twice as wide
+	uint32_t pixelWidth = test.Is7800() ? 1 : 2;
+	ConsoleMemoryInfo workRam = test.Emu.GetMemory(MemoryType::AtariWorkRam);
+	ConsoleMemoryInfo riotRam = test.Emu.GetMemory(MemoryType::AtariRiotRam);
 	for(uint32_t i = 0; i < FrameCount; i++) {
 		test.RunFrame();
-		uint16_t* screen = tia->GetScreenBuffer(true);
-		for(uint32_t pixel = 0; pixel < AtariTia::ScreenWidth * tia->GetScreenHeight(); pixel += 2) {
+		uint16_t* screen = video->GetScreenBuffer(true);
+		for(uint32_t pixel = 0; pixel < video->GetScreenWidth() * video->GetScreenHeight(); pixel += pixelWidth) {
 			picture.push_back(AtariDefaultVideoFilter::GetColor(test.Console->GetModel(), test.Console->GetTvSystem(), (uint8_t)screen[pixel]));
 		}
-		ram.insert(ram.end(), riotRam, riotRam + 128);
+		for(ConsoleMemoryInfo& memory : { std::ref(workRam), std::ref(riotRam) }) {
+			ram.insert(ram.end(), (uint8_t*)memory.Memory, (uint8_t*)memory.Memory + memory.Size);
+		}
 	}
 	result.Picture = GetChecksum(picture);
 	result.Ram = GetChecksum(ram);
@@ -149,14 +174,14 @@ static int CheckCarts(string folder, string listFile, bool record)
 	if(record) {
 		vector<fs::path> files;
 		for(const fs::directory_entry& entry : fs::directory_iterator(folder)) {
-			if(entry.path().extension() == ".a26" && entry.path().filename() != "inputs.a26") {
+			if((entry.path().extension() == ".a26" || entry.path().extension() == ".a78") && entry.path().stem() != "inputs") {
 				files.push_back(entry.path());
 			}
 		}
 		std::sort(files.begin(), files.end());
 
 		std::ofstream out(listFile);
-		out << "# Cartridge (tests/Atari/2600/gen.py), then the checksums (CRC32) of its ROM and of the pictures, the RAM and the sound of 60 frames\n";
+		out << "# Cartridge (written by gen.py), then the checksums (CRC32) of its ROM and of the pictures, the RAM and the sound of 60 frames\n";
 		for(const fs::path& path : files) {
 			CartResult result;
 			if(!RunCart(path.string(), result)) {
@@ -199,6 +224,7 @@ class TestInput final : public IInputProvider
 public:
 	uint32_t Buttons[3] = {}; //Left port, right port, console switches
 	MouseMovement Movement[2] = {}; //For the next frame
+	MousePosition LightGun = {};
 
 	bool SetInput(BaseControlDevice* device) override
 	{
@@ -212,27 +238,70 @@ public:
 			device->SetMovement(Movement[index]);
 			Movement[index] = {};
 		}
+		if(device->GetControllerType() == ControllerType::Atari7800LightGun) {
+			device->SetCoordinates(LightGun);
+		}
 		return true;
 	}
 };
 
-class InputChecks
+class BaseInputChecks
 {
-private:
-	string _rom;
+protected:
 	int _failures = 0;
 
 	TestConsole _test;
 	TestInput _input;
-	uint8_t _ram[0x20] = {}; //$90-$AF
+	uint8_t _ram[0x20] = {}; //What the cartridge stores every frame
 
-	void Run(int frames = 3)
+	virtual void RunChecks() = 0;
+
+	void RunFrames(MemoryType type, uint32_t offset, int frames)
 	{
 		for(int i = 0; i < frames; i++) {
 			_test.RunFrame();
 		}
-		memcpy(_ram, _test.Console->GetRiot()->GetRam() + 0x10, sizeof(_ram));
+		memcpy(_ram, (uint8_t*)_test.Emu.GetMemory(type).Memory + offset, sizeof(_ram));
 	}
+
+	void Check(string name, bool passed)
+	{
+		std::cout << (passed ? "ok   " : "FAIL ") << name << "\n";
+		_failures += passed ? 0 : 1;
+	}
+
+	uint8_t Read(uint16_t addr) { return _test.Console->GetMemoryManager()->Read<MemoryOperationType::Read>(addr); }
+
+	void SetCheat(string text)
+	{
+		CheatCode code = {};
+		code.Type = CheatType::AtariCustom;
+		memcpy(code.Code, text.c_str(), text.size());
+		_test.Emu.GetCheatManager()->SetCheats(&code, 1);
+	}
+
+public:
+	virtual ~BaseInputChecks() {}
+
+	int RunAll(string rom)
+	{
+		_test.GetConfig().AutoDetectControllers = false;
+		_test.GetConfig7800().AutoDetectControllers = false;
+		if(!_test.Load(rom)) {
+			std::cout << "FAIL " << rom << ": not loaded\n";
+			return 1;
+		}
+		_test.Emu.RegisterInputProvider(&_input);
+		RunChecks();
+		_test.Emu.UnregisterInputProvider(&_input);
+		return _failures == 0 ? 0 : 1;
+	}
+};
+
+class InputChecks final : public BaseInputChecks
+{
+private:
+	void Run(int frames = 3) { RunFrames(MemoryType::AtariWorkRam, 0x10, frames); } //$90-$AF
 
 	void SetControllers(ControllerType type)
 	{
@@ -243,12 +312,6 @@ private:
 		_input = {};
 		_test.Console->GetControlManager()->UpdateControlDevices();
 		Run();
-	}
-
-	void Check(string name, bool passed)
-	{
-		std::cout << (passed ? "ok   " : "FAIL ") << name << "\n";
-		_failures += passed ? 0 : 1;
 	}
 
 	void CheckJoysticks()
@@ -372,26 +435,17 @@ private:
 
 	void CheckCheats()
 	{
-		AtariMemoryManager* memoryManager = _test.Console->GetMemoryManager();
-		uint8_t original = memoryManager->DebugRead(0xF800);
-		auto read = [&]() { return memoryManager->Read<MemoryOperationType::Read>(0xF800); };
-		auto apply = [&](string text) {
-			CheatCode code = {};
-			code.Type = CheatType::AtariCustom;
-			memcpy(code.Code, text.c_str(), text.size());
-			_test.Emu.GetCheatManager()->SetCheats(&code, 1);
-		};
-
-		apply("F800:5A");
-		bool ok = read() == 0x5A;
-		apply("1800:5B"); //Another address of the same byte
-		ok &= read() == 0x5B;
-		apply("F800:5C:" + HexUtilities::ToHex(original));
-		ok &= read() == 0x5C;
-		apply("F800:5D:" + HexUtilities::ToHex((uint8_t)(original + 1)));
-		ok &= read() == original;
+		uint8_t original = _test.Console->GetMemoryManager()->DebugRead(0xF800);
+		SetCheat("F800:5A");
+		bool ok = Read(0xF800) == 0x5A;
+		SetCheat("1800:5B"); //Another address of the same byte
+		ok &= Read(0xF800) == 0x5B;
+		SetCheat("F800:5C:" + HexUtilities::ToHex(original));
+		ok &= Read(0xF800) == 0x5C;
+		SetCheat("F800:5D:" + HexUtilities::ToHex((uint8_t)(original + 1)));
+		ok &= Read(0xF800) == original;
 		_test.Emu.GetCheatManager()->ClearCheats();
-		ok &= read() == original;
+		ok &= Read(0xF800) == original;
 		Check("cheats: value, compare, mirrored address", ok);
 	}
 
@@ -420,15 +474,9 @@ private:
 		_test.Emu.StopDebugger();
 	}
 
-public:
-	int RunAll(string rom)
+protected:
+	void RunChecks() override
 	{
-		_test.GetConfig().AutoDetectControllers = false;
-		if(!_test.Load(rom)) {
-			std::cout << "FAIL " << rom << ": not loaded\n";
-			return 1;
-		}
-		_test.Emu.RegisterInputProvider(&_input);
 		CheckJoysticks();
 		CheckSwitches();
 		CheckPaddles();
@@ -437,8 +485,163 @@ public:
 		CheckDetection();
 		CheckCheats();
 		CheckFreeze();
-		_test.Emu.UnregisterInputProvider(&_input);
-		return _failures == 0 ? 0 : 1;
+	}
+};
+
+class InputChecks7800 final : public BaseInputChecks
+{
+private:
+	void Run(int frames = 3) { RunFrames(MemoryType::AtariWorkRam, 0x0A00, frames); } //$2200-$221F
+
+	void SetControllers(ControllerType type)
+	{
+		Atari7800Config& cfg = _test.GetConfig7800();
+		cfg.Port1.Type = type;
+		cfg.Port2.Type = type;
+		_input = {};
+		_test.Console->GetControlManager()->UpdateControlDevices();
+		Run();
+	}
+
+	void CheckJoysticks()
+	{
+		SetControllers(ControllerType::Atari7800Joystick);
+		bool ok = _ram[8] == 0xFF;
+		for(int i = 0; i < 6; i++) {
+			//INPT0-3: 0 when released, INPT4-5: 1
+			ok &= (_ram[i] & 0x80) == (i < 4 ? 0 : 0x80);
+		}
+		for(int port = 0; port < 2; port++) {
+			for(int i = 0; i < 4; i++) {
+				_input.Buttons[port] = 1 << i;
+				Run();
+				ok &= _ram[8] == (0xFF & ~(port == 0 ? 0x10 << i : 0x01 << i));
+			}
+			_input.Buttons[port] = 0;
+		}
+		Check("joysticks: directions", ok);
+
+		ok = true;
+		for(int port = 0; port < 2; port++) {
+			for(int button = 0; button < 2; button++) {
+				//INPT0 = left port's button 2, INPT1 = its button 1, INPT2-3: right port
+				_input.Buttons[port] = 0x10 << button;
+				Run();
+				for(int i = 0; i < 4; i++) {
+					ok &= (_ram[i] & 0x80) == (i == port * 2 + (1 - button) ? 0x80 : 0);
+				}
+				for(int i = 0; i < 2; i++) {
+					//The 2600's button: only in the one-button mode
+					ok &= (_ram[4 + i] & 0x80) && (_ram[6 + i] & 0x80) == (i == port ? 0 : 0x80);
+				}
+			}
+			_input.Buttons[port] = 0;
+		}
+		Check("joysticks: both buttons, in the two-button and one-button modes", ok);
+	}
+
+	void CheckSwitches()
+	{
+		//SWCHB: 0 = reset, 1 = select, 3 = pause (0 when pressed), 6-7 = difficulty A (1) or B (0)
+		static constexpr struct
+		{
+			uint8_t Mask, Pressed;
+		} expected[5] = { { 0x02, 0 }, { 0x01, 0 }, { 0x08, 0 }, { 0x40, 0x40 }, { 0x80, 0x80 } };
+		SetControllers(ControllerType::Atari7800Joystick);
+		uint8_t released = _ram[9];
+		bool ok = (released & 0xCB) == 0x0B;
+		for(int i = 0; i < 5; i++) {
+			_input.Buttons[2] = 1 << i;
+			Run();
+			ok &= _ram[9] == ((released & ~expected[i].Mask) | expected[i].Pressed);
+		}
+		_input.Buttons[2] = 0;
+		Check("console switches", ok);
+	}
+
+	void CheckLightGun()
+	{
+		SetControllers(ControllerType::Atari7800LightGun);
+		_input.LightGun = { -1, -1 };
+		Run();
+		bool ok = _ram[10] == 0;
+
+		//The sensor sees the beam 14 lines above the point the gun is aimed at
+		for(int y : { 40, 100, 180 }) {
+			for(int x : { 40, 100, 300 }) {
+				_input.LightGun = { (int16_t)x, (int16_t)y };
+				Run();
+				int line = _ram[10];
+				ok &= line >= y - 14 && line <= y - 12;
+			}
+		}
+
+		//The trigger is on the pin of the joystick's up direction
+		_input.Buttons[0] = 0x01;
+		Run();
+		ok &= (_ram[8] & 0x10) != 0;
+		_input.Buttons[0] = 0;
+		Run();
+		ok &= (_ram[8] & 0x10) == 0;
+		Check("light gun: position and trigger", ok);
+	}
+
+	void CheckCheats()
+	{
+		uint8_t original = _test.Console->GetMemoryManager()->DebugRead(0xF800);
+		SetCheat("F800:5A");
+		bool ok = Read(0xF800) == 0x5A;
+		SetCheat("F800:5C:" + HexUtilities::ToHex(original));
+		ok &= Read(0xF800) == 0x5C;
+		SetCheat("F800:5D:" + HexUtilities::ToHex((uint8_t)(original + 1)));
+		ok &= Read(0xF800) == original;
+		SetCheat("0050:5E"); //Zero page...
+		ok &= Read(0x2050) == 0x5E; //...and another address of the same byte
+		_test.Emu.GetCheatManager()->ClearCheats();
+		ok &= Read(0xF800) == original;
+		Check("cheats: value, compare, mirrored address", ok);
+	}
+
+	void CheckFreeze()
+	{
+		_test.Emu.InitDebugger();
+		Debugger* debugger = _test.Emu.InternalGetDebugger();
+		_test.Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::AtariDebuggerEnabled, true);
+		MemoryDumper* memory = debugger->GetMemoryDumper();
+		FrozenAddressManager* freezer = debugger->GetFrozenAddressManager(CpuType::Atari);
+
+		//The program increments $50 (also at $2050), $180 and $490 (the RAM of another chip) every frame
+		static constexpr struct
+		{
+			uint16_t Addr;
+			MemoryType Type;
+			uint32_t Offset;
+		} counters[3] = { { 0x2050, MemoryType::AtariWorkRam, 0x850 }, { 0x180, MemoryType::AtariWorkRam, 0x980 }, { 0x490, MemoryType::AtariRiotRam, 0x10 } };
+		bool ok = true;
+		for(auto& counter : counters) {
+			memory->SetMemoryValue(counter.Type, counter.Offset, 0x20);
+			Run();
+			ok &= memory->GetMemoryValue(counter.Type, counter.Offset) == 0x23;
+			freezer->UpdateFrozenAddresses(counter.Addr, counter.Addr, true);
+			Run();
+			ok &= memory->GetMemoryValue(counter.Type, counter.Offset) == 0x23;
+			freezer->UpdateFrozenAddresses(counter.Addr, counter.Addr, false);
+			Run();
+			ok &= memory->GetMemoryValue(counter.Type, counter.Offset) == 0x26;
+		}
+		Check("frozen memory", ok);
+		_test.Emu.StopDebugger();
+	}
+
+protected:
+	void RunChecks() override
+	{
+		CheckJoysticks();
+		CheckSwitches();
+		CheckLightGun();
+		SetControllers(ControllerType::Atari7800Joystick);
+		CheckCheats();
+		CheckFreeze();
 	}
 };
 
@@ -454,7 +657,9 @@ int main(int argc, char** argv)
 	if(args.size() >= 3 && args[0] == "carts") {
 		result = CheckCarts(args[1], args[2], args.size() > 3 && args[3] == "--record");
 	} else if(args.size() == 2 && args[0] == "inputs") {
-		result = InputChecks().RunAll((fs::path(args[1]) / "inputs.a26").string());
+		fs::path rom2600 = fs::path(args[1]) / "inputs.a26";
+		fs::path rom7800 = fs::path(args[1]) / "inputs.a78";
+		result = fs::exists(rom7800) ? InputChecks7800().RunAll(rom7800.string()) : InputChecks().RunAll(rom2600.string());
 	} else {
 		std::cerr << "usage: atari-check carts DIR EXPECTED [--record] | atari-check inputs DIR\n";
 	}

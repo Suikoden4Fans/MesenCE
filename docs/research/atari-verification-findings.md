@@ -4,7 +4,7 @@ This is the log of how the fork's Atari core (`Core/Atari`) was checked, what th
 what is still open. The core is new in this fork, so there is no "before" version: the findings are
 the errors found while it was written, and the deliberate differences from the reference emulator.
 
-Snapshot: 2026-12-24, x86-64 Linux.
+Snapshot: 2026-12-25, x86-64 Linux.
 
 ## Atari 2600
 
@@ -42,8 +42,8 @@ ports.
 
 ### A1. CPU
 
-The engine is a template that runs one bus access per cycle, and is shared by the 2600 (6507) and, later,
-the 7800 (6502C "Sally") and the 5200. `tools/m6502-singlestep` runs it on a flat 64 KB RAM. The
+The engine is a template that runs one bus access per cycle, and is shared by the 2600 (6507) and
+the 7800 (6502C "Sally"). `tools/m6502-singlestep` runs it on a flat 64 KB RAM. The
 unstable instructions (`ANE`, `LXA`, `SHA`, `SHX`, `SHY`, `TAS`) give the values of the suite.
 
 ### A2. Picture and sound
@@ -116,3 +116,96 @@ the driving controllers in both directions, the 24 keys of the keypads, no contr
 - The Supercharger with a tape recording (`.wav`): not supported. The files made of 8448-byte blocks are.
 - Light gun, Trak-Ball, AtariVox, SaveKey, Kid Vid, CompuMate, MindLink and the other rare controllers: not supported.
 - The random values of a real console at power-on: MesenCE has the same RAM options as its other consoles.
+
+## Atari 7800
+
+### Summary
+
+| # | Area | Result | Status |
+|---|---|---|---|
+| B1 | MARIA, CPU timing, interrupts | 400 random NTSC cartridges (4 frames): every bus access of the CPU (address, value, moment), every interrupt and every pixel are compared with the k7800 circuit. 395 identical; the other 5 use display lists outside of any memory. The 122 pictures of the project's test (93 NTSC, 29 PAL) are identical during 60 frames | **Clean** |
+| B2 | POKEY | 200 random programs of 200,000 cycles: level of the output, random numbers, interrupts, keyboard scanner. 200 identical | **Clean** |
+| B3 | Cartridges | 167 combinations of type, size, RAM and sound chip against the circuit's `cart.sv`, with random reads, writes and DMA. 162 identical; the other 5 don't exist (listed below) | **Clean** |
+| B4 | Programs | 36 samples of [7800basic](https://github.com/7800-devtools/7800basic) run, and show what their sources describe; the music programs play | **Clean** (checked by eye) |
+| B5 | Save states | 173 test cartridges and the 36 samples continue identically after a save and a load in a new console | **Clean** |
+| B6 | Controllers, switches, light gun, cheats, freeze | `atari-check inputs` | **Clean** after one fix (B6 below) |
+| B7 | Commercial games | None was available for these tests | **Open** |
+
+### How to reproduce
+
+`mise run test:atari7800` generates 172 cartridges (`tests/Atari/7800/gen.py`, no game data), compares the
+checksums of 60 frames of picture, RAM and sound with `expected.txt`, and runs the input checks and the
+save-state round trip. `expected.txt` was recorded from MesenCE when the pictures matched the circuit, so
+the task needs no simulator.
+
+### Reference
+
+The MiSTer core [Atari7800_MiSTer](https://github.com/MiSTer-devel/Atari7800_MiSTer) (k7800, by Jamie
+Blanks, MIT) describes the console's chips at the level of the registers. MARIA, the bus and the CPU's
+stops, POKEY (`rtl/Pokey`) and the cartridges (`rtl/cart.sv`) were translated to C++ with Verilator, and
+run in lockstep with MesenCE. `AtariMaria`, `AtariPokey` and `Atari7800Cart` follow the same core (each file
+names its source) and were corrected until they matched, so B1-B3 show that both agree. They are not
+an independent check of the hardware: an error in the k7800 core would be in both.
+
+### B1. MARIA and the CPU
+
+`tests/Atari/7800/pictures.py` writes cartridges with random display lists (every type of object, in ROM
+and RAM, with holes, characters of 1 or 2 bytes, all the read modes) and a random program that uses the
+RAM, the TIA, the RIOT and its timer, `WSYNC` and interrupts, and changes the colors, the modes and the
+lists in the middle of the picture. What the comparison showed:
+
+- Lines have 454 clocks. MARIA asks for the bus at clock 440 when `CTRL` allows it. The bits of `CTRL`
+  need 5 clocks: a later write changes the next line's DMA only.
+- If the program disables the DMA between the request and the moment the CPU stops, there is no DMA, but
+  the CPU still loses 1 or 2 cycles, and the last display list interrupt can occur again.
+- Colors change 2 clocks after the write, the color kill bit 4, and the read mode 5. Nothing is drawn after
+  clock 413.
+- The CPU's bus keeps its last value during the DMA, and is slower after it if the last address was one of
+  the slow chips.
+- 6502: a taken branch that doesn't cross a page delays an NMI seen in its second cycle; the NMI line is
+  ignored during the 2 reads of a vector; an NMI that occurs while the previous one saves the registers
+  is lost.
+
+The 5 cartridges that still differ change the address of the list of lists in the middle of a line, and end
+up with display lists in `$0000-$17FF` or `$2800-$3FFF`, where nothing answers.
+
+A first version of the comparison stopped too early on 252 of the 400 cartridges, because it checked the
+address of the lists before the program had enabled the DMA. It now runs all of them to the end, which is
+how the lost NMI was found.
+
+### B2. POKEY
+
+The noise generators, the dividers, the reload delays (3 or 6 cycles), the high-pass filters, the two-tone
+mode, the interrupts and the keyboard scanner follow the circuit cycle by cycle. **Fixed** by the comparison:
+registers change in the cycle that follows the write (after the channels that run at the CPU's speed, and
+before the other ones), `STIMER` has the same reload delay as the channels, and the scanner stops at once when
+`SKCTL` disables it. The levels of the output are the measurements of Avery Lee (Altirra Hardware Reference
+Manual, appendix E). The serial port is not emulated: nothing is connected to it on this console.
+
+### B3. Cartridges
+
+Not identical, and left as they are:
+
+| Combination | Circuit | MesenCE | Why |
+|---|---|---|---|
+| SuperGame of 64 KB with "bank 6 at $4000" | Reads past the end of the ROM | The bank number wraps around | There is no bank 6 |
+| Bank sets of 2 x 32 KB (4 variants) | `$4000-$7FFF` shows the first bank | Nothing answers | Not documented; 32 KB cartridges have nothing there |
+
+Not supported: Souper (a message says so), the YM2151, COVOX, Minnie and SN76489 sound chips, the High Score Cartridge and
+the Expansion Module.
+
+### B6. Controllers, cheats
+
+`tests/Atari/7800/inputs.py` stores the state of the inputs in the RAM. Checked: the directions of both
+joysticks, their 2 buttons in the two-button and the one-button modes, the five switches (Pause included), the light
+gun at 9 positions of the screen, cheat codes and frozen memory.
+
+- **Cheat codes for the zero page had no effect: fixed.** `$40-$FF` and `$140-$1FF` are other addresses of
+  `$2040-$20FF` and `$2140-$21FF`. The code used the address of the cheat, the memory the other one.
+
+### Not checked
+
+- Commercial games (B7).
+- The BIOS: games start directly, as after the BIOS.
+- 2600 games in the 7800: they run in the 2600.
+- The random values of the RAM at power-on: same options as the other consoles.

@@ -28,7 +28,7 @@
 > To build and test, see [CLAUDE.md](CLAUDE.md) (Nix dev shell + `mise` tasks); to contribute, see
 > [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Mesen is a multi-system emulator for Windows, Linux, and macOS. It supports NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine, SMS/Game Gear, WonderSwan (WS/WSC) and, in this fork, **Mega Drive / Genesis with the Sega CD and 32X add-ons** and the **Atari 2600**.
+Mesen is a multi-system emulator for Windows, Linux, and macOS. It supports NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine, SMS/Game Gear, WonderSwan (WS/WSC) and, in this fork, **Mega Drive / Genesis with the Sega CD and 32X add-ons** and the **Atari 2600 and 7800**.
 
 ## Mega Drive / Genesis, Sega CD and 32X (this fork)
 
@@ -105,6 +105,22 @@ Cartridge games (`.a26`, `.bin`, also in `.zip`/`.7z`).
 - **Tools:** cheats, save states, rewind, movies, netplay, the debugger (breakpoints, assembler, trace
   logger, code/data logger, memory with freeze, tile, palette and register viewers, event viewer), Lua.
 - **Settings:** Options → Atari.
+
+### Atari 7800
+
+Cartridge games (`.a78`, and `.bin` files of known games; also in `.zip`/`.7z`). No BIOS is needed.
+
+- **Emulation:** 6502C with its slow accesses to TIA and RIOT, MARIA (all the graphics modes, DMA timing,
+  interrupts), TIA and POKEY sound; NTSC and PAL. The accesses of the CPU, the pixels and the sound of
+  random programs are the same as in the circuit of the [k7800](https://github.com/MiSTer-devel/Atari7800_MiSTer)
+  core.
+- **Cartridges:** up to 52 KB without bank switching, SuperGame (with RAM, 9 banks...), Activision, Absolute, bank
+  sets, 1 or 2 POKEY chips. Souper, the YM2151, the High Score Cartridge and the Expansion Module
+  are not supported yet.
+- **Input:** joystick with 2 buttons (or the 2600's controllers), light gun (mouse), and the console's
+  switches with Pause.
+- **Tools and settings:** the same as for the 2600, with viewers for MARIA's registers, POKEY and the
+  display lists' memory.
 
 Every test, with its sources: [atari-verification-findings.md](docs/research/atari-verification-findings.md).
 

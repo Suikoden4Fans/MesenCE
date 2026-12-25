@@ -25,6 +25,10 @@ plays, recorded when MesenCE matched Stella on all of them. `mise run test:atari
 record a new list, run `bin/atari-check carts bin/atari2600 tests/Atari/2600/expected.txt --record`, and
 say in `docs/research/atari-verification-findings.md` why the new results are right.
 
+`Atari/7800/` is the same thing for the Atari 7800 (`mise run test:atari7800`): 172 cartridges with random
+display lists and programs, and every type of cartridge. The pictures were recorded when MesenCE matched
+the k7800 circuit on them.
+
 ## Working with the tests
 
 | Task | What it does |

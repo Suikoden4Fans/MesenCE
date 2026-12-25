@@ -279,6 +279,8 @@ bool AtariMaria::ProcessObject(uint16_t graphicsAddr, uint8_t width, bool isIndi
 				return false;
 			}
 		} else if(!RunFetchClocks(3)) {
+			//The next address is already on the bus
+			ReadDma(addr);
 			return false;
 		}
 
