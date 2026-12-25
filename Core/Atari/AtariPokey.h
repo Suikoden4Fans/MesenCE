@@ -34,6 +34,7 @@ private:
 	static constexpr uint32_t ClocksPerSample = 128;
 	static constexpr uint32_t MaxSamples = 4000;
 	static constexpr uint32_t MaxLevel = 824; //4 channels at full volume
+	static constexpr uint8_t NoWrite = 0x0C; //Unused register
 
 	struct Channel
 	{
@@ -57,6 +58,7 @@ private:
 	AtariPokeyState _state = {};
 	Channel _channels[4];
 	uint8_t _filterClock = 0;
+	uint8_t _twoToneReset = 0;
 
 	uint8_t _poly4 = 0;
 	uint8_t _poly5 = 0;
@@ -74,6 +76,10 @@ private:
 
 	bool _isPotScanRunning = false;
 
+	//Writes only change the registers during the next cycle
+	uint8_t _writeAddr = NoWrite;
+	uint8_t _writeValue = 0;
+
 	int16_t _mixingTable[MaxLevel + 1] = {};
 	uint32_t _levelSum = 0;
 	uint32_t _levelCount = 0;
@@ -86,19 +92,27 @@ private:
 	std::function<void(uint32_t level)> _levelObserver;
 
 	__forceinline bool IsInit() { return (_state.Skctl & 0x03) == 0; }
-	__forceinline bool IsPaired(int channel) { return (_state.Audctl & (channel < 2 ? 0x10 : 0x08)) != 0; }
-	__forceinline bool IsFast(int channel) { return (_state.Audctl & (channel == 0 ? 0x40 : 0x20)) != 0; }
+	__forceinline NoiseBits GetNoise() { return { (_poly4 & 0x08) != 0, (_poly5 & 0x10) != 0, _poly17Output }; }
+
+	//Channels 1 and 3 can run at the CPU's speed, and be the low byte of a 16-bit counter (with channels 2 and 4)
+	__forceinline static bool IsFast(int channel, uint8_t audctl) { return (audctl & (channel == 0 ? 0x40 : 0x20)) != 0; }
+	__forceinline static bool IsPaired(int channel, uint8_t audctl) { return (audctl & (channel == 0 ? 0x10 : 0x08)) != 0; }
 
 	void ClockNoise();
-	void ClockChannelPair(int low, bool baseClock, NoiseBits& oldNoise);
+	void ClockChannels(bool clock15, bool clock64, NoiseBits& oldNoise);
+	void ClockLowChannel(int channel, bool isFast, bool isPaired, NoiseBits& noise);
 	void ReloadChannel(int channel);
-	void ProcessTimer(int channel, NoiseBits& noise);
+	void ProcessTimer(int channel, bool isFast, NoiseBits& noise);
 	void SetIrq(uint8_t flag);
 
 	void ClockKeyboard();
 	void ClockPots();
 
+	void SetSoundRegister(uint8_t addr, uint8_t value);
+	void SetControlRegister(uint8_t addr, uint8_t value);
+
 	uint32_t GetLevel();
+	void ClockFilters();
 	void AddSample(int16_t output);
 
 public:
@@ -114,7 +128,11 @@ public:
 
 	uint8_t Read(uint8_t addr) { return Peek(addr); }
 	uint8_t Peek(uint8_t addr);
-	void Write(uint8_t addr, uint8_t value);
+	void Write(uint8_t addr, uint8_t value)
+	{
+		_writeAddr = addr & 0x0F;
+		_writeValue = value;
+	}
 
 	bool IsIrqActive() { return ((_state.Irqst | 0x08) & _state.Irqen) != 0; }
 	AtariPokeyState& GetState() { return _state; }

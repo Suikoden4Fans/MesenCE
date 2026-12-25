@@ -50,7 +50,7 @@ void AtariPokey::ClockNoise()
 
 void AtariPokey::ExecCycle(uint32_t clocks)
 {
-	NoiseBits oldNoise = { (_poly4 & 0x08) != 0, (_poly5 & 0x10) != 0, _poly17Output };
+	NoiseBits oldNoise = GetNoise();
 	ClockNoise();
 
 	//The dividers (28 and 114 cycles) are shift registers too
@@ -60,20 +60,30 @@ void AtariPokey::ExecCycle(uint32_t clocks)
 	_divider64 = ((_divider64 << 1) | (init || clock64 || (((_divider64 >> 2) ^ (_divider64 >> 4)) & 0x01) ? 1 : 0)) & 0x1F;
 	_divider15 = ((_divider15 << 1) | (!init && (clock15 || !(((_divider15 >> 5) ^ (_divider15 >> 6)) & 0x01)) ? 1 : 0)) & 0x7F;
 
-	bool baseClock = (_state.Audctl & 0x01) ? clock15 : clock64;
-	ClockChannelPair(2, baseClock, oldNoise);
-	ClockChannelPair(0, baseClock, oldNoise);
+	ClockChannels(clock15, clock64, oldNoise);
 
 	if(clock15) {
 		ClockKeyboard();
+		if(_isPotScanRunning && !(_state.Skctl & 0x04)) {
+			ClockPots();
+		}
 	}
-	if(_isPotScanRunning && (clock15 || (_state.Skctl & 0x04))) {
+
+	if(_writeAddr != NoWrite) {
+		SetControlRegister(_writeAddr, _writeValue);
+		_writeAddr = NoWrite;
+	}
+
+	if(_isPotScanRunning && (_state.Skctl & 0x04)) {
 		ClockPots();
 	}
 
 	uint32_t level = GetLevel();
 	if(_levelObserver) {
 		_levelObserver(level);
+	}
+	if(_filterClock) {
+		ClockFilters();
 	}
 
 	int16_t output = _mixingTable[level];
@@ -86,55 +96,72 @@ void AtariPokey::ExecCycle(uint32_t clocks)
 	}
 }
 
+void AtariPokey::ClockChannels(bool clock15, bool clock64, NoiseBits& oldNoise)
+{
+	uint8_t audctl = _state.Audctl;
+
+	//The channels that run at the CPU's speed change at the same time as the noise generators, and before the
+	//registers. The other ones change a bit later: they see the new state of both.
+	bool isTwoToneReset = (_twoToneReset & 0x01) != 0;
+	_twoToneReset >>= 1;
+	for(int i = 0; i < 4; i += 2) {
+		if(i == 0 && isTwoToneReset) {
+			ReloadChannel(0);
+			ReloadChannel(1);
+		} else if(_channels[i].ReloadDelay) {
+			_channels[i].ReloadDelay--;
+		} else if(IsFast(i, audctl)) {
+			ClockLowChannel(i, true, IsPaired(i, audctl), oldNoise);
+		}
+	}
+
+	if(_writeAddr != NoWrite) {
+		SetSoundRegister(_writeAddr, _writeValue);
+	}
+
+	if((audctl & 0x01) ? clock15 : clock64) {
+		NoiseBits noise = GetNoise();
+		for(int i = isTwoToneReset ? 2 : 0; i < 4; i += 2) {
+			bool isPaired = IsPaired(i, audctl);
+			if(!IsFast(i, audctl) && !_channels[i].ReloadDelay) {
+				ClockLowChannel(i, false, isPaired, noise);
+			}
+			if(!isPaired && _channels[i + 1].Counter-- == 0) {
+				ReloadChannel(i + 1);
+				ProcessTimer(i + 1, false, noise);
+			}
+		}
+	}
+}
+
+void AtariPokey::ClockLowChannel(int channel, bool isFast, bool isPaired, NoiseBits& noise)
+{
+	if(_channels[channel].Counter-- != 0) {
+		return;
+	}
+
+	if(!isPaired) {
+		ReloadChannel(channel);
+	} else if(_channels[channel + 1].Counter-- == 0) {
+		ReloadChannel(channel);
+		ReloadChannel(channel + 1);
+		ProcessTimer(channel + 1, isFast, noise);
+	}
+	ProcessTimer(channel, isFast, noise);
+}
+
 void AtariPokey::ReloadChannel(int channel)
 {
 	//Reloading takes a few cycles, which only matters when the channel runs at the CPU's speed
 	_channels[channel].Counter = _state.Audf[channel];
-	if((channel == 0 || channel == 2) && IsFast(channel)) {
-		_channels[channel].ReloadDelay = IsPaired(channel) ? 6 : 3;
+	if((channel == 0 || channel == 2) && IsFast(channel, _state.Audctl)) {
+		_channels[channel].ReloadDelay = IsPaired(channel, _state.Audctl) ? 6 : 3;
 	} else {
 		_channels[channel].ReloadDelay = 0;
 	}
 }
 
-void AtariPokey::ClockChannelPair(int low, bool baseClock, NoiseBits& oldNoise)
-{
-	bool isFast = IsFast(low);
-	bool isPaired = IsPaired(low);
-	int high = low + 1;
-
-	//Channels that run at the CPU's speed see the noise generators before they change
-	NoiseBits noise = isFast ? oldNoise : NoiseBits { (_poly4 & 0x08) != 0, (_poly5 & 0x10) != 0, _poly17Output };
-	bool lowBorrow = false;
-	if(_channels[low].ReloadDelay) {
-		_channels[low].ReloadDelay--;
-	} else if(isFast || baseClock) {
-		lowBorrow = _channels[low].Counter-- == 0;
-	}
-
-	if(isPaired) {
-		if(lowBorrow) {
-			if(_channels[high].Counter-- == 0) {
-				ReloadChannel(low);
-				ReloadChannel(high);
-				ProcessTimer(high, noise);
-			}
-			ProcessTimer(low, noise);
-		}
-	} else {
-		if(lowBorrow) {
-			ReloadChannel(low);
-			ProcessTimer(low, noise);
-		}
-		if(baseClock && _channels[high].Counter-- == 0) {
-			ReloadChannel(high);
-			NoiseBits highNoise = { (_poly4 & 0x08) != 0, (_poly5 & 0x10) != 0, _poly17Output };
-			ProcessTimer(high, highNoise);
-		}
-	}
-}
-
-void AtariPokey::ProcessTimer(int channel, NoiseBits& noise)
+void AtariPokey::ProcessTimer(int channel, bool isFast, NoiseBits& noise)
 {
 	uint8_t control = _state.Audc[channel];
 	if((control & 0x80) || noise.Poly5) {
@@ -154,6 +181,9 @@ void AtariPokey::ProcessTimer(int channel, NoiseBits& noise)
 	if(channel >= 2) {
 		//Clock of the high-pass filters of channels 1 and 2, which change half a cycle after the channels
 		_filterClock |= 1 << (channel - 2);
+	} else if((_state.Skctl & 0x08) && (channel == 1 || !(_state.Skctl & 0x80))) {
+		//Two-tone mode: channels 1 and 2 restart each other, 2 cycles later
+		_twoToneReset |= isFast ? 0x02 : 0x04;
 	}
 }
 
@@ -164,9 +194,11 @@ void AtariPokey::SetIrq(uint8_t flag)
 
 void AtariPokey::ClockKeyboard()
 {
-	if(!(_state.Skctl & 0x02) || !_input) {
-		_keyScan = 0;
-		_keyState = 3;
+	if(!_input) {
+		return;
+	} else if(!(_state.Skctl & 0x02)) {
+		//The scanner is stopped on the first key
+		_isControlPressed = _input->IsModifierPressed(0);
 		return;
 	}
 
@@ -273,9 +305,8 @@ uint8_t AtariPokey::Peek(uint8_t addr)
 	}
 }
 
-void AtariPokey::Write(uint8_t addr, uint8_t value)
+void AtariPokey::SetSoundRegister(uint8_t addr, uint8_t value)
 {
-	addr &= 0x0F;
 	switch(addr) {
 		case 0x00:
 		case 0x02:
@@ -300,11 +331,21 @@ void AtariPokey::Write(uint8_t addr, uint8_t value)
 			}
 			break;
 
+		case 0x0E:
+			//Disabling an interrupt is the only way to acknowledge it
+			_state.Irqen = value;
+			_state.Irqst &= value;
+			break;
+	}
+}
+
+void AtariPokey::SetControlRegister(uint8_t addr, uint8_t value)
+{
+	switch(addr) {
 		case 0x09:
 			//STIMER: restarts all the channels
 			for(int i = 0; i < 4; i++) {
 				ReloadChannel(i);
-				_channels[i].ReloadDelay = 0;
 				_channels[i].Output = i < 2;
 			}
 			break;
@@ -316,19 +357,22 @@ void AtariPokey::Write(uint8_t addr, uint8_t value)
 			_isPotScanRunning = true;
 			break;
 
-		case 0x0E:
-			//Disabling an interrupt is the only way to acknowledge it
-			_state.Irqen = value;
-			_state.Irqst &= value;
-			break;
-
 		case 0x0F: {
 			bool wasInit = IsInit();
 			_state.Skctl = value;
-			if(IsInit() && !wasInit) {
-				_poly17 = 0xAAAA;
-				_poly17Output = false;
-				_prevPoly9 = false;
+			if(IsInit()) {
+				_poly4 = 0;
+				_poly5 = 0;
+				if(!wasInit) {
+					_poly17 = 0xAAAA;
+					_poly17Output = false;
+					_prevPoly9 = false;
+				}
+			}
+			if(!(value & 0x02)) {
+				_keyScan = 0;
+				_keyState = 3;
+				_state.IsKeyDown = false;
 			}
 			break;
 		}
@@ -346,17 +390,18 @@ uint32_t AtariPokey::GetLevel()
 			level += volumes[control & 0x0F];
 		}
 	}
-
-	if(_filterClock) {
-		if((_filterClock & 0x01) && (_state.Audctl & 0x04)) {
-			_channels[0].FilterOutput = _channels[0].Output;
-		}
-		if((_filterClock & 0x02) && (_state.Audctl & 0x02)) {
-			_channels[1].FilterOutput = _channels[1].Output;
-		}
-		_filterClock = 0;
-	}
 	return level;
+}
+
+void AtariPokey::ClockFilters()
+{
+	if((_filterClock & 0x01) && (_state.Audctl & 0x04)) {
+		_channels[0].FilterOutput = _channels[0].Output;
+	}
+	if((_filterClock & 0x02) && (_state.Audctl & 0x02)) {
+		_channels[1].FilterOutput = _channels[1].Output;
+	}
+	_filterClock = 0;
 }
 
 void AtariPokey::AddSample(int16_t output)
@@ -406,6 +451,7 @@ void AtariPokey::Serialize(Serializer& s)
 	}
 
 	SV(_filterClock);
+	SV(_twoToneReset);
 	SV(_poly4);
 	SV(_poly5);
 	SV(_poly17);
@@ -420,6 +466,9 @@ void AtariPokey::Serialize(Serializer& s)
 	SV(_isBreakPressed);
 	SV(_isControlPressed);
 	SV(_isPotScanRunning);
+
+	SV(_writeAddr);
+	SV(_writeValue);
 
 	SV(_levelSum);
 	SV(_levelCount);
