@@ -159,13 +159,18 @@ There is no unit-test suite. Testing is ROM-based:
 
 ### CI
 
-`.github/workflows/windows.yml` builds the Windows version (AoT) on each push outside of `master`: GitHub pauses the workflows of forks that use too much time.
+This project only publishes the Windows version, and GitHub pauses the workflows of forks that use too much time. So only two workflows start by themselves:
 
-`.github/workflows/build.yml` (on `master`, on pull requests, or by hand) builds four configurations:
+- `windows.yml` builds the Windows version (AoT) on each push outside of `master`.
+- `release.yml`, on each push to `master`: when the version number (`<Version>` in `UI/UI.csproj`) has no release yet, it builds the Windows version and makes the release (`tools/release/release.py`, checked by `mise run test:release`).
+
+To make a release: change `<Version>` and `<FileVersion>` (the 4th number), write `RELEASE_NOTES.md` and the title in `CHANGELOG.md`, and push to `master`. "Check for updates" in the application reads `latestversion.json` from the latest release. The version of the core (`EmuSettings::GetVersion`) stays the one of the MesenCE version that this project is based on.
+
+`build.yml`, `tests.yml`, the format checks and `md-sanitizers.yml` run by hand or on pull requests. `build.yml` builds four configurations:
 
 - Windows: MSBuild + `dotnet publish`.
 - Linux: clang/gcc × JIT/AOT, x64 and arm64.
 - AppImage.
 - macOS: Intel and ARM. Intel installs nothing from Homebrew, which has built no Intel bottles since September 2026, so any `brew install` there compiles from source for hours. ARM installs only ccache. SDL2 isn't needed to build.
 
-A push to a branch cancels that branch's older `build.yml` runs; master and tag runs always finish. Every build job has a 60-minute timeout.
+Every build job has a 60-minute timeout.

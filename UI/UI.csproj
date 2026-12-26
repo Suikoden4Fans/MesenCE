@@ -8,8 +8,9 @@
     <AssemblyName>Mesen</AssemblyName>
     <RootNamespace>Mesen</RootNamespace>
     <StartupObject>Mesen.Program</StartupObject>
-    <Version>2.2.1</Version>
-    <FileVersion>2.2.1</FileVersion>
+    <!-- The version of MesenCE that this project is based on, followed by the number of this project's release. A new version on master makes a release (release.yml) -->
+    <Version>2.2.1.1</Version>
+    <FileVersion>2.2.1.1</FileVersion>
     <Copyright>(C) 2014-2026 Sour</Copyright>
   </PropertyGroup>
 	<PropertyGroup>

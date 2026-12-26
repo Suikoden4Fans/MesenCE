@@ -1,34 +1,34 @@
-# Mesen Community Edition: LLM + formal verification fork
+# MesenCE with Genesis, Atari and Nintendo DS
 
-> **This is an independent fork** of [MesenCE](https://github.com/nesdev-org/MesenCE), run as
-> its own project. It's an example of developing an emulator with LLM assistance, backed by
-> automated differential testing, sanitizers and formal verification (TLA+). Fixes are applied
-> here directly. It adds the **Sega Mega Drive / Genesis, Sega CD / Mega-CD and 32X**, which
-> upstream MesenCE doesn't have; what this fork has changed is in [CHANGELOG.md](CHANGELOG.md),
-> and its own releases and builds are under [Releases](#releases).
->
-> What this fork has found and fixed so far:
->
-> | System | Area | Result |
-> |---|---|---|
-> | NES | OAM DMA scheduler (TLA+ model + test ROM) | **Fixed:** OAM DMA restarted when a duplicated DMC DMA landed inside it |
-> | NES | PPU (UndefinedBehaviorSanitizer) | **Fixed:** sprite index −1 led to out-of-bounds reads in the HD Pack Builder |
-> | NES | CPU vs 2.56M SingleStepTests | Clean (divergences documented) |
-> | Game Boy | Interrupts (TLA+ model + scenarios) | **Fixed:** `EI; HALT` with an interrupt pending returned past the HALT |
-> | Game Boy | SM83 CPU vs 500k SingleStepTests | Clean (divergences documented) |
-> | NES + GB | Save states (509 test ROMs) | Clean |
-> | Mega Drive | New core: 68000 vs 317k SingleStepTests, synthetic cartridges vs BlastEm and expected values, the whole library (1,130 titles) against Genesis Plus GX, PicoDrive and BlastEm | 1,119 agree or differ for a reviewed reason; 11 flagged; see below |
-> | Sega CD | New add-on: Mode 1 cases without the BIOS, 7 BIOS versions, 31 discs | Every disc reaches its title screen, gameplay or FMV |
-> | 32X | New add-on: SH-2 vs 68,140 SingleStepTests (the `sh4` suite's SH-2 encodings), Sega's Mars Check Program (159 of 161) | 41 of 42 titles run with Sega's BIOS (the 42nd fails the BIOS's own check) |
->
-> Details: [docs/research/](docs/research/). Start with
-> [formal-verification-tla-lean.md](docs/research/formal-verification-tla-lean.md),
-> [nes-verification-findings.md](docs/research/nes-verification-findings.md) and
-> [gb-verification-findings.md](docs/research/gb-verification-findings.md).
-> To build and test, see [CLAUDE.md](CLAUDE.md) (Nix dev shell + `mise` tasks); to contribute, see
-> [CONTRIBUTING.md](CONTRIBUTING.md).
+[Mesen](https://github.com/nesdev-org/MesenCE) is an emulator for the NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine,
+SMS/Game Gear and WonderSwan. This version for Windows also plays the games of these consoles:
 
-Mesen is a multi-system emulator for Windows, Linux, and macOS. It supports NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine, SMS/Game Gear, WonderSwan (WS/WSC) and, in this fork, **Mega Drive / Genesis with the Sega CD and 32X add-ons** the **Atari 2600, 7800 and Lynx**, and the **Nintendo DS**.
+| Console | Files (also in `.zip` and `.7z`) | BIOS |
+|---|---|---|
+| **Nintendo DS** | `.nds` | not needed |
+| **Atari 2600** | `.a26`, `.bin` | not needed |
+| **Atari 7800** | `.a78`, `.bin` | not needed |
+| **Atari Lynx** | `.lnx`, `.lyx` | not needed |
+| **Sega Genesis / Mega Drive** | `.md`, `.gen`, `.bin`, `.smd` | not needed |
+| **Sega 32X** | `.32x` | not needed |
+| **Sega CD / Mega-CD** | `.cue` (not zipped) | needed |
+
+Save states, rewind, movies, the memory viewer, memory search and the debugger work with all of them.
+
+**[Download for Windows](https://github.com/Suikoden4Fans/MesenCE/releases/latest)** (Windows 10 or 11, 64-bit) ·
+[What is new](RELEASE_NOTES.md) · [All the changes](CHANGELOG.md)
+
+## Where it comes from
+
+- **[MesenCE](https://github.com/nesdev-org/MesenCE)**, by Sour and its contributors: the emulator, with its other consoles.
+- **[bgyss/MesenCE](https://github.com/bgyss/MesenCE)**, by Brian Gyss: the Genesis, Sega CD and 32X, and many of the tests. It's an
+  example of developing an emulator with the assistance of an AI (LLM), backed by automated differential testing, sanitizers and formal
+  verification (TLA+). This version is based on it, and was developed in the same way.
+- **[melonDS](https://github.com/melonDS-emu/melonDS)** (Nintendo DS), **[Stella](https://github.com/stella-emu/stella)** (Atari 2600),
+  **[k7800](https://github.com/MiSTer-devel/Atari7800_MiSTer)** (Atari 7800), **[Gearlynx](https://github.com/drhelius/Gearlynx)** (Atari
+  Lynx), and the other projects in Help → About.
+
+Please don't report problems of this version to these projects.
 
 ## Mega Drive / Genesis, Sega CD and 32X (this fork)
 
@@ -154,35 +154,36 @@ Games (`.nds`, also in `.zip`/`.7z`). No BIOS or firmware files are needed.
 
 Every test, with its sources: [nds-verification-findings.md](docs/research/nds-verification-findings.md).
 
-MesenCE is a community-managed fork, created to maintain and expand this emulator into the future.
+## Tests and corrections
+
+What was found and fixed in the consoles that MesenCE already had, and in the Genesis, Sega CD and 32X:
+
+| System | Area | Result |
+|---|---|---|
+| NES | OAM DMA scheduler (TLA+ model + test ROM) | **Fixed:** OAM DMA restarted when a duplicated DMC DMA landed inside it |
+| NES | PPU (UndefinedBehaviorSanitizer) | **Fixed:** sprite index −1 led to out-of-bounds reads in the HD Pack Builder |
+| NES | CPU vs 2.56M SingleStepTests | Clean (divergences documented) |
+| Game Boy | Interrupts (TLA+ model + scenarios) | **Fixed:** `EI; HALT` with an interrupt pending returned past the HALT |
+| Game Boy | SM83 CPU vs 500k SingleStepTests | Clean (divergences documented) |
+| NES + GB | Save states (509 test ROMs) | Clean |
+| Mega Drive | New core: 68000 vs 317k SingleStepTests, synthetic cartridges vs BlastEm and expected values, the whole library (1,130 titles) against Genesis Plus GX, PicoDrive and BlastEm | 1,119 agree or differ for a reviewed reason; 11 flagged; see below |
+| Sega CD | New add-on: Mode 1 cases without the BIOS, 7 BIOS versions, 31 discs | Every disc reaches its title screen, gameplay or FMV |
+| 32X | New add-on: SH-2 vs 68,140 SingleStepTests (the `sh4` suite's SH-2 encodings), Sega's Mars Check Program (159 of 161) | 41 of 42 titles run with Sega's BIOS (the 42nd fails the BIOS's own check) |
+
+Details: [docs/research/](docs/research/). Start with
+[formal-verification-tla-lean.md](docs/research/formal-verification-tla-lean.md),
+[nes-verification-findings.md](docs/research/nes-verification-findings.md) and
+[gb-verification-findings.md](docs/research/gb-verification-findings.md).
+To build and test, see [CLAUDE.md](CLAUDE.md) (Nix dev shell + `mise` tasks); to contribute, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Releases
 
-**This fork** (with the Mega Drive, Sega CD and 32X): releases are on
-[this fork's releases page](https://github.com/bgyss/MesenCE/releases), and builds of every commit
-in its [Actions](https://github.com/bgyss/MesenCE/actions/workflows/build.yml?query=branch%3Amaster)
-tab. What changed: [CHANGELOG.md](CHANGELOG.md).
+The Windows version is on the [releases page](https://github.com/Suikoden4Fans/MesenCE/releases). Help → Check for updates finds the
+new ones. What changed: [CHANGELOG.md](CHANGELOG.md).
 
-**Upstream MesenCE** (no Mega Drive, Sega CD or 32X): the latest stable version is available from the [releases page on GitHub](https://github.com/nesdev-org/MesenCE/releases).
-
-## Development Builds
-
-Upstream MesenCE's nightly builds (they don't include this fork's changes):
-
-[![Mesen](https://github.com/nesdev-org/MesenCE/actions/workflows/build.yml/badge.svg)](https://github.com/nesdev-org/MesenCE/actions/workflows/build.yml?query=branch%3Amaster)
-
-* [Windows](https://nightly.link/nesdev-org/MesenCE/workflows/build/master/Mesen%20%28Windows%20-%20net10.0%20-%20AoT%29.zip)
-  * Windows 7 or higher is required. Windows 7 users must use SP1 and have all updates installed.
-* [Linux x64](https://nightly.link/nesdev-org/MesenCE/workflows/build/master/Mesen%20%28Linux%20-%20ubuntu-22.04%20-%20clang_aot%29.zip)  (requires **SDL2**)  
-* [Linux ARM64](https://nightly.link/nesdev-org/MesenCE/workflows/build/master/Mesen%20%28Linux%20-%20ubuntu-22.04-arm%20-%20clang_aot%29.zip)  (requires **SDL2**)  
-* [macOS - Intel](https://nightly.link/nesdev-org/MesenCE/workflows/build/master/Mesen%20%28macOS%20-%20macos-15-intel%20-%20clang_aot%29.zip)  (requires **SDL2**)  
-* [macOS - Apple Silicon](https://nightly.link/nesdev-org/MesenCE/workflows/build/master/Mesen%20%28macOS%20-%20macos-15%20-%20clang_aot%29.zip)  (requires **SDL2**)  
-
-#### <ins>Notes</ins> ####
-
-* Other builds are also available in the [Actions](https://github.com/nesdev-org/MesenCE/actions/workflows/build.yml?query=branch%3Amaster) tab.
-* **macOS**: Builds are self-signed and will require approval via Gatekeeper before they are able to be run.  
-* **SteamOS**: See [SteamOS.md](SteamOS.md)  
+The original MesenCE, without the additional consoles, is on [its own releases page](https://github.com/nesdev-org/MesenCE/releases), also
+for Linux and macOS. It is a community-managed fork, created to maintain and expand Mesen into the future.
 
 ## Compiling
 

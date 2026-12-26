@@ -1,11 +1,12 @@
 name: Windows .exe
 
-# Builds the Windows version only (Mesen.exe, .NET isn't needed to run it), each time that something is pushed.
-# build.yml builds the versions for all the systems, on master or by hand.
+# Builds the Windows version only (Mesen.exe, .NET isn't needed to run it): each time that something is pushed to a branch
+# other than master, and for a new release (release.yml). build.yml builds the versions for all the systems, by hand.
 on:
   push:
     branches-ignore:
       - 'master'
+  workflow_call:
   workflow_dispatch:
 
 # A newer push replaces the build that is running

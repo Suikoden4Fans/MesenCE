@@ -1,10 +1,8 @@
 name: Run tests
 
-# The other branches only build the Windows version (windows.yml): GitHub limits what forks can use
+# By hand or for pull requests only: this project only publishes the Windows version (windows.yml, release.yml), and GitHub
+# pauses the workflows of forks that use too much time
 on:
-  push:
-    branches:
-      - 'master'
   pull_request:
   workflow_dispatch:
 

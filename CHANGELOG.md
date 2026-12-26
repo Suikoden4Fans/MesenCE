@@ -1,10 +1,13 @@
 # Changelog
 
-Changes in this fork (bgyss/MesenCE) since upstream MesenCE 2.2.1. Each entry links to the
+Changes in this project (Suikoden4Fans/MesenCE) since upstream MesenCE 2.2.1. Version 2.2.1-fork.1 is the release of
+[bgyss/MesenCE](https://github.com/bgyss/MesenCE), which this project is based on. Each entry links to the
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
-## Unreleased
+## 2.2.1.1 (2026-12-26)
+
+The first release of this project. A short version of this list is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ### New: Atari 2600
 
@@ -43,6 +46,10 @@ the test that keeps it fixed.
 - Zipped Mega Drive games open.
 - "Save As Uncompressed" and "Load As Uncompressed" for save states.
 - Freeze and unfreeze for the Mega Drive's Work RAM in the memory viewer.
+- "Check for updates" looks for this project's releases. Before, it would have replaced the application by the next version of
+  the original MesenCE, which doesn't have the additional consoles. The version number has 4 parts: the version of MesenCE,
+  and the number of this project's release.
+- Help → About names the projects whose code was added, and the zip of a release contains their licenses.
 
 ### Fixed
 
