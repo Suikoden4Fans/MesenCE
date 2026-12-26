@@ -26,6 +26,7 @@ struct NdsCore::Impl
 	std::unique_ptr<NdsEngine> Engine;
 	std::vector<uint8_t> StateBuffer;
 	bool Threaded3D = false;
+	bool StartRenderThread = false; //At the start of the next frame
 };
 
 NdsCore::NdsCore() : _impl(new Impl())
@@ -103,8 +104,10 @@ static void SetRenderThread(NdsEngine& engine, bool enabled)
 
 void NdsCore::SetThreaded3D(bool enabled)
 {
+	//The thread counts the lines that it has drawn: it can only start between two frames
 	_impl->Threaded3D = enabled;
-	SetRenderThread(*_impl->Engine, enabled);
+	_impl->StartRenderThread = enabled && _impl->Engine->GetStatePosition() != NdsStatePosition::BetweenFrames;
+	SetRenderThread(*_impl->Engine, enabled && !_impl->StartRenderThread);
 }
 
 void NdsCore::SetInput(const NdsInput& input)
@@ -127,6 +130,9 @@ void NdsCore::SetInput(const NdsInput& input)
 
 bool NdsCore::RunFrame()
 {
+	if(_impl->StartRenderThread) {
+		SetThreaded3D(true);
+	}
 	return _impl->Engine->RunFrame();
 }
 
@@ -376,7 +382,7 @@ bool NdsCore::LoadState(const uint8_t* data, uint32_t size)
 	SetRenderThread(engine, false);
 	bool success = engine.LoadState(buffer.data(), header.Size, position);
 	engine.DrawNextLines(_impl->Threaded3D);
-	SetRenderThread(engine, _impl->Threaded3D);
+	SetThreaded3D(_impl->Threaded3D);
 	if(!success) {
 		return false;
 	}

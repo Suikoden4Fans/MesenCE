@@ -535,11 +535,8 @@ void NdsEngine::DrawNextLines(bool useRenderThread)
 		GPU.GetRenderer().Start3DRendering();
 		gpu3D.RenderNumPolygons = polygonCount;
 	} else {
-		//A part of the 3D picture is needed at once: draw it here. The second call says that the thread has nothing to draw.
+		//A part of the 3D picture is needed at once: draw it here. The thread only starts with the next frame.
 		GPU.GetRenderer().Start3DRendering();
-		gpu3D.RenderFrameIdentical = true;
-		GPU.GetRenderer().Start3DRendering();
-		gpu3D.RenderFrameIdentical = false;
 	}
 
 	//The sprites are drawn at the end of the previous line. The last line of a frame is the 263rd.

@@ -111,6 +111,9 @@ What is checked, and against what:
   only write, the 3D engine's status and the FIFOs are shown as 0.
 - **Save states in the middle of a frame:** with the debugger, a state is saved between two instructions, not only at the end of a
   frame. After loading it, both processors must run the same 180 instructions, and the memories must be the same after 3 frames.
+  States saved at 7 different lines are also loaded without the debugger: the pictures and the memories of the next 20 frames
+  must be the same, also with the thread for 3D pictures. The first version started this thread in the middle of the frame: it
+  counts the lines that are ready, and all the next pictures could show lines of the previous one.
 
 ## Judgment calls
 

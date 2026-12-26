@@ -46,6 +46,7 @@
 #include "Shared/Interfaces/IInputProvider.h"
 #include "Shared/Interfaces/IKeyManager.h"
 #include "Shared/KeyManager.h"
+#include "Shared/NotificationManager.h"
 #include "Shared/MessageManager.h"
 #include "Shared/RewindManager.h"
 #include "Shared/SaveStateManager.h"
@@ -367,6 +368,26 @@ public:
 };
 
 #include "debugger.h"
+
+//Saves a state when the debugger stops, then lets the game run
+class StateSaver final : public INotificationListener
+{
+private:
+	TestConsole& _test;
+
+public:
+	std::stringstream State;
+
+	StateSaver(TestConsole& test) : _test(test) {}
+
+	void ProcessNotification(ConsoleNotificationType type, void* parameter) override
+	{
+		if(type == ConsoleNotificationType::CodeBreak && State.str().empty()) {
+			_test.Emu.Serialize(State, false, 1);
+			_test.Emu.InternalGetDebugger()->Run();
+		}
+	}
+};
 
 class FeatureChecks final
 {
@@ -822,44 +843,112 @@ private:
 		Check("files that can't be used", ok);
 	}
 
+	//Checksums of each picture and of the RAMs
+	vector<uint32_t> GetResult(TestConsole& test, int frameCount = 20)
+	{
+		vector<uint32_t> result;
+		for(int i = 0; i < frameCount; i++) {
+			test.Run(1);
+			result.push_back(GetChecksum(test.GetPicture()));
+			for(MemoryType type : { MemoryType::NdsMainRam, MemoryType::NdsSharedWram, MemoryType::NdsArm7Wram, MemoryType::NdsItcm, MemoryType::NdsDtcm }) {
+				ConsoleMemoryInfo memory = test.Emu.GetMemory(type);
+				result.push_back(CRC32::GetCRC((uint8_t*)memory.Memory, memory.Size));
+			}
+			result.push_back((uint32_t)test.Console->GetMasterClock());
+		}
+		return result;
+	}
+
+	void CheckDebuggerStates()
+	{
+		//The debugger saves states in the middle of a frame. They are then loaded without the debugger.
+		for(string name : { "screens.nds", "polygons.nds", "tiles.nds" }) {
+			for(int line : { 1, 100, 191, 200, 214, 216, 262 }) {
+				TestConsole test;
+				if(!test.Load(_folder / name)) {
+					Check(name, false);
+					return;
+				}
+				Debugger* debugger = test.InitDebugger();
+				shared_ptr<StateSaver> saver(new StateSaver(test));
+				test.Emu.GetNotificationManager()->RegisterNotificationListener(saver);
+				test.Run(33);
+				debugger->Step(CpuType::NdsArm9, line, StepType::SpecificScanline, BreakSource::PpuStep);
+				vector<uint32_t> expected = GetResult(test);
+				bool ok = !saver->State.str().empty();
+
+				//The lines above this one aren't in the state: ignore the first picture
+				expected[0] = 0;
+
+				for(bool threaded3D : { false, true }) {
+					TestConsole other(threaded3D);
+					ok &= other.Load(_folder / name);
+					other.Run(10);
+					saver->State.clear();
+					saver->State.seekg(0);
+					ok &= other.Emu.Deserialize(saver->State, SaveStateManager::FileFormatVersion, false) == DeserializeResult::Success;
+					vector<uint32_t> result = GetResult(other);
+					result[0] = 0;
+					if(result != expected) {
+						size_t index = std::mismatch(result.begin(), result.end(), expected.begin()).first - result.begin();
+						std::cout << "  line " << line << (threaded3D ? ", 3D pictures drawn by another thread" : "") << ": first difference in frame " << (index / 7) << ", value " << (index % 7) << "\n";
+						ok = false;
+					}
+				}
+				test.Emu.StopDebugger();
+				if(!ok || line == 262) {
+					Check("save states: " + name + ", saved with the debugger at line " + (ok ? "1 to 262" : std::to_string(line)), ok);
+				}
+			}
+		}
+	}
+
+	void CheckOpenedAndClosedDebugger()
+	{
+		//The 3D pictures are drawn by another thread, except while the debugger's windows are open
+		TestConsole reference;
+		TestConsole test(true);
+		bool ok = reference.Load(_folder / "polygons.nds") && test.Load(_folder / "polygons.nds");
+		vector<uint32_t> expected = GetResult(reference, 60);
+		vector<uint32_t> result;
+		for(int i = 0; i < 20; i++) {
+			if(i % 4 == 1) {
+				test.InitDebugger();
+			} else if(i % 4 == 3) {
+				test.Emu.StopDebugger();
+			}
+			vector<uint32_t> part = GetResult(test, 3);
+			result.insert(result.end(), part.begin(), part.end());
+		}
+		Check("debugger opened and closed: same pictures and RAM", ok && result == expected);
+	}
+
 	void CheckSaveStates()
 	{
 		for(string name : { "screens.nds", "memory.nds", "polygons.nds", "tiles.nds", "save.nds" }) {
-			auto getResult = [](TestConsole& test) {
-				vector<uint32_t> result;
-				for(int i = 0; i < 20; i++) {
-					test.Run(1);
-					result.push_back(GetChecksum(test.GetPicture()));
-					for(MemoryType type : { MemoryType::NdsMainRam, MemoryType::NdsSharedWram, MemoryType::NdsArm7Wram, MemoryType::NdsItcm, MemoryType::NdsDtcm }) {
-						ConsoleMemoryInfo memory = test.Emu.GetMemory(type);
-						result.push_back(CRC32::GetCRC((uint8_t*)memory.Memory, memory.Size));
-					}
-					result.push_back((uint32_t)test.Console->GetMasterClock());
-				}
-				return result;
-			};
-
 			TestConsole test(true);
 			bool ok = test.Load(_folder / name);
 			if(ok) {
 				test.Run(33);
 				std::stringstream state;
 				test.Emu.Serialize(state, false, 1);
-				vector<uint32_t> expected = getResult(test);
+				vector<uint32_t> expected = GetResult(test);
 
 				//In the same console, then in a new one
 				ok &= test.Emu.Deserialize(state, SaveStateManager::FileFormatVersion, false) == DeserializeResult::Success;
-				ok &= getResult(test) == expected;
+				ok &= GetResult(test) == expected;
 
 				TestConsole other;
 				state.clear();
 				state.seekg(0);
 				ok &= other.Load(_folder / name);
 				ok &= other.Emu.Deserialize(state, SaveStateManager::FileFormatVersion, false) == DeserializeResult::Success;
-				ok &= getResult(other) == expected;
+				ok &= GetResult(other) == expected;
 			}
 			Check("save states: " + name, ok);
 		}
+		CheckDebuggerStates();
+		CheckOpenedAndClosedDebugger();
 	}
 
 	template<typename T>
