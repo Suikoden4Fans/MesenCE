@@ -32,7 +32,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(python3 tools/release/release.py version)
+          version=$(python3 tools/make-release/release.py version)
           count=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[].tag_name' | grep -cxF "$version" || true)
           echo "Version $version: $count release(s)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -61,7 +61,7 @@ jobs:
           path: app
 
       - name: Make the files of the release
-        run: python3 tools/release/release.py pack "$(find app -name Mesen.exe)" "$GITHUB_REPOSITORY" out
+        run: python3 tools/make-release/release.py pack "$(find app -name Mesen.exe)" "$GITHUB_REPOSITORY" out
 
       - name: Make the release
         env:

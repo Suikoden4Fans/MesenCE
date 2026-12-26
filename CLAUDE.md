@@ -162,7 +162,7 @@ There is no unit-test suite. Testing is ROM-based:
 This project only publishes the Windows version, and GitHub pauses the workflows of forks that use too much time. So only two workflows start by themselves:
 
 - `windows.yml` builds the Windows version (AoT) on each push outside of `master`.
-- `release.yml`, on each push to `master`: when the version number (`<Version>` in `UI/UI.csproj`) has no release yet, it builds the Windows version and makes the release (`tools/release/release.py`, checked by `mise run test:release`).
+- `release.yml`, on each push to `master`: when the version number (`<Version>` in `UI/UI.csproj`) has no release yet, it builds the Windows version and makes the release (`tools/make-release/release.py`, checked by `mise run test:release`).
 
 To make a release: change `<Version>` and `<FileVersion>` (the 4th number), write `RELEASE_NOTES.md` and the title in `CHANGELOG.md`, and push to `master`. "Check for updates" in the application reads `latestversion.json` from the latest release. The version of the core (`EmuSettings::GetVersion`) stays the one of the MesenCE version that this project is based on.
 
