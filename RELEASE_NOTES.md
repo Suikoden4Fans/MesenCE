@@ -11,8 +11,7 @@ This is the first release of this version of MesenCE. Everything below is new co
 - **Sega Genesis / Mega Drive** and **32X**. No BIOS needed.
 - **Sega CD / Mega-CD**. This one needs its BIOS.
 
-Save states, rewind, movies, the memory viewer, memory search and the debugger work with all of them. Cheats work with the
-Nintendo DS, the Atari consoles and the Genesis.
+Save states, rewind, movies, the memory viewer, memory search and the debugger work with all of them. Cheats work with the Nintendo DS, the Atari consoles and the Genesis.
 
 ## New functions
 
@@ -36,8 +35,4 @@ The complete list, with all the details: [CHANGELOG.md](https://github.com/Suiko
 
 ## Thanks
 
-The Genesis, Sega CD and 32X are the work of [Brian Gyss](https://github.com/bgyss/MesenCE). The Nintendo DS uses
-[melonDS](https://github.com/melonDS-emu/melonDS), the Atari 2600 uses parts of [Stella](https://github.com/stella-emu/stella), the
-Atari Lynx is based on [Gearlynx](https://github.com/drhelius/Gearlynx), and the Atari 7800 on the
-[k7800](https://github.com/MiSTer-devel/Atari7800_MiSTer) core. MesenCE is made by Sour and the
-[MesenCE contributors](https://github.com/nesdev-org/MesenCE). Please don't report problems of this version to them.
+The Genesis, Sega CD and 32X are the work of [Brian Gyss](https://github.com/bgyss/MesenCE). The Nintendo DS uses [melonDS](https://github.com/melonDS-emu/melonDS), the Atari 2600 uses parts of [Stella](https://github.com/stella-emu/stella), the Atari Lynx is based on [Gearlynx](https://github.com/drhelius/Gearlynx), and the Atari 7800 on the [k7800](https://github.com/MiSTer-devel/Atari7800_MiSTer) core. MesenCE is made by Sour and the [MesenCE contributors](https://github.com/nesdev-org/MesenCE). Please don't report problems of this version to them.

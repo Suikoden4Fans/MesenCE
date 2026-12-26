@@ -2,6 +2,7 @@
 """Files of a release (used by .github/workflows/release.yml).
 
   release.py version                       print the version number (UI/UI.csproj)
+  release.py notes                         print the text of the release (RELEASE_NOTES.md, without its title)
   release.py pack MESEN_EXE OWNER/REPO OUT  make the zip and latestversion.json
   release.py test                          check what "pack" makes, with a file in the place of Mesen.exe
 
@@ -95,6 +96,8 @@ def test():
 match sys.argv[1:]:
     case ["version"]:
         print(get_version())
+    case ["notes"]:
+        print(get_notes(get_version()).split("\n", 1)[1].strip())
     case ["pack", exe, repo, out]:
         pack(exe, repo, out)
     case ["test"]:
