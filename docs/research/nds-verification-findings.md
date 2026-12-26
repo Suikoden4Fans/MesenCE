@@ -114,6 +114,10 @@ What is checked, and against what:
   States saved at 7 different lines are also loaded without the debugger: the pictures and the memories of the next 20 frames
   must be the same, also with the thread for 3D pictures. The first version started this thread in the middle of the frame: it
   counts the lines that are ready, and all the next pictures could show lines of the previous one.
+- **Step back while no window needs the instructions** (for example from the trace logger, while both processors' logs are off):
+  "step back" loads an older state and runs until the instruction before, but the functions that are called before each
+  instruction were off then, so the console never stopped. They are now also used while a step back runs
+  (`NdsConsole::NeedInstructionHooks`). `nds-check` does one with the windows of both processors closed.
 
 ## Judgment calls
 
