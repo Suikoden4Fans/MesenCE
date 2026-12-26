@@ -37,7 +37,7 @@ def get_notes(version):
 
 def to_plain_text(markdown):
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", markdown)
-    return re.sub(r"^#+ ", "", text, flags=re.M).replace("**", "").strip() + "\n"
+    return re.sub(r"^#+ ", "", text, flags=re.M).replace("**", "").replace("`", "").strip() + "\n"
 
 
 def pack(exe, repo, out):

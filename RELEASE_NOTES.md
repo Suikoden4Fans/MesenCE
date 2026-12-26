@@ -17,7 +17,7 @@ Nintendo DS, the Atari consoles and the Genesis.
 ## New functions
 
 - Save states without compression: "Save As Uncompressed" and "Load As Uncompressed".
-- The games of the new consoles also open from `.zip` and `.7z` files.
+- The games of the new consoles (except Sega CD) also open from `.zip` and `.7z` files.
 - Freeze and Unfreeze in the memory viewer, for Genesis, Atari and Nintendo DS games.
 - "Check for updates" finds the new versions of this project.
 
