@@ -648,6 +648,10 @@ bin/savestate-roundtrip bin/lynx
 description = "The pictures used by the UI's code exist (icons of the menus and of each debugger window)"
 run = "python3 -I tools/ui-check/check_assets.py"
 
+[tasks."test:ui-number-box"]
+description = "The boxes where the user types a number: every type and limit, and the memory search window's formats and sizes"
+run = "dotnet run -c Release --project tools/ui-check/number-box"
+
 [tasks."test:nds"]
 description = "Nintendo DS (melonDS's core, unmodified): 6 programs (tests/NDS: buttons, touch screen, 3D, tiles, memory, save data, calls) vs the recorded pictures, RAM and sound, also with a second thread, with the debugger and with garbage in new memory; then input, cheats, frozen memory, memory viewer, saves, save states, rewind and the debugger"
 depends = ["core"]

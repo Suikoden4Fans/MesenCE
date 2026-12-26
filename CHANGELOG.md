@@ -51,6 +51,9 @@ the test that keeps it fixed.
   missing), and the trace logger shows the registers of all these processors
   ([md-verification-findings.md](docs/research/md-verification-findings.md), C19).
 - The help of the script window lists the processors and memories of all the consoles.
+- Memory search: no error anymore when typing a 32-bit value ("Value was either too large or too small for an Int32"), and
+  values above 2,147,483,647 work. With big memories (4 MB on the Nintendo DS), the window needs 1 GB less memory and doesn't
+  slow down the application ([nds-verification-findings.md](docs/research/nds-verification-findings.md), N8).
 
 ## 2.2.1-fork.1 (2026-11-24)
 

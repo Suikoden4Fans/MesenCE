@@ -85,6 +85,25 @@ test program didn't use interrupts, and its cheats did nothing. `idle7.c` uses t
 - **Fix (in this project's code):** `NdsEngine::IsOwnBiosAccess`: the BIOS can read itself. Games still can't read it.
 - **Test:** `nds-check` (programs and debugger) with `debug.nds`.
 
+### N8. Memory search: an error with 32-bit values (all consoles), and more than 1 GB of memory for the main RAM
+
+- **Reproduction (Windows):** Debug → Memory Search, format "Unsigned", size "32-bit", "Specific value", type 99: "Value was
+  either too large or too small for an Int32". Reported by a user with a DS game, but the console doesn't matter; "Hex" has the
+  same problem. With a DS game, opening the window also takes 1.4 GB of memory and more than one core of the processor, and
+  each search about 50 MB more.
+- **Cause:** the text box converted the maximum (4,294,967,295) to the type of the value, an `int`. This code is in the original
+  project. The window also had one object for each address, and updated all of them 30 times per second: 4 million for the main
+  RAM. The addresses that didn't match were kept in sets, which "Undo" copied for each search.
+- **Fix:** `MesenNumericTextBox` compares a value with its limits without converting them, and also writes its text again when only
+  the format changes (99 was then read as hexadecimal 99). The value of the search is a 64-bit number, and keeps the same bits
+  when the size or the format changes. The list (`VirtualList`) only creates the rows that are displayed, and the search keeps the
+  addresses that match. ROMs of more than 8 MB (up to 512 MB) aren't read again for each frame.
+- **Result (Windows):** 0.4 GB instead of 1.4 GB, more than half of it for the core's access counters (40 bytes for each address).
+  The application's windows answer in less than 1 ms instead of 10. When the user types an address in the list, it is shown after
+  0.3 seconds.
+- **Test:** `mise run test:ui-number-box` does the same steps with the text box's code, for each type, limit, size and format. With the
+  previous code it finds this error.
+
 ## The debugger
 
 melonDS can call a function before each instruction, for its connection with GDB. This project gives it an own version of these

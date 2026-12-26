@@ -49,12 +49,12 @@ namespace Mesen.Debugger.Windows
 
 				case ConsoleNotificationType.PpuFrameDone:
 					if(!ToolRefreshHelper.LimitFps(this, 30)) {
-						_model.RefreshData(false);
+						_model.RefreshData();
 					}
 					break;
 
 				case ConsoleNotificationType.CodeBreak:
-					_model.RefreshData(true);
+					_model.RefreshData();
 					break;
 			}
 		}

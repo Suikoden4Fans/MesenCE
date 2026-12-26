@@ -77,6 +77,12 @@ namespace Mesen.Controls
 				x.UpdateText(true);
 			});
 
+			HexProperty.Changed.AddClassHandler<MesenNumericTextBox>((x, e) => {
+				if(x.IsInitialized) {
+					x.MaxLength = x.GetMaxLength();
+					x.UpdateText(true);
+				}
+			});
 
 			TextProperty.Changed.AddClassHandler<MesenNumericTextBox>((x, e) => {
 				if(!x.IsInitialized) {
@@ -228,14 +234,15 @@ namespace Mesen.Controls
 			}
 
 			long? max = GetMax();
-			long? min = GetMin();
+			long min = GetMin() ?? 0;
 
-			if(max != null && val.CompareTo(Convert.ChangeType(max, val.GetType())) > 0) {
-				val = (IComparable)Convert.ChangeType(max, val.GetType());
-			} else if(min != null && val.CompareTo(Convert.ChangeType(min, val.GetType())) < 0) {
+			//Compare them as decimals, which can contain all the integers: the limits don't always fit in the type of the value
+			//(e.g. an int with a maximum of 0xFFFFFFFF)
+			decimal number = Convert.ToDecimal(val);
+			if(number > max) {
+				val = (IComparable)Convert.ChangeType(max.Value, val.GetType());
+			} else if(number < min) {
 				val = (IComparable)Convert.ChangeType(min, val.GetType());
-			} else if(min == null && val.CompareTo(Convert.ChangeType(0, val.GetType())) < 0) {
-				val = (IComparable)Convert.ChangeType(0, val.GetType());
 			}
 			if(!object.Equals(Value, val)) {
 				Value = val;
