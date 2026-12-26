@@ -113,7 +113,7 @@ namespace Mesen.Interop
 		public static Bitmap? GetSaveStatePreview(string saveStatePath)
 		{
 			if(File.Exists(saveStatePath)) {
-				byte[] buffer = new byte[512 * 478 * 4];
+				byte[] buffer = new byte[704 * 576 * 4];
 				Int32 size = EmuApi.GetSaveStatePreviewWrapper(saveStatePath, buffer);
 				if(size > 0) {
 					Array.Resize(ref buffer, size);
@@ -128,6 +128,13 @@ namespace Mesen.Interop
 		[DllImport(DllPath)][return: MarshalAs(UnmanagedType.I1)] public static extern bool GetConvertedCheat([In] InteropCheatCode input, ref InteropInternalCheatCode output);
 		[DllImport(DllPath)] public static extern void SetCheats([In] InteropCheatCode[] cheats, UInt32 cheatCount);
 		[DllImport(DllPath)] public static extern void ClearCheats();
+
+		//Files of the discs of a Saturn game, and the one that is in the drive
+		[DllImport(DllPath, EntryPoint = "GetSaturnDiscs")] private static extern void GetSaturnDiscsWrapper(IntPtr outFileList, Int32 maxLength);
+		public static string[] GetSaturnDiscs() { return Utf8Utilities.CallStringApi(GetSaturnDiscsWrapper, 100000).Split('\n', StringSplitOptions.RemoveEmptyEntries); }
+		[DllImport(DllPath, EntryPoint = "GetSaturnCurrentDisc")] private static extern void GetSaturnCurrentDiscWrapper(IntPtr outFile, Int32 maxLength);
+		public static string GetSaturnCurrentDisc() { return Utf8Utilities.CallStringApi(GetSaturnCurrentDiscWrapper, 100000); }
+		[DllImport(DllPath)] public static extern void ChangeSaturnDisc([MarshalAs(UnmanagedType.LPUTF8Str)] string filename);
 
 		[DllImport(DllPath)] public static extern void InputBarcode(UInt64 barcode, UInt32 digitCount);
 		[DllImport(DllPath)] public static extern void ProcessTapeRecorderAction(TapeRecorderAction action, [MarshalAs(UnmanagedType.LPUTF8Str)] string filename = "");
@@ -189,7 +196,9 @@ namespace Mesen.Interop
 
 		Lynx,
 
-		Nds
+		Nds,
+
+		SaturnCdRom
 	}
 
 	public enum ConsoleType
@@ -205,6 +214,7 @@ namespace Mesen.Interop
 		Atari = 8,
 		Lynx = 9,
 		Nds = 10,
+		Saturn = 11,
 	}
 
 	public enum ByteCodeFormat
@@ -301,7 +311,11 @@ namespace Mesen.Interop
 		M32xMasterBios,
 		M32xSlaveBios,
 		M32xVectorBios,
-		LynxBootRom
+		LynxBootRom,
+		SaturnJapan,
+		SaturnUsaEurope,
+		SaturnKof95,
+		SaturnUltraman
 	}
 
 	public struct MissingFirmwareMessage
@@ -362,7 +376,8 @@ namespace Mesen.Interop
 		MdProActionReplay,
 		AtariCustom,
 		LynxCustom,
-		NdsActionReplay
+		NdsActionReplay,
+		SaturnActionReplay
 	}
 
 	public static class CheatTypeExtensions
@@ -379,6 +394,7 @@ namespace Mesen.Interop
 				CheatType.AtariCustom => CpuType.Atari,
 				CheatType.LynxCustom => CpuType.Lynx,
 				CheatType.NdsActionReplay => CpuType.NdsArm9,
+				CheatType.SaturnActionReplay => CpuType.SaturnMaster,
 				_ => throw new NotImplementedException("unsupported cheat type")
 			};
 		}
@@ -395,8 +411,8 @@ namespace Mesen.Interop
 		{
 			Type = type;
 
-			if(type == CheatType.NdsActionReplay) {
-				//Usually written as two groups of 8 digits
+			if(type == CheatType.NdsActionReplay || type == CheatType.SaturnActionReplay) {
+				//Usually written as two groups of digits
 				code = code.Replace(" ", "");
 			}
 

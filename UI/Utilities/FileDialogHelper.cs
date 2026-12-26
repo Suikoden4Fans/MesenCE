@@ -64,6 +64,7 @@ namespace Mesen.Utilities
 								"*.md", "*.gen", "*.smd", "*.32x",
 								"*.a26", "*.a78", "*.lnx",
 								"*.nds",
+								"*.chd", "*.ccd", "*.m3u",
 								"*.zip", "*.7z",
 								"*.ips", "*.bps"
 							}
@@ -83,6 +84,7 @@ namespace Mesen.Utilities
 						filter.Add(new FilePickerFileType("Atari 7800 ROM files") { Patterns = new List<string>() { "*.a78", "*.bin" } });
 						filter.Add(new FilePickerFileType("Atari Lynx ROM files") { Patterns = new List<string>() { "*.lnx", "*.lyx", "*.o" } });
 						filter.Add(new FilePickerFileType("Nintendo DS ROM files") { Patterns = new List<string>() { "*.nds", "*.srl", "*.dsi", "*.ids" } });
+						filter.Add(new FilePickerFileType("Sega Saturn disc images") { Patterns = new List<string>() { "*.cue", "*.chd", "*.ccd", "*.m3u", "*.toc" } });
 						filter.Add(new FilePickerFileType("Patch files (IPS/BPS)") { Patterns = new List<string>() { "*.ips", "*.bps" } });
 					} else if(ext == FileDialogHelper.FirmwareExt) {
 						filter.Add(new FilePickerFileType("All firmware files") { Patterns = new List<string>() { "*.sfc", "*.pce", "*.nes", "*.bin", "*.rom", "*.col", "*.sms", "*.gg", "*.gba", "*.ws", "*.wsc", "*.img" } });

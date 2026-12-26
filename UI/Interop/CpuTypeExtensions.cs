@@ -29,6 +29,9 @@ namespace Mesen.Interop
 				CpuType.Lynx => MemoryType.LynxMemory,
 				CpuType.NdsArm9 => MemoryType.NdsArm9Memory,
 				CpuType.NdsArm7 => MemoryType.NdsArm7Memory,
+				CpuType.SaturnMaster => MemoryType.SaturnMasterMemory,
+				CpuType.SaturnSlave => MemoryType.SaturnSlaveMemory,
+				CpuType.SaturnM68k => MemoryType.SaturnM68kMemory,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -47,6 +50,7 @@ namespace Mesen.Interop
 				CpuType.Atari => MemoryType.AtariPrgRom,
 				CpuType.Lynx => MemoryType.LynxWorkRam,
 				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsVideoRam,
+				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => MemoryType.SaturnVdp2Ram,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -65,6 +69,7 @@ namespace Mesen.Interop
 				CpuType.Atari => MemoryType.None,
 				CpuType.Lynx => MemoryType.None,
 				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsSpriteRam,
+				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => MemoryType.None,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -91,6 +96,8 @@ namespace Mesen.Interop
 				CpuType.Atari => MemoryType.AtariPrgRom,
 				CpuType.Lynx => MemoryType.LynxPrgRom,
 				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsMainRam, //The programs are copied there
+				CpuType.SaturnMaster or CpuType.SaturnSlave => MemoryType.SaturnWorkRamHigh,
+				CpuType.SaturnM68k => MemoryType.SaturnSoundRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -118,6 +125,8 @@ namespace Mesen.Interop
 				CpuType.Atari => MemoryType.AtariWorkRam,
 				CpuType.Lynx => MemoryType.LynxWorkRam,
 				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsMainRam,
+				CpuType.SaturnMaster or CpuType.SaturnSlave => MemoryType.SaturnWorkRamHigh,
+				CpuType.SaturnM68k => MemoryType.SaturnSoundRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -145,6 +154,8 @@ namespace Mesen.Interop
 				CpuType.Atari => 4,
 				CpuType.Lynx => 4,
 				CpuType.NdsArm9 or CpuType.NdsArm7 => 8,
+				CpuType.SaturnMaster or CpuType.SaturnSlave => 8,
+				CpuType.SaturnM68k => 6,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -172,6 +183,8 @@ namespace Mesen.Interop
 				CpuType.Atari => 3,
 				CpuType.Lynx => 3,
 				CpuType.NdsArm9 or CpuType.NdsArm7 => 4,
+				CpuType.SaturnMaster or CpuType.SaturnSlave => 2,
+				CpuType.SaturnM68k => 10,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -223,6 +236,9 @@ namespace Mesen.Interop
 				CpuType.Lynx => DebuggerFlags.LynxDebuggerEnabled,
 				CpuType.NdsArm9 => DebuggerFlags.NdsArm9DebuggerEnabled,
 				CpuType.NdsArm7 => DebuggerFlags.NdsArm7DebuggerEnabled,
+				CpuType.SaturnMaster => DebuggerFlags.SaturnMasterDebuggerEnabled,
+				CpuType.SaturnSlave => DebuggerFlags.SaturnSlaveDebuggerEnabled,
+				CpuType.SaturnM68k => DebuggerFlags.SaturnM68kDebuggerEnabled,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -247,6 +263,7 @@ namespace Mesen.Interop
 				CpuType.Atari => ConsoleType.Atari,
 				CpuType.Lynx => ConsoleType.Lynx,
 				CpuType.NdsArm9 or CpuType.NdsArm7 => ConsoleType.Nds,
+				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => ConsoleType.Saturn,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -374,6 +391,20 @@ namespace Mesen.Interop
 				case MemoryType.NdsSharedWram:
 				case MemoryType.NdsVideoRam:
 					return cpuType == CpuType.NdsArm9 || cpuType == CpuType.NdsArm7;
+
+				case MemoryType.SaturnWorkRamHigh:
+				case MemoryType.SaturnWorkRamLow:
+				case MemoryType.SaturnVdp1Ram:
+				case MemoryType.SaturnVdp1FrameBuffer:
+				case MemoryType.SaturnVdp2Ram:
+				case MemoryType.SaturnColorRam:
+				case MemoryType.SaturnBackupRam:
+				case MemoryType.SaturnCartRam:
+				case MemoryType.SaturnBootRom:
+					return cpuType == CpuType.SaturnMaster || cpuType == CpuType.SaturnSlave;
+
+				case MemoryType.SaturnSoundRam:
+					return cpuType == CpuType.SaturnMaster || cpuType == CpuType.SaturnSlave || cpuType == CpuType.SaturnM68k;
 
 				default:
 					//All other types are specific to a single CPU type

@@ -5,6 +5,17 @@ Changes in this project (Suikoden4Fans/MesenCE) since upstream MesenCE 2.2.1. Ve
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
+## 2.2.1.2
+
+### New: Sega Saturn
+
+- The core of Beetle Saturn, from Mednafen (in `BeetleSaturn/`): discs as `.cue`, `.ccd`, `.chd` and `.m3u`, games with several discs
+  (Game → Change Disc), control pad, mouse and light gun, saves in the console's memory and in a cartridge, extended RAM
+  cartridges, Action Replay cheats, save states, rewind, movies, memory viewer with freeze and unfreeze for 8 memories, memory
+  search. The BIOS of the console is needed (`sega_101.bin` or `mpr-17933.bin`).
+- Checked with programs written for it, on Linux and Windows:
+  [saturn-verification-findings.md](docs/research/saturn-verification-findings.md).
+
 ## 2.2.1.1 (2026-12-26)
 
 The first release of this project. A short version of this list is in [RELEASE_NOTES.md](RELEASE_NOTES.md).

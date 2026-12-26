@@ -219,6 +219,15 @@
     <ClInclude Include="NDS\NdsControlManager.h" />
     <ClInclude Include="NDS\NdsDefaultVideoFilter.h" />
     <ClInclude Include="NDS\NdsTypes.h" />
+    <ClInclude Include="Saturn\Debugger\SaturnDebugger.h" />
+    <ClInclude Include="Saturn\Input\ISaturnDevice.h" />
+    <ClInclude Include="Saturn\Input\SaturnController.h" />
+    <ClInclude Include="Saturn\Input\SaturnLightGun.h" />
+    <ClInclude Include="Saturn\Input\SaturnMouse.h" />
+    <ClInclude Include="Saturn\SaturnConsole.h" />
+    <ClInclude Include="Saturn\SaturnControlManager.h" />
+    <ClInclude Include="Saturn\SaturnDefaultVideoFilter.h" />
+    <ClInclude Include="Saturn\SaturnTypes.h" />
     <ClInclude Include="Shared\Processors\M65C02\M65C02Engine.h" />
     <ClInclude Include="Shared\Processors\M6502\M6502Engine.h" />
     <ClInclude Include="Shared\Audio\Sn76489.h" />
@@ -1156,6 +1165,9 @@
     <ClCompile Include="NDS\Debugger\NdsTraceLogger.cpp" />
     <ClCompile Include="NDS\NdsConsole.cpp" />
     <ClCompile Include="NDS\NdsControlManager.cpp" />
+    <ClCompile Include="Saturn\Debugger\SaturnDebugger.cpp" />
+    <ClCompile Include="Saturn\SaturnConsole.cpp" />
+    <ClCompile Include="Saturn\SaturnControlManager.cpp" />
     <ClCompile Include="Debugger\ExpressionEvaluator.Atari.cpp" />
     <None Include="Shared\Processors\Z80\Z80Engine.inl" />
     <ClCompile Include="SMS\SmsFmAudio.cpp" />

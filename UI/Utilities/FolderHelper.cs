@@ -20,7 +20,8 @@ namespace Mesen.Utilities
 			".ws", ".wsc", ".pc2",
 			".md", ".gen", ".smd", ".32x",
 			".a26", ".a78", ".lnx",
-			".nds"
+			".nds",
+			".chd", ".ccd", ".m3u"
 		};
 
 		public static bool IsRomFile(string path)

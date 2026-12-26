@@ -37,6 +37,7 @@ private:
 	Atari7800Config _atari7800;
 	LynxConfig _lynx;
 	NdsConfig _nds;
+	SaturnConfig _saturn;
 
 	atomic<uint32_t> _flags;
 	atomic<uint64_t> _debuggerFlags;
@@ -121,6 +122,9 @@ public:
 
 	void SetNdsConfig(NdsConfig& config);
 	NdsConfig& GetNdsConfig();
+
+	void SetSaturnConfig(SaturnConfig& config);
+	SaturnConfig& GetSaturnConfig();
 
 	void SetGameConfig(GameConfig& config);
 	GameConfig& GetGameConfig();

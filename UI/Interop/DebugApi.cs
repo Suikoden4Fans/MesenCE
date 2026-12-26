@@ -126,6 +126,7 @@ namespace Mesen.Interop
 				CpuType.Atari => GetPpuState<AtariVideoState>(cpuType),
 				CpuType.Lynx => GetPpuState<LynxMikeyState>(cpuType),
 				CpuType.NdsArm9 or CpuType.NdsArm7 => GetPpuState<NdsPpuState>(cpuType),
+				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => GetPpuState<SaturnPpuState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -152,6 +153,7 @@ namespace Mesen.Interop
 				CpuType.Atari => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.Lynx => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.NdsArm9 or CpuType.NdsArm7 => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
+				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -583,6 +585,8 @@ namespace Mesen.Interop
 				CpuType.Atari => state is AtariCpuState,
 				CpuType.Lynx => state is LynxCpuState,
 				CpuType.NdsArm9 or CpuType.NdsArm7 => state is GbaCpuState,
+				CpuType.SaturnMaster or CpuType.SaturnSlave => state is M32xSh2State,
+				CpuType.SaturnM68k => state is MdM68kState,
 				_ => false
 			};
 		}
@@ -601,6 +605,7 @@ namespace Mesen.Interop
 				ConsoleType.Atari => state is AtariVideoState,
 				ConsoleType.Lynx => state is LynxMikeyState,
 				ConsoleType.Nds => state is NdsPpuState,
+				ConsoleType.Saturn => state is SaturnPpuState,
 				_ => false
 			};
 		}
@@ -639,6 +644,9 @@ namespace Mesen.Interop
 		LynxMemory,
 		NdsArm9Memory,
 		NdsArm7Memory,
+		SaturnMasterMemory,
+		SaturnSlaveMemory,
+		SaturnM68kMemory,
 
 		SnesPrgRom,
 		SnesWorkRam,
@@ -768,6 +776,17 @@ namespace Mesen.Interop
 		NdsSaveRam,
 		NdsArm9BootRom,
 		NdsArm7BootRom,
+
+		SaturnWorkRamHigh,
+		SaturnWorkRamLow,
+		SaturnVdp1Ram,
+		SaturnVdp1FrameBuffer,
+		SaturnVdp2Ram,
+		SaturnColorRam,
+		SaturnSoundRam,
+		SaturnBackupRam,
+		SaturnCartRam,
+		SaturnBootRom,
 
 		None,
 	}
@@ -1714,7 +1733,10 @@ namespace Mesen.Interop
 		Atari,
 		Lynx,
 		NdsArm9,
-		NdsArm7
+		NdsArm7,
+		SaturnMaster,
+		SaturnSlave,
+		SaturnM68k
 	}
 
 	public enum StepType

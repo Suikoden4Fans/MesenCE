@@ -701,7 +701,10 @@ void Disassembler::GetLineData(DisassemblyResult& row, CpuType type, MemoryType 
 				case CpuType::McdM68k:
 				case CpuType::MdZ80:
 				case CpuType::M32xMaster:
-				case CpuType::M32xSlave: {
+				case CpuType::M32xSlave:
+				case CpuType::SaturnMaster:
+				case CpuType::SaturnSlave:
+				case CpuType::SaturnM68k: {
 					CodeDataLogger* cdl = cdlManager->GetCodeDataLogger(row.Address.Type);
 					if(!disInfo.IsInitialized()) {
 						disInfo = DisassemblyInfo(row.Address.Address, 0, lineCpuType, row.Address.Type, _memoryDumper);

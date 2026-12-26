@@ -442,6 +442,11 @@ namespace Mesen.Config
 
 		//Nintendo DS
 		NdsController,
+
+		//Saturn
+		SaturnController,
+		SaturnLightGun,
+		SaturnMouse,
 	}
 
 	public static class ControllerTypeExtensions
@@ -479,6 +484,7 @@ namespace Mesen.Config
 				case ControllerType.Atari7800Switches:
 				case ControllerType.LynxController:
 				case ControllerType.NdsController:
+				case ControllerType.SaturnController:
 					return true;
 			}
 
@@ -513,6 +519,7 @@ namespace Mesen.Config
 				case ControllerType.Atari7800Joystick:
 				case ControllerType.LynxController:
 				case ControllerType.NdsController:
+				case ControllerType.SaturnController:
 					return true;
 			}
 
@@ -578,6 +585,9 @@ namespace Mesen.Config
 				case ControllerType.Atari7800Switches:
 				case ControllerType.LynxController:
 				case ControllerType.NdsController:
+				case ControllerType.SaturnController:
+				case ControllerType.SaturnLightGun:
+				case ControllerType.SaturnMouse:
 					return true;
 			}
 

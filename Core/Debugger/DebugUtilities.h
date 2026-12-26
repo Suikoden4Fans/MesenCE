@@ -32,6 +32,9 @@ public:
 			case CpuType::Lynx: return MemoryType::LynxMemory;
 			case CpuType::NdsArm9: return MemoryType::NdsArm9Memory;
 			case CpuType::NdsArm7: return MemoryType::NdsArm7Memory;
+			case CpuType::SaturnMaster: return MemoryType::SaturnMasterMemory;
+			case CpuType::SaturnSlave: return MemoryType::SaturnSlaveMemory;
+			case CpuType::SaturnM68k: return MemoryType::SaturnM68kMemory;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -62,6 +65,9 @@ public:
 			case CpuType::Lynx: return 4;
 			case CpuType::NdsArm9: return 8;
 			case CpuType::NdsArm7: return 8;
+			case CpuType::SaturnMaster: return 8;
+			case CpuType::SaturnSlave: return 8;
+			case CpuType::SaturnM68k: return 6;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -266,6 +272,25 @@ public:
 			case MemoryType::NdsArm7BootRom:
 				return CpuType::NdsArm7;
 
+			case MemoryType::SaturnMasterMemory:
+			case MemoryType::SaturnWorkRamHigh:
+			case MemoryType::SaturnWorkRamLow:
+			case MemoryType::SaturnVdp1Ram:
+			case MemoryType::SaturnVdp1FrameBuffer:
+			case MemoryType::SaturnVdp2Ram:
+			case MemoryType::SaturnColorRam:
+			case MemoryType::SaturnBackupRam:
+			case MemoryType::SaturnCartRam:
+			case MemoryType::SaturnBootRom:
+				return CpuType::SaturnMaster;
+
+			case MemoryType::SaturnSlaveMemory:
+				return CpuType::SaturnSlave;
+
+			case MemoryType::SaturnM68kMemory:
+			case MemoryType::SaturnSoundRam:
+				return CpuType::SaturnM68k;
+
 			default:
 				throw std::runtime_error("Invalid CPU type");
 		}
@@ -278,7 +303,7 @@ public:
 
 	static constexpr MemoryType GetLastCpuMemoryType()
 	{
-		return MemoryType::NdsArm7Memory;
+		return MemoryType::SaturnM68kMemory;
 	}
 
 	static constexpr bool IsPpuMemory(MemoryType memType)
@@ -323,6 +348,12 @@ public:
 			case MemoryType::NdsVideoRam:
 			case MemoryType::NdsPaletteRam:
 			case MemoryType::NdsSpriteRam:
+				return true;
+
+			case MemoryType::SaturnVdp1Ram:
+			case MemoryType::SaturnVdp1FrameBuffer:
+			case MemoryType::SaturnVdp2Ram:
+			case MemoryType::SaturnColorRam:
 				return true;
 
 			default:
@@ -375,6 +406,7 @@ public:
 			case MemoryType::M32xBootRom:
 			case MemoryType::NdsArm9BootRom:
 			case MemoryType::NdsArm7BootRom:
+			case MemoryType::SaturnBootRom:
 				return true;
 
 			default:
@@ -401,6 +433,8 @@ public:
 			case MemoryType::MdSaveRam:
 			case MemoryType::McdBackupRam:
 			case MemoryType::NdsSaveRam:
+			case MemoryType::SaturnBackupRam:
+			case MemoryType::SaturnCartRam:
 				return false;
 
 			default:
@@ -410,14 +444,14 @@ public:
 
 	static constexpr CpuType GetLastCpuType()
 	{
-		return CpuType::NdsArm7;
+		return CpuType::SaturnM68k;
 	}
 
 	//False for memory that can't contain code, and that is too big (the DS's cartridges have up to 512 MB) to store
 	//the disassembly and the number of accesses of each byte
 	static constexpr bool SupportsAccessInfo(MemoryType memType)
 	{
-		return memType != MemoryType::NdsPrgRom && memType != MemoryType::NdsSaveRam;
+		return memType != MemoryType::NdsPrgRom && memType != MemoryType::NdsSaveRam && memType != MemoryType::SaturnVdp1FrameBuffer && memType != MemoryType::SaturnBackupRam;
 	}
 
 	static string AddressToHex(CpuType cpuType, int32_t address)

@@ -431,7 +431,7 @@ namespace Mesen.Debugger.Windows
 			AddressInfo? GetAddress()
 			{
 				MemoryType memType = _model.Config.MemoryType;
-				if(_editor.SelectionLength <= 1 && !memType.IsPpuMemory()) {
+				if(_editor.SelectionLength <= 1 && !memType.IsPpuMemory() && memType.ToCpuType().GetConsoleType().HasDebugger()) {
 					AddressInfo relAddr;
 					if(!memType.IsRelativeMemory()) {
 						relAddr = DebugApi.GetRelativeAddress(new AddressInfo() { Address = _model.SelectionStart, Type = memType }, memType.ToCpuType());
@@ -570,7 +570,7 @@ namespace Mesen.Debugger.Windows
 				HintText = () => GetAddressRange(),
 				Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.MemoryViewer_AddToWatch),
 
-				IsEnabled = () => _model.Config.MemoryType.SupportsWatch(),
+				IsEnabled = () => _model.Config.MemoryType.SupportsWatch() && _model.Config.MemoryType.ToCpuType().GetConsoleType().HasDebugger(),
 
 				OnClick = () => {
 					string[] toAdd = Enumerable.Range(_editor.SelectionStart, Math.Max(1, _editor.SelectionLength)).Select((num) => $"[${num.ToString("X2")}]").ToArray();
@@ -585,6 +585,8 @@ namespace Mesen.Debugger.Windows
 				ActionType = ActionType.EditBreakpoint,
 				HintText = () => GetAddressRange(),
 				Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.MemoryViewer_EditBreakpoint),
+
+				IsEnabled = () => _model.Config.MemoryType.ToCpuType().GetConsoleType().HasDebugger(),
 
 				OnClick = async () => {
 					uint startAddress = (uint)_editor.SelectionStart;

@@ -232,7 +232,8 @@ namespace Mesen.Utilities
 					InputApi.HasControlDevice(ControllerType.BandaiHyperShot) ||
 					InputApi.HasControlDevice(ControllerType.MdMenacer) ||
 					InputApi.HasControlDevice(ControllerType.MdJustifier) ||
-					InputApi.HasControlDevice(ControllerType.Atari7800LightGun)
+					InputApi.HasControlDevice(ControllerType.Atari7800LightGun) ||
+					InputApi.HasControlDevice(ControllerType.SaturnLightGun)
 				);
 
 				if(hasLightGun) {

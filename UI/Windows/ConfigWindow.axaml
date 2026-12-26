@@ -47,6 +47,9 @@
 		<DataTemplate DataType="{x:Type vm:NdsConfigViewModel}">
 			<v:NdsConfigView />
 		</DataTemplate>
+		<DataTemplate DataType="{x:Type vm:SaturnConfigViewModel}">
+			<v:SaturnConfigView />
+		</DataTemplate>
 		<DataTemplate DataType="{x:Type vm:PceConfigViewModel}">
 			<v:PceConfigView />
 		</DataTemplate>
@@ -162,6 +165,15 @@
 					<StackPanel Orientation="Horizontal">
 						<Image Source="/Assets/NdsIcon.png" Margin="0 0 10 0" />
 						<TextBlock VerticalAlignment="Center" Text="{l:Translate tabNds}" />
+					</StackPanel>
+				</TabItem.Header>
+			</TabItem>
+
+			<TabItem Content="{Binding Saturn}">
+				<TabItem.Header>
+					<StackPanel Orientation="Horizontal">
+						<Image Source="/Assets/SaturnIcon.png" Margin="0 0 10 0" />
+						<TextBlock VerticalAlignment="Center" Text="{l:Translate tabSaturn}" />
 					</StackPanel>
 				</TabItem.Header>
 			</TabItem>

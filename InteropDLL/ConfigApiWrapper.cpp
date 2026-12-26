@@ -95,6 +95,11 @@ extern "C"
 		_emu->GetSettings()->SetNdsConfig(config);
 	}
 
+	DllExport void __stdcall SetSaturnConfig(SaturnConfig config)
+	{
+		_emu->GetSettings()->SetSaturnConfig(config);
+	}
+
 	DllExport void __stdcall SetWsConfig(WsConfig config)
 	{
 		_emu->GetSettings()->SetWsConfig(config);

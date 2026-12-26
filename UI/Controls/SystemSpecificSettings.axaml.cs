@@ -60,6 +60,11 @@ namespace Mesen.Controls
 			NavigateTo(ConfigWindowTab.Nds);
 		}
 
+		private void OnClickSaturn(object sender, RoutedEventArgs e)
+		{
+			NavigateTo(ConfigWindowTab.Saturn);
+		}
+
 		private void OnClickPcEngine(object sender, RoutedEventArgs e)
 		{
 			NavigateTo(ConfigWindowTab.PcEngine);

@@ -1,0 +1,129 @@
+--- a/mednafen/mednafen-types.h
++++ b/mednafen/mednafen-types.h
+@@ -12,7 +12,7 @@
+ 
+ #include <retro_inline.h>
+ 
+-#ifdef __GNUC__
++#if defined(__GNUC__) || defined(__clang__)	/* MesenCE: Clang on Windows needs the alignments, too */
+ #define MDFN_UNLIKELY(n) __builtin_expect((n) != 0, 0)
+ #define MDFN_LIKELY(n) __builtin_expect((n) != 0, 1)
+ 
+--- a/mednafen/ss/scu.inc
++++ b/mednafen/ss/scu.inc
+@@ -3682,11 +3682,14 @@
+ //
+ // TODO: Check start read/write address updating when wrapping to next bus or beyond end of SDRAM.
+ //
++void SaturnDebug_AfterDma(void);	/* MesenCE: Interface/SaturnDebug.inc */
+ static INLINE void UpdateDMAInner(DMALevelS* d)
+ {
+  static bool (*const LoopFuncs[3])(DMALevelS*) = { DMA_Loop_0, DMA_Loop_1, DMA_Loop_2 };
+ 
+- if(MDFN_UNLIKELY(LoopFuncs[d->WriteBus](d)))
++ const bool done = LoopFuncs[d->WriteBus](d);
++ SaturnDebug_AfterDma();	/* MesenCE */
++ if(MDFN_UNLIKELY(done))
+  {
+   if(d->TableReadFunc && !d->FinalTransfer)
+   {
+@@ -3840,6 +3843,7 @@
+    else
+ #endif
+     ((void (*)(DSPS*))(DSP_INSTR_BASE_UIPT + (uintptr_t)(DSP_INSTR_RECOVER_TCAST)dsp->NextInstr))(dsp);
++   SaturnDebug_AfterDma();	/* MesenCE */
+   }
+  }
+ 
+--- a/mednafen/ss/sh7095.inc
++++ b/mednafen/ss/sh7095.inc
+@@ -214,6 +214,9 @@
+ }
+ 
+ #include "sh7095_mem_dispatch_proto.inc"
++static void SaturnDebug_HookAccesses(SH7095* z, unsigned first, unsigned last);	/* MesenCE: Interface/SaturnDebug.inc */
++static INLINE uint32_t SaturnDebug_FilterSlaveWrite(uint32_t A, uint32_t V, unsigned size);	/* MesenCE */
++void SaturnDebug_AfterDma(void);	/* MesenCE */
+ // WARNING: Template arguments CacheEnabled and CacheBypassHack are only valid for region==0.
+ static void SH7095_RecalcMRWFP_0(SH7095* z)
+ {
+@@ -272,6 +275,7 @@
+   z->MemReadInlineHit = (z->CCR & SH7095_CCR_CE) && !z->EIC_Setting && !z->CBH_Setting;
+  else
+   z->MemReadInlineHit = (z->CCR & SH7095_CCR_CE) && !(!z->EIC_Setting && z->CBH_Setting);
++ SaturnDebug_HookAccesses(z, 0, 0);	/* MesenCE */
+ }
+ 
+ static void SH7095_RecalcMRWFP_1_7(SH7095* z)
+@@ -317,6 +321,7 @@
+ 
+  #undef MAHL
+  #undef MAHL_P
++ SaturnDebug_HookAccesses(z, 1, 7);	/* MesenCE */
+ }
+ 
+ void SH7095_Init(SH7095* z, const bool EmulateICache, const bool CacheBypassHack)
+@@ -786,6 +791,7 @@
+   //
+   TimeOver:;
+ 
++  SaturnDebug_AfterDma();	/* MesenCE */
+   z->DMA_RoundRobinRockinBoppin = rr;
+   if((et - 128) > z->DMA_Timestamp) z->DMA_Timestamp = (et - 128);
+ 
+@@ -5401,9 +5407,10 @@
+ #define MemRead16_I(A, outval)	MemRead(-1,    uint16_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint16_A, z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match)
+ #define MemRead32_I(A, outval)	MemRead(-1,    uint32_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint32_A, z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match)
+ 
+-#define MemWrite8(A, V)  MemWrite(uint8_t,  ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), (V), /**/ z->Resume_uint8_A,  z->Resume_unmasked_A, z->Resume_uint8_V)
+-#define MemWrite16(A, V) MemWrite(uint16_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), (V), /**/ z->Resume_uint16_A, z->Resume_unmasked_A, z->Resume_uint16_V)
+-#define MemWrite32(A, V) MemWrite(uint32_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), (V), /**/ z->Resume_uint32_A, z->Resume_unmasked_A, z->Resume_uint32_V)
++/* MesenCE: SaturnDebug_FilterSlaveWrite */
++#define MemWrite8(A, V)  MemWrite(uint8_t,  ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), SaturnDebug_FilterSlaveWrite(A, V, 1), /**/ z->Resume_uint8_A,  z->Resume_unmasked_A, z->Resume_uint8_V)
++#define MemWrite16(A, V) MemWrite(uint16_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), SaturnDebug_FilterSlaveWrite(A, V, 2), /**/ z->Resume_uint16_A, z->Resume_unmasked_A, z->Resume_uint16_V)
++#define MemWrite32(A, V) MemWrite(uint32_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), SaturnDebug_FilterSlaveWrite(A, V, 4), /**/ z->Resume_uint32_A, z->Resume_unmasked_A, z->Resume_uint32_V)
+ 
+ #define CHECK_EXIT_RESUME__(n)		\
+ 	{					\
+--- a/mednafen/ss/sound.c
++++ b/mednafen/ss/sound.c
+@@ -423,6 +423,7 @@
+  clock_ratio = ratio;
+ }
+ 
++void SaturnDebug_AfterDma(void);	/* MesenCE: Interface/SaturnDebug.inc */
+ sscpu_timestamp_t SOUND_Update(sscpu_timestamp_t timestamp)
+ {
+  int32_t cpu_ts;
+@@ -457,6 +458,7 @@
+    RunSCSP();
+  }
+ 
++ SaturnDebug_AfterDma();	/* MesenCE */
+  return timestamp + 128;	/* FIXME */
+ }
+ 
+--- a/mednafen/ss/ss.c
++++ b/mednafen/ss/ss.c
+@@ -3157,3 +3157,5 @@
+ 
+    return 1;
+ }
++
++#include "../../../Interface/SaturnDebug.inc"	/* MesenCE */
+--- a/mednafen/ss/vdp2.c
++++ b/mednafen/ss/vdp2.c
+@@ -1096,6 +1096,13 @@
+ //
+ //
+ 
++/* MesenCE: for the memory viewer (Interface/SaturnDebug.inc) */
++uint16_t* VDP2_GetColorRamPointer(void);
++uint16_t* VDP2_GetColorRamPointer(void)
++{
++ return CRAM;
++}
++
+ void VDP2_SetDeinterlaceMode(unsigned mode)
+ {
+  if(mode > VDP2_DEINT_PROGRESSIVE)

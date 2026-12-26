@@ -36,6 +36,7 @@ namespace Mesen.ViewModels
 		private RomInfo RomInfo => MainWindow.RomInfo;
 		private bool IsGameRunning => RomInfo.Format != RomFormat.Unknown;
 		private bool IsFdsGame => RomInfo.Format == RomFormat.Fds;
+		private bool IsSaturnGame => RomInfo.ConsoleType == ConsoleType.Saturn;
 		private bool IsVsSystemGame => RomInfo.Format == RomFormat.VsSystem || RomInfo.Format == RomFormat.VsDualSystem;
 		private bool IsVsDualSystemGame => RomInfo.Format == RomFormat.VsDualSystem;
 		private List<RecentItem> RecentItems => ConfigManager.Config.RecentFiles.Items;
@@ -43,6 +44,8 @@ namespace Mesen.ViewModels
 		public bool AutoPaused { get; set; } = false;
 
 		private ConfigWindow? _cfgWindow = null;
+		private string[] _saturnDiscs = Array.Empty<string>();
+		private string _saturnCurrentDisc = "";
 		private MainMenuAction _selectControllerAction = new();
 		private FileSystemWatcher? _fileWatcher;
 
@@ -265,10 +268,10 @@ namespace Mesen.ViewModels
 				new ContextMenuSeparator(),
 				new MainMenuAction(EmulatorShortcut.PowerOff) { ActionType = ActionType.PowerOff },
 
-				new ContextMenuSeparator() { IsVisible = () => IsGameRunning && RomInfo.ConsoleType != ConsoleType.Gameboy && RomInfo.Format != RomFormat.GameGear && RomInfo.ConsoleType != ConsoleType.Gba && RomInfo.ConsoleType != ConsoleType.Nds },
+				new ContextMenuSeparator() { IsVisible = () => IsGameRunning && RomInfo.ConsoleType != ConsoleType.Gameboy && RomInfo.Format != RomFormat.GameGear && RomInfo.ConsoleType != ConsoleType.Gba && RomInfo.ConsoleType != ConsoleType.Nds && RomInfo.ConsoleType != ConsoleType.Saturn },
 				new MainMenuAction() {
 					ActionType = ActionType.GameConfig,
-					IsVisible = () => IsGameRunning && RomInfo.ConsoleType != ConsoleType.Gameboy && RomInfo.Format != RomFormat.GameGear && RomInfo.ConsoleType != ConsoleType.Gba && RomInfo.ConsoleType != ConsoleType.Nds,
+					IsVisible = () => IsGameRunning && RomInfo.ConsoleType != ConsoleType.Gameboy && RomInfo.Format != RomFormat.GameGear && RomInfo.ConsoleType != ConsoleType.Gba && RomInfo.ConsoleType != ConsoleType.Nds && RomInfo.ConsoleType != ConsoleType.Saturn,
 					IsEnabled = () => IsGameRunning,
 					OnClick = () => {
 						new GameConfigWindow().ShowCenteredDialog((Control)wnd);
@@ -295,6 +298,35 @@ namespace Mesen.ViewModels
 				new MainMenuAction(EmulatorShortcut.FdsEjectDisk) {
 					ActionType = ActionType.EjectDisk,
 					IsVisible = () => IsFdsGame,
+				},
+
+				new ContextMenuSeparator() { IsVisible = () => IsSaturnGame },
+				new MainMenuAction() {
+					ActionType = ActionType.ChangeDisc,
+					IsVisible = () => {
+						UpdateSaturnDiscs();
+						return IsSaturnGame;
+					},
+					SubActions = new List<object>() {
+						GetSaturnDiscItem(0),
+						GetSaturnDiscItem(1),
+						GetSaturnDiscItem(2),
+						GetSaturnDiscItem(3),
+						GetSaturnDiscItem(4),
+						GetSaturnDiscItem(5),
+						GetSaturnDiscItem(6),
+						GetSaturnDiscItem(7),
+						new ContextMenuSeparator(),
+						new MainMenuAction() {
+							ActionType = ActionType.SelectDiscFile,
+							OnClick = async () => {
+								string? file = await FileDialogHelper.OpenFile(Path.GetDirectoryName(((ResourcePath)RomInfo.RomPath).Path), wnd, "cue", "ccd", "chd", "toc");
+								if(file != null) {
+									EmuApi.ChangeSaturnDisc(file);
+								}
+							}
+						}
+					}
 				},
 
 				new ContextMenuSeparator() { IsVisible = () => IsVsSystemGame },
@@ -337,6 +369,23 @@ namespace Mesen.ViewModels
 				CustomText = "Disk " + ((diskSide / 2) + 1) + " Side " + ((diskSide % 2 == 0) ? "A" : "B"),
 				ShortcutParam = (uint)diskSide,
 				IsVisible = () => EmuApi.IsShortcutAllowed(EmulatorShortcut.FdsInsertDiskNumber, (uint)diskSide)
+			};
+		}
+
+		private void UpdateSaturnDiscs()
+		{
+			_saturnDiscs = IsSaturnGame ? EmuApi.GetSaturnDiscs() : Array.Empty<string>();
+			_saturnCurrentDisc = IsSaturnGame ? EmuApi.GetSaturnCurrentDisc() : "";
+		}
+
+		private MainMenuAction GetSaturnDiscItem(int index)
+		{
+			return new MainMenuAction() {
+				ActionType = ActionType.Custom,
+				DynamicText = () => index < _saturnDiscs.Length ? Path.GetFileNameWithoutExtension(_saturnDiscs[index]) : "",
+				IsVisible = () => index < _saturnDiscs.Length,
+				IsSelected = () => index < _saturnDiscs.Length && _saturnDiscs[index] == _saturnCurrentDisc,
+				OnClick = () => EmuApi.ChangeSaturnDisc(_saturnDiscs[index])
 			};
 		}
 
@@ -503,7 +552,7 @@ namespace Mesen.ViewModels
 					IsEnabled = () => IsGameRunning,
 					IsVisible = () => (
 						!IsGameRunning ||
-						MainWindow.RomInfo.ConsoleType != ConsoleType.Gameboy && MainWindow.RomInfo.ConsoleType != ConsoleType.Gba && MainWindow.RomInfo.ConsoleType != ConsoleType.Nds
+						MainWindow.RomInfo.ConsoleType != ConsoleType.Gameboy && MainWindow.RomInfo.ConsoleType != ConsoleType.Gba && MainWindow.RomInfo.ConsoleType != ConsoleType.Nds && MainWindow.RomInfo.ConsoleType != ConsoleType.Saturn
 					),
 					SubActions = new List<object>() {
 						GetRegionMenuItem(ConsoleRegion.Auto),
@@ -582,6 +631,10 @@ namespace Mesen.ViewModels
 					OnClick = () => OpenConfig(wnd, ConfigWindowTab.Nds)
 				},
 				new MainMenuAction() {
+					ActionType = ActionType.Saturn,
+					OnClick = () => OpenConfig(wnd, ConfigWindowTab.Saturn)
+				},
+				new MainMenuAction() {
 					ActionType = ActionType.PcEngine,
 					OnClick = () => OpenConfig(wnd, ConfigWindowTab.PcEngine)
 				},
@@ -649,7 +702,7 @@ namespace Mesen.ViewModels
 				ActionType = ActionType.Custom,
 				DynamicText = () => ResourceHelper.GetEnumText(region),
 				IsVisible = () => {
-					if(MainWindow.RomInfo.ConsoleType == ConsoleType.PcEngine || MainWindow.RomInfo.ConsoleType == ConsoleType.Gameboy || MainWindow.RomInfo.ConsoleType == ConsoleType.Ws || MainWindow.RomInfo.ConsoleType == ConsoleType.Lynx || MainWindow.RomInfo.ConsoleType == ConsoleType.Nds) {
+					if(MainWindow.RomInfo.ConsoleType == ConsoleType.PcEngine || MainWindow.RomInfo.ConsoleType == ConsoleType.Gameboy || MainWindow.RomInfo.ConsoleType == ConsoleType.Ws || MainWindow.RomInfo.ConsoleType == ConsoleType.Lynx || MainWindow.RomInfo.ConsoleType == ConsoleType.Nds || MainWindow.RomInfo.ConsoleType == ConsoleType.Saturn) {
 						return false;
 					}
 
@@ -1056,7 +1109,7 @@ namespace Mesen.ViewModels
 				new ContextMenuAction() {
 					ActionType = ActionType.OpenDebugger,
 					Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.OpenDebugger),
-					IsEnabled = () => IsGameRunning,
+					IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType.HasDebugger(),
 					OnClick = () => DebuggerWindow.GetOrOpenWindow(MainWindow.RomInfo.ConsoleType.GetMainCpuType())
 				},
 				new ContextMenuAction() {
@@ -1148,7 +1201,7 @@ namespace Mesen.ViewModels
 				new ContextMenuAction() {
 					ActionType = ActionType.OpenTraceLogger,
 					Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.OpenTraceLogger),
-					IsEnabled = () => IsGameRunning,
+					IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType.HasDebugger(),
 					OnClick = () => DebugWindowManager.GetOrOpenDebugWindow(() => new TraceLoggerWindow(new TraceLoggerViewModel()))
 				},
 				new ContextMenuSeparator(),
@@ -1198,19 +1251,19 @@ namespace Mesen.ViewModels
 				new ContextMenuAction() {
 					ActionType = ActionType.OpenProfiler,
 					Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.OpenProfiler),
-					IsEnabled = () => IsGameRunning,
+					IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType.HasDebugger(),
 					OnClick = () => DebugWindowManager.GetOrOpenDebugWindow(() => new ProfilerWindow())
 				},
 				new ContextMenuAction() {
 					ActionType = ActionType.OpenScriptWindow,
 					Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.OpenScriptWindow),
-					IsEnabled = () => IsGameRunning,
+					IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType.HasDebugger(),
 					OnClick = () => DebugWindowManager.OpenDebugWindow(() => new ScriptWindow(new ScriptWindowViewModel(null)))
 				},
 				new ContextMenuAction() {
 					ActionType = ActionType.OpenWatchWindow,
 					Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.OpenWatchWindow),
-					IsEnabled = () => IsGameRunning,
+					IsEnabled = () => IsGameRunning && MainWindow.RomInfo.ConsoleType.HasDebugger(),
 					OnClick = () => DebugWindowManager.GetOrOpenDebugWindow(() => new WatchWindow(new WatchWindowViewModel()))
 				},
 				new ContextMenuSeparator() { IsVisible = isSuperGameBoy },

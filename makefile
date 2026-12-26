@@ -152,6 +152,16 @@ ifeq ($(USE_GCC),true)
 	MELONDSFLAGS += -fno-lifetime-dse
 endif
 
+#Saturn: Beetle Saturn's files (BeetleSaturn/src), with their own options. The files of the 68000 are included by
+#Interface/M68k.c, and retro_waitable_spsc.c by thread_queue.c.
+SATURNSRC := $(shell find BeetleSaturn -name '*.cpp' -o -name '*.c' -not -path '*/m68k/*' -not -name 'retro_waitable_spsc.c')
+SATURNOBJ := $(addsuffix .o,$(basename $(SATURNSRC)))
+SATURNDEFINES := -DWANT_THREADING -DHAVE_THREADS -DNEED_DEINTERLACER -DWANT_32BPP -DNEED_CD -DHAVE_CHD -DHAVE_RCHD_DEFLATE -DHAVE_RCHD_LZMA -DHAVE_RCHD_FLAC -DHAVE_RCHD_ZSTD -DNEED_TREMOR -DNDEBUG -DSTDC_HEADERS -D__STDC_LIMIT_MACROS -D__STDC_CONSTANT_MACROS -D__LIBRETRO__ -D_LOW_ACCURACY_ -DWANT_JIT -DHAVE_MMAP
+SATURNFLAGS := -fPIC -w -fno-strict-aliasing $(SATURNDEFINES) $(filter-out -Werror -Wno-% -O3,$(MESENFLAGS)) -I BeetleSaturn/src -I BeetleSaturn/src/mednafen -I BeetleSaturn/src/mednafen/hw_cpu -I BeetleSaturn/src/libretro-common/include -I BeetleSaturn/Interface
+ifeq ($(DEBUG),0)
+	SATURNFLAGS += -O2
+endif
+
 UTILSRC := $(shell find Utilities -name '*.cpp' -o -name '*.c')
 UTILOBJ := $(addsuffix .o,$(basename $(UTILSRC)))
 
@@ -226,6 +236,15 @@ MelonDS/%.o: MelonDS/%.c
 MelonDS/%.o: MelonDS/%.cpp
 	$(CXX) --std=c++17 $(MELONDSFLAGS) -c $< -o $@
 
+BeetleSaturn/%.o: BeetleSaturn/%.c
+	$(CC) $(SATURNFLAGS) -c $< -o $@
+
+#These files are a part of ss.c
+BeetleSaturn/src/mednafen/ss/ss.o: $(wildcard BeetleSaturn/Interface/*.inc) $(wildcard BeetleSaturn/src/mednafen/ss/*.inc)
+
+BeetleSaturn/%.o: BeetleSaturn/%.cpp
+	$(CXX) --std=c++17 $(SATURNFLAGS) -c $< -o $@
+
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 	
@@ -235,10 +254,10 @@ MelonDS/%.o: MelonDS/%.cpp
 %.o: %.mm
 	$(CXX) $(OBJCXXFLAGS) -c $< -o $@
 
-InteropDLL/$(OBJFOLDER)/$(SHAREDLIB): $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SDLOBJ) $(LIBEVDEVOBJ) $(LINUXOBJ) $(DLLOBJ) $(MACOSOBJ)
+InteropDLL/$(OBJFOLDER)/$(SHAREDLIB): $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(SDLOBJ) $(LIBEVDEVOBJ) $(LINUXOBJ) $(DLLOBJ) $(MACOSOBJ)
 	mkdir -p bin
 	mkdir -p InteropDLL/$(OBJFOLDER)
-	$(CXX) $(CXXFLAGS) $(LINKOPTIONS) $(LINKCHECKUNRESOLVED) -shared -o $(SHAREDLIB) $(DLLOBJ) $(SEVENZIPOBJ) $(LUAOBJ) $(LINUXOBJ) $(MACOSOBJ) $(LIBEVDEVOBJ) $(UTILOBJ) $(SDLOBJ) $(COREOBJ) $(MELONDSOBJ) -pthread $(FSLIB) $(LIBEVDEVLIB)
+	$(CXX) $(CXXFLAGS) $(LINKOPTIONS) $(LINKCHECKUNRESOLVED) -shared -o $(SHAREDLIB) $(DLLOBJ) $(SEVENZIPOBJ) $(LUAOBJ) $(LINUXOBJ) $(MACOSOBJ) $(LIBEVDEVOBJ) $(UTILOBJ) $(SDLOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) -pthread $(FSLIB) $(LIBEVDEVLIB)
 	cp $(SHAREDLIB) bin/pgohelperlib.so
 	mv $(SHAREDLIB) InteropDLL/$(OBJFOLDER)
 
@@ -251,6 +270,7 @@ run:
 clean:
 	rm -r -f $(COREOBJ)
 	rm -r -f $(MELONDSOBJ)
+	rm -r -f $(SATURNOBJ)
 	rm -r -f $(UTILOBJ)
 	rm -r -f $(LINUXOBJ) $(LIBEVDEVOBJ)
 	rm -r -f $(SDLOBJ)
@@ -264,6 +284,6 @@ clean:
 # SevenZip - no InteropDLL, SDL, X11 or MacOS objects - so it runs without a UI or display.
 HEADLESS_GIT_COMMIT := $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
 HEADLESS_GIT_DIRTY := $(shell git diff --quiet HEAD -- 2>/dev/null && echo 0 || echo 1)
-headless: $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ)
+headless: $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ)
 	mkdir -p bin
-	$(CXX) $(CXXFLAGS) -DMESEN_GIT_COMMIT=\"$(HEADLESS_GIT_COMMIT)\" -DMESEN_GIT_DIRTY=$(HEADLESS_GIT_DIRTY) -o bin/mesen-headless tools/headless-runner/main.cpp $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) -pthread $(FSLIB)
+	$(CXX) $(CXXFLAGS) -DMESEN_GIT_COMMIT=\"$(HEADLESS_GIT_COMMIT)\" -DMESEN_GIT_DIRTY=$(HEADLESS_GIT_DIRTY) -o bin/mesen-headless tools/headless-runner/main.cpp $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) -pthread $(FSLIB)

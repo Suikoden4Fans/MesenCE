@@ -56,6 +56,7 @@ public partial class ConsoleOverrideConfig : BaseConfig<GameConfig>
 				}
 			case ConsoleType.Lynx: return ConfigManager.Config.Lynx.ConfigOverrides;
 			case ConsoleType.Nds: return ConfigManager.Config.Nds.ConfigOverrides;
+			case ConsoleType.Saturn: return ConfigManager.Config.Saturn.ConfigOverrides;
 		}
 
 		return null;

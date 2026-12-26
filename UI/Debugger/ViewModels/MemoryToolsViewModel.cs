@@ -122,6 +122,8 @@ namespace Mesen.Debugger.ViewModels
 				if(AvailableMemoryTypes.Contains(MemoryType.NdsMainRam)) {
 					//The DS's games keep nearly everything there
 					Config.MemoryType = MemoryType.NdsMainRam;
+				} else if(AvailableMemoryTypes.Contains(MemoryType.SaturnWorkRamHigh)) {
+					Config.MemoryType = MemoryType.SaturnWorkRamHigh;
 				} else {
 					Config.MemoryType = (MemoryType)(AvailableMemoryTypes.FirstOrDefault() ?? MemoryType.SnesMemory);
 				}

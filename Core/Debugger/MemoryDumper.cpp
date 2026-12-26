@@ -34,6 +34,7 @@
 #include "Lynx/LynxConsole.h"
 #include "Lynx/LynxMemoryManager.h"
 #include "NDS/NdsConsole.h"
+#include "Saturn/SaturnConsole.h"
 #include "Shared/Video/VideoDecoder.h"
 #include "Debugger/DebugTypes.h"
 #include "Debugger/DebugBreakHelper.h"
@@ -73,6 +74,8 @@ MemoryDumper::MemoryDumper(Debugger* debugger)
 		_lynxConsole = lynx;
 	} else if(NdsConsole* nds = dynamic_cast<NdsConsole*>(console)) {
 		_ndsConsole = nds;
+	} else if(SaturnConsole* saturn = dynamic_cast<SaturnConsole*>(console)) {
+		_saturnConsole = saturn;
 	}
 
 	for(int i = 0; i < DebugUtilities::GetMemoryTypeCount(); i++) {
@@ -86,6 +89,13 @@ MemoryDumper::MemoryDumper(Debugger* debugger)
 void MemoryDumper::SetMemoryState(MemoryType type, uint8_t* buffer, uint32_t length)
 {
 	if(length > GetMemorySize(type)) {
+		return;
+	}
+
+	if(_saturnConsole) {
+		for(uint32_t i = 0; i < length; i++) {
+			_saturnConsole->WriteMemory(type, i, buffer[i]);
+		}
 		return;
 	}
 
@@ -130,6 +140,9 @@ uint32_t MemoryDumper::GetMemorySize(MemoryType type)
 		case MemoryType::LynxMemory: return 0x10000;
 		case MemoryType::NdsArm9Memory: return 0x10000000;
 		case MemoryType::NdsArm7Memory: return 0x10000000;
+		case MemoryType::SaturnMasterMemory:
+		case MemoryType::SaturnSlaveMemory: return 0x08000000;
+		case MemoryType::SaturnM68kMemory: return 0x100000;
 		case MemoryType::SnesRegister: return 0x10000;
 		case MemoryType::SmsPort: return 0x100;
 		case MemoryType::WsPort: return 0x10000;
@@ -296,6 +309,19 @@ void MemoryDumper::GetMemoryState(MemoryType type, uint8_t* buffer)
 			break;
 		}
 
+		case MemoryType::SaturnMasterMemory:
+		case MemoryType::SaturnSlaveMemory:
+		case MemoryType::SaturnM68kMemory: {
+			if(_saturnConsole) {
+				uint32_t size = GetMemorySize(type);
+				CpuType cpuType = DebugUtilities::ToCpuType(type);
+				for(uint32_t i = 0; i < size; i++) {
+					buffer[i] = _saturnConsole->DebugRead(i, cpuType);
+				}
+			}
+			break;
+		}
+
 		case MemoryType::WsMemory: {
 			if(_wsConsole) {
 				WsMemoryManager* memManager = _wsConsole->GetMemoryManager();
@@ -307,6 +333,15 @@ void MemoryDumper::GetMemoryState(MemoryType type, uint8_t* buffer)
 		}
 
 		default:
+			if(_saturnConsole) {
+				//The bytes are in another order in most of the console's memories
+				uint32_t size = GetMemorySize(type);
+				for(uint32_t i = 0; i < size; i++) {
+					buffer[i] = _saturnConsole->ReadMemory(type, i);
+				}
+				break;
+			}
+
 			uint8_t* src = GetMemoryBuffer(type);
 			if(src) {
 				memcpy(buffer, src, GetMemorySize(type));
@@ -373,6 +408,9 @@ void MemoryDumper::InternalSetMemoryValues(MemoryType originalMemoryType, uint32
 				break;
 			case MemoryType::AtariMemory: _atariConsole->GetMemoryManager()->DebugWrite(address, value); break;
 			case MemoryType::LynxMemory: _lynxConsole->GetMemoryManager()->DebugWrite(address, value); break;
+			case MemoryType::SaturnMasterMemory:
+			case MemoryType::SaturnSlaveMemory:
+			case MemoryType::SaturnM68kMemory: _saturnConsole->DebugWrite(address, DebugUtilities::ToCpuType(memoryType), value); break;
 			case MemoryType::SpcDspRegisters: _spc->DebugWriteDspReg(address, value); break;
 
 			default:
@@ -386,7 +424,7 @@ void MemoryDumper::InternalSetMemoryValues(MemoryType originalMemoryType, uint32
 							undoEntry = { memoryType, address };
 						}
 
-						uint8_t originalValue = src[address];
+						uint8_t originalValue = _saturnConsole ? _saturnConsole->ReadMemory(memoryType, address) : src[address];
 						undoEntry.OriginalData.push_back(originalValue);
 					}
 
@@ -413,7 +451,11 @@ void MemoryDumper::InternalSetMemoryValues(MemoryType originalMemoryType, uint32
 						}
 
 						default:
-							src[address] = value;
+							if(_saturnConsole) {
+								_saturnConsole->WriteMemory(memoryType, address, value);
+							} else {
+								src[address] = value;
+							}
 
 							AddressInfo addr = { (int32_t)address, memoryType };
 							disassembler->InvalidateCache(addr, DebugUtilities::ToCpuType(memoryType));
@@ -496,8 +538,15 @@ uint8_t MemoryDumper::InternalGetMemoryValue(MemoryType memoryType, uint32_t add
 		case MemoryType::LynxMemory: return _lynxConsole->GetMemoryManager()->DebugRead(address);
 		case MemoryType::NdsArm9Memory: return _ndsConsole->DebugRead(address, CpuType::NdsArm9);
 		case MemoryType::NdsArm7Memory: return _ndsConsole->DebugRead(address, CpuType::NdsArm7);
+		case MemoryType::SaturnMasterMemory: return _saturnConsole->DebugRead(address, CpuType::SaturnMaster);
+		case MemoryType::SaturnSlaveMemory: return _saturnConsole->DebugRead(address, CpuType::SaturnSlave);
+		case MemoryType::SaturnM68kMemory: return _saturnConsole->DebugRead(address, CpuType::SaturnM68k);
 
 		default:
+			if(_saturnConsole) {
+				return _saturnConsole->ReadMemory(memoryType, address);
+			}
+
 			uint8_t* src = GetMemoryBuffer(memoryType);
 			return src ? src[address] : 0;
 	}

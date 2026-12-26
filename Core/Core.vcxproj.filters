@@ -3243,6 +3243,33 @@
     <ClInclude Include="NDS\NdsTypes.h">
       <Filter>NDS</Filter>
     </ClInclude>
+    <ClInclude Include="Saturn\Debugger\SaturnDebugger.h">
+      <Filter>Saturn\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Saturn\Input\ISaturnDevice.h">
+      <Filter>Saturn\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Saturn\Input\SaturnController.h">
+      <Filter>Saturn\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Saturn\Input\SaturnLightGun.h">
+      <Filter>Saturn\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Saturn\Input\SaturnMouse.h">
+      <Filter>Saturn\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Saturn\SaturnConsole.h">
+      <Filter>Saturn</Filter>
+    </ClInclude>
+    <ClInclude Include="Saturn\SaturnControlManager.h">
+      <Filter>Saturn</Filter>
+    </ClInclude>
+    <ClInclude Include="Saturn\SaturnDefaultVideoFilter.h">
+      <Filter>Saturn</Filter>
+    </ClInclude>
+    <ClInclude Include="Saturn\SaturnTypes.h">
+      <Filter>Saturn</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Shared\Video\RotateFilter.cpp">
@@ -3776,6 +3803,15 @@
     <ClCompile Include="NDS\NdsControlManager.cpp">
       <Filter>NDS</Filter>
     </ClCompile>
+    <ClCompile Include="Saturn\Debugger\SaturnDebugger.cpp">
+      <Filter>Saturn\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Saturn\SaturnConsole.cpp">
+      <Filter>Saturn</Filter>
+    </ClCompile>
+    <ClCompile Include="Saturn\SaturnControlManager.cpp">
+      <Filter>Saturn</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="PCE">
@@ -3936,6 +3972,15 @@
     </Filter>
     <Filter Include="Shared\Processors\M65C02">
       <UniqueIdentifier>{2403e1a9-ee8a-5301-9b41-331f47bbb865}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Saturn">
+      <UniqueIdentifier>{da910c7a-14e9-54fa-ae22-9b26972602bb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Saturn\Debugger">
+      <UniqueIdentifier>{3f38e390-dce2-5bc2-bfc3-cf88578dbe63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Saturn\Input">
+      <UniqueIdentifier>{2dbc59bd-d2fe-5ec3-a3b0-b1a718096696}</UniqueIdentifier>
     </Filter>
     <Filter Include="NDS">
       <UniqueIdentifier>{b7af642d-150a-5ab1-ba1f-0901f49b970c}</UniqueIdentifier>

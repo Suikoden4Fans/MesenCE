@@ -39,6 +39,7 @@ enum class RomFormat
 	Atari7800,
 	Lynx,
 	Nds,
+	SaturnCdRom,
 };
 
 struct DipSwitchInfo

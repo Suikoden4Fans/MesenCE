@@ -120,6 +120,11 @@ public static class FirmwareTypeExtensions
 			case FirmwareType.M32xVectorBios: return new("32X_G_BIOS.bin", "[BIOS] 32X M68000 (USA).bin") { new(0x100, "A2D6B6E1544467E27D404634DE6E6B0A54ED4B3BABB6B71739A260E1BE04EBFC") };
 			//Optional: MesenCE has a replacement. The hash of the original isn't known: any file with the right size can be used.
 			case FirmwareType.LynxBootRom: return new("lynxboot.img") { new(0x200) };
+			//There are several versions of the Saturn's BIOS: any file with the right size can be used
+			case FirmwareType.SaturnJapan: return new("sega_101.bin") { new(0x80000) };
+			case FirmwareType.SaturnUsaEurope: return new("mpr-17933.bin") { new(0x80000) };
+			case FirmwareType.SaturnKof95: return new("mpr-18811-mx.ic1") { new(0x200000) };
+			case FirmwareType.SaturnUltraman: return new("mpr-19367-mx.ic1") { new(0x200000) };
 			case FirmwareType.Ymf288AdpcmRom: return new("ymf288_adpcm_rom.bin") { new(0x2000, "53AFD0FA9C62EDA3E2BE939E23F3ADF48A2AF8AD37BB1640261726C5D5ADEBA8") };
 		}
 

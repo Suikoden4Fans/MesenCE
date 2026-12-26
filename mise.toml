@@ -678,6 +678,25 @@ bin/nds-check disassembly tests/NDS/disassembly.txt
 bin/savestate-roundtrip bin/nds
 '''
 
+[tasks."test:saturn"]
+description = "Sega Saturn (Beetle Saturn's core, with the changes of BeetleSaturn/patches): 11 programs (tests/Saturn: pictures, sprites, sound, disc, both processors...) vs the recorded pictures, RAM and sound, also with the memory viewer and with garbage in new memory; then controllers, cheats, frozen memory, memory viewer, saves, disc formats, change of disc, save states, rewind and 2 consoles at the same time. No BIOS needed."
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+python3 -I BeetleSaturn/vendor.py check
+rm -rf bin/saturn && mkdir -p bin/saturn
+python3 -I -m zipfile -e tests/Saturn/programs.zip bin/saturn
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/saturn-check/check.cpp "$lib" -pthread -o bin/saturn-check
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+bin/saturn-check programs bin/saturn tests/Saturn/expected.txt
+# New memory isn't always filled with zeros (Linux: glibc's MALLOC_PERTURB_, macOS: MallocPreScribble)
+MALLOC_PERTURB_=170 MallocPreScribble=1 bin/saturn-check programs bin/saturn tests/Saturn/expected.txt
+bin/saturn-check features bin/saturn
+'''
+
 [tasks."test:md-xarch"]
 description = "Mega Drive: byte-identical captures and cross-loadable states between this build and another (e.g. x86-64) runner: mise run test:md-xarch -- <other mesen-headless>"
 depends = ["headless"]

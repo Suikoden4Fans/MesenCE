@@ -13,6 +13,7 @@
 #include "Core/Shared/CheatManager.h"
 #include "Core/Shared/DebuggerRequest.h"
 #include "Core/Netplay/GameClient.h"
+#include "Core/Saturn/SaturnConsole.h"
 #include "Utilities/ArchiveReader.h"
 #include "Utilities/FolderUtilities.h"
 #include "Utilities/StringUtilities.h"
@@ -313,6 +314,36 @@ extern "C"
 	DllExport void __stdcall GetRomHash(HashType hashType, char* outBuffer, uint32_t maxLength)
 	{
 		StringUtilities::CopyToBuffer(_emu->GetHash(hashType), outBuffer, maxLength);
+	}
+
+	DllExport void __stdcall GetSaturnDiscs(char* outBuffer, uint32_t maxLength)
+	{
+		string discs;
+		shared_ptr<IConsole> console = _emu->GetConsole();
+		if(SaturnConsole* saturn = dynamic_cast<SaturnConsole*>(console.get())) {
+			for(string& disc : saturn->GetDiscList()) {
+				discs += disc + "\n";
+			}
+		}
+		StringUtilities::CopyToBuffer(discs, outBuffer, maxLength);
+	}
+
+	DllExport void __stdcall GetSaturnCurrentDisc(char* outBuffer, uint32_t maxLength)
+	{
+		string disc;
+		shared_ptr<IConsole> console = _emu->GetConsole();
+		if(SaturnConsole* saturn = dynamic_cast<SaturnConsole*>(console.get())) {
+			disc = saturn->GetCurrentDisc();
+		}
+		StringUtilities::CopyToBuffer(disc, outBuffer, maxLength);
+	}
+
+	DllExport void __stdcall ChangeSaturnDisc(char* filename)
+	{
+		shared_ptr<IConsole> console = _emu->GetConsole();
+		if(SaturnConsole* saturn = dynamic_cast<SaturnConsole*>(console.get())) {
+			saturn->ChangeDisc(filename);
+		}
 	}
 
 	DllExport void __stdcall InputBarcode(uint64_t barcode, uint32_t digitCount)

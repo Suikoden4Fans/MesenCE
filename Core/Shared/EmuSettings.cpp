@@ -41,6 +41,7 @@ void EmuSettings::CopySettings(EmuSettings& src)
 	SetAtari7800Config(src._atari7800);
 	SetLynxConfig(src._lynx);
 	SetNdsConfig(src._nds);
+	SetSaturnConfig(src._saturn);
 
 	_shader = src._shader;
 }
@@ -195,6 +196,15 @@ void EmuSettings::Serialize(Serializer& s)
 			SV(_nds.FavoriteColor);
 			SV(_nds.BirthdayMonth);
 			SV(_nds.BirthdayDay);
+			break;
+
+		case ConsoleType::Saturn:
+			SV(_saturn.Port1.Type);
+			SV(_saturn.Port2.Type);
+			SV(_saturn.Region);
+			SV(_saturn.Cartridge);
+			SV(_saturn.CacheMode);
+			SV(_saturn.Language);
 			break;
 
 		default:
@@ -432,6 +442,16 @@ NdsConfig& EmuSettings::GetNdsConfig()
 	return _nds;
 }
 
+void EmuSettings::SetSaturnConfig(SaturnConfig& config)
+{
+	_saturn = config;
+}
+
+SaturnConfig& EmuSettings::GetSaturnConfig()
+{
+	return _saturn;
+}
+
 void EmuSettings::SetGameConfig(GameConfig& config)
 {
 	_game = config;
@@ -603,6 +623,7 @@ OverscanDimensions EmuSettings::GetOverscan()
 		case ConsoleType::Lynx:
 		case ConsoleType::Md:
 		case ConsoleType::Nds:
+		case ConsoleType::Saturn:
 			break;
 	}
 
@@ -639,6 +660,10 @@ double EmuSettings::GetAspectRatio(ConsoleRegion region, FrameInfo baseFrameSize
 		//320 pixels per line, output 4/3 as fast as most other consoles' 256
 		ntscPixelRatio = 6.0 / 7.0;
 		palPixelRatio = 1.04;
+	} else if(_emu->GetConsoleType() == ConsoleType::Saturn) {
+		//320 or 352 pixels (or twice as many) in the same part of each line. High resolution pictures also have twice as many lines.
+		ntscPixelRatio = 6.0 / 7.0 * 352 / (baseFrameSize.Width > 352 ? baseFrameSize.Width / 2 : baseFrameSize.Width);
+		palPixelRatio = 28.0 / 27.0 * 352 / (baseFrameSize.Width > 352 ? baseFrameSize.Width / 2 : baseFrameSize.Width);
 	}
 
 	switch(_video.AspectRatio) {

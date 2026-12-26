@@ -64,3 +64,7 @@
 
 # melonDS's files are exact copies: never convert their line endings
 MelonDS/src/** -text
+
+# Beetle Saturn's files are exact copies, except for the changes of BeetleSaturn/patches
+BeetleSaturn/src/** -text
+BeetleSaturn/patches/** -text

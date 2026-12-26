@@ -780,6 +780,31 @@
 			<Control ID="lblRamPowerOnState">Default power on state for RAM: </Control>
 		</Form>
 
+		<Form ID="SaturnConfigView">
+			<Control ID="tpgGeneral">General</Control>
+			<Control ID="lblSaturnRegion">Region:</Control>
+			<Control ID="lblSaturnLanguage">Console language:</Control>
+			<Control ID="lblSaturnCartridge">Cartridge:</Control>
+			<Control ID="lblSaturnCacheMode">Processor cache:</Control>
+			<Control ID="lblSaturnPowerCycleNote">These changes take effect at the next power cycle (Game → Power Cycle). If a game stops or doesn't start, try "Accurate" for the processor cache.</Control>
+			<Control ID="grpSaturnBios">BIOS</Control>
+			<Control ID="lblSaturnBiosNote">The games need the BIOS of the console: sega_101.bin for Japanese games, mpr-17933.bin for the other ones (512 KB each).</Control>
+
+			<Control ID="tpgInput">Input</Control>
+			<Control ID="grpControllers">Controllers</Control>
+			<Control ID="lblController1">Port 1:</Control>
+			<Control ID="lblController2">Port 2:</Control>
+			<Control ID="lblSaturnInputNote">Light gun: the mouse aims. To reload, shoot outside of the picture or use the "Reload" button.</Control>
+
+			<Control ID="tpgVideo">Video</Control>
+			<Control ID="lblSaturnOverrides">Saturn - Global Config Overrides</Control>
+			<Control ID="lblMiscSettings">Miscellaneous Settings</Control>
+			<Control ID="lblSaturnDeinterlaceMode">High resolution pictures:</Control>
+			<Control ID="chkSaturnTransparentMeshes">Real transparency instead of a pattern of dots (shadows, etc.)</Control>
+			<Control ID="chkSaturnBlendPixels">Blend each pixel with the one next to it</Control>
+			<Control ID="chkBlendFrames">Enable frame blending</Control>
+		</Form>
+
 		<Form ID="NdsConfigView">
 			<Control ID="tpgInput">Input</Control>
 			<Control ID="lblController">Keys of the console:</Control>
@@ -876,6 +901,7 @@
 			<Control ID="tabGameboy">Game Boy</Control>
 			<Control ID="tabGba">GBA</Control>
 			<Control ID="tabNds">DS</Control>
+			<Control ID="tabSaturn">Saturn</Control>
 			<Control ID="tabPcEngine">PC Engine</Control>
 			<Control ID="tabSms">SMS</Control>
 			<Control ID="tabWs">WonderSwan</Control>
@@ -1257,6 +1283,7 @@
 			<Control ID="lblGameboy">Game Boy</Control>
 			<Control ID="lblGba">GBA</Control>
 			<Control ID="lblNds">DS</Control>
+			<Control ID="lblSaturn">Saturn</Control>
 			<Control ID="lblPcEngine">PC Engine</Control>
 			<Control ID="lblSms">SMS</Control>
 			<Control ID="lblWs">WonderSwan</Control>
@@ -2267,6 +2294,9 @@ E
 			<Value ID="Atari7800Switches">Console Switches (Atari 7800)</Value>
 			<Value ID="LynxController">Atari Lynx</Value>
 			<Value ID="NdsController">Nintendo DS</Value>
+			<Value ID="SaturnController">Control Pad (Saturn)</Value>
+			<Value ID="SaturnLightGun">Light Gun (Saturn)</Value>
+			<Value ID="SaturnMouse">Mouse (Saturn)</Value>
 			<Value ID="ColecoVisionController">ColecoVision Controller</Value>
 		</Enum>
 		<Enum ID="NesJissenMahjongButtons">
@@ -2340,6 +2370,17 @@ E
 			<Value ID="Cubic">Cubic</Value>
 			<Value ID="Sinc">Sinc</Value>
 			<Value ID="None">None</Value>
+		</Enum>
+		<Enum ID="SaturnMouseButtons">
+			<Value ID="Left">Left button</Value>
+			<Value ID="Right">Right button</Value>
+			<Value ID="Middle">Middle button</Value>
+			<Value ID="Start">Start</Value>
+		</Enum>
+		<Enum ID="SaturnLightGunButtons">
+			<Value ID="Trigger">Trigger</Value>
+			<Value ID="Reload">Reload</Value>
+			<Value ID="Start">Start</Value>
 		</Enum>
 		<Enum ID="MdMouseButtons">
 			<Value ID="Left">Left button</Value>
@@ -2883,6 +2924,7 @@ E
 			<Value ID="AtariCustom">Atari - Custom (AAAA:VV or AAAA:VV:CC)</Value>
 			<Value ID="LynxCustom">Atari Lynx - Custom (AAAA:VV or AAAA:VV:CC)</Value>
 			<Value ID="NdsActionReplay">Nintendo DS - Action Replay (XXXXXXXX YYYYYYYY)</Value>
+			<Value ID="SaturnActionReplay">Saturn - Action Replay (XXXXXXXX YYYY)</Value>
 		</Enum>
 		<Enum ID="VideoLayer">
 			<Value ID="Bg1">BG layer 1</Value>
@@ -2943,6 +2985,43 @@ E
 			<Value ID="Thumb">Thumb</Value>
 		</Enum>
 
+		<Enum ID="SaturnRegion">
+			<Value ID="Auto">Auto</Value>
+			<Value ID="Japan">Japan</Value>
+			<Value ID="AsiaNtsc">Asia (NTSC)</Value>
+			<Value ID="NorthAmerica">North America</Value>
+			<Value ID="LatinAmericaNtsc">Latin America (NTSC)</Value>
+			<Value ID="Korea">Korea</Value>
+			<Value ID="AsiaPal">Asia (PAL)</Value>
+			<Value ID="Europe">Europe (PAL)</Value>
+			<Value ID="LatinAmericaPal">Latin America (PAL)</Value>
+		</Enum>
+		<Enum ID="SaturnCartridge">
+			<Value ID="Auto">Auto</Value>
+			<Value ID="None">None</Value>
+			<Value ID="BackupRam">Backup memory (512 KB)</Value>
+			<Value ID="Ram1M">Extended RAM (1 MB)</Value>
+			<Value ID="Ram4M">Extended RAM (4 MB)</Value>
+		</Enum>
+		<Enum ID="SaturnCacheMode">
+			<Value ID="Auto">Auto</Value>
+			<Value ID="Fast">Fast</Value>
+			<Value ID="Accurate">Accurate (slower)</Value>
+		</Enum>
+		<Enum ID="SaturnLanguage">
+			<Value ID="English">English</Value>
+			<Value ID="German">German</Value>
+			<Value ID="French">French</Value>
+			<Value ID="Spanish">Spanish</Value>
+			<Value ID="Italian">Italian</Value>
+			<Value ID="Japanese">Japanese</Value>
+		</Enum>
+		<Enum ID="SaturnDeinterlaceMode">
+			<Value ID="Weave">Weave (default)</Value>
+			<Value ID="Bob">Bob (no lines when objects move)</Value>
+			<Value ID="Blend">Weave and bob (depends on the movement)</Value>
+			<Value ID="Progressive">Draw all the lines each time (slower)</Value>
+		</Enum>
 		<Enum ID="NdsScreenLayout">
 			<Value ID="Vertical">One above the other</Value>
 			<Value ID="Horizontal">Side by side</Value>
@@ -3172,6 +3251,10 @@ E
 			<Value ID="SmsBootRom">Master System - Boot ROM</Value>
 			<Value ID="GgBootRom">Game Gear - Boot ROM</Value>
 			<Value ID="LynxBootRom">Atari Lynx - Boot ROM</Value>
+			<Value ID="SaturnJapan">Sega Saturn BIOS (Japan)</Value>
+			<Value ID="SaturnUsaEurope">Sega Saturn BIOS (North America, Europe)</Value>
+			<Value ID="SaturnKof95">King of Fighters '95 - cartridge (Saturn)</Value>
+			<Value ID="SaturnUltraman">Ultraman - cartridge (Saturn)</Value>
 		</Enum>
 
 		<Enum ID="CpuType">
@@ -3197,6 +3280,9 @@ E
 			<Value ID="Lynx">Atari Lynx</Value>
 			<Value ID="NdsArm9">DS ARM9</Value>
 			<Value ID="NdsArm7">DS ARM7</Value>
+			<Value ID="SaturnMaster">Saturn SH-2 (master)</Value>
+			<Value ID="SaturnSlave">Saturn SH-2 (slave)</Value>
+			<Value ID="SaturnM68k">Saturn 68000 (sound)</Value>
 		</Enum>
 		
 		<Enum ID="MemoryType">
@@ -3344,6 +3430,19 @@ E
 			<Value ID="NdsSaveRam">Save memory</Value>
 			<Value ID="NdsArm9BootRom">ARM9 BIOS</Value>
 			<Value ID="NdsArm7BootRom">ARM7 BIOS</Value>
+			<Value ID="SaturnMasterMemory">Master SH-2 Memory</Value>
+			<Value ID="SaturnSlaveMemory">Slave SH-2 Memory</Value>
+			<Value ID="SaturnM68kMemory">68000 Memory</Value>
+			<Value ID="SaturnWorkRamHigh">Work RAM (High)</Value>
+			<Value ID="SaturnWorkRamLow">Work RAM (Low)</Value>
+			<Value ID="SaturnVdp1Ram">VDP1 RAM (sprites)</Value>
+			<Value ID="SaturnVdp1FrameBuffer">VDP1 Frame Buffers</Value>
+			<Value ID="SaturnVdp2Ram">VDP2 RAM</Value>
+			<Value ID="SaturnColorRam">Color RAM</Value>
+			<Value ID="SaturnSoundRam">Sound RAM</Value>
+			<Value ID="SaturnBackupRam">Backup RAM</Value>
+			<Value ID="SaturnCartRam">Cartridge RAM</Value>
+			<Value ID="SaturnBootRom">BIOS</Value>
 			<Value ID="M32xSdram">32X SDRAM</Value>
 			<Value ID="M32xFrameBuffer">32X Frame Buffer</Value>
 			<Value ID="M32xPalette">32X Palette</Value>
@@ -4088,6 +4187,7 @@ E
 			<Value ID="Gameboy">Game Boy</Value>
 			<Value ID="Gba">GBA</Value>
 			<Value ID="Nds">DS</Value>
+			<Value ID="Saturn">Saturn</Value>
 			<Value ID="PcEngine">PC Engine</Value>
 			<Value ID="Sms">SMS</Value>
 			<Value ID="Ws">WonderSwan</Value>
@@ -4100,6 +4200,8 @@ E
 			<Value ID="PowerOff">Power Off</Value>
 			<Value ID="SelectDisk">Select Disk</Value>
 			<Value ID="EjectDisk">Eject Disk</Value>
+			<Value ID="ChangeDisc">Change Disc</Value>
+			<Value ID="SelectDiscFile">Select a File...</Value>
 			
 			<Value ID="InsertCoin1">Insert Coin (1)</Value>
 			<Value ID="InsertCoin2">Insert Coin (2)</Value>

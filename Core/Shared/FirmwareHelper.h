@@ -41,7 +41,11 @@ enum class FirmwareType
 	M32xMasterBios,
 	M32xSlaveBios,
 	M32xVectorBios,
-	LynxBootRom
+	LynxBootRom,
+	SaturnJapan,
+	SaturnUsaEurope,
+	SaturnKof95,
+	SaturnUltraman
 };
 
 struct MissingFirmwareMessage
@@ -389,6 +393,46 @@ public:
 			slave = std::move(s);
 			vectors = std::move(g);
 		}
+	}
+
+	//Saturn BIOS (512 KiB). The emulation core reads the file itself: this only makes sure that it is there.
+	static bool LoadSaturnBios(Emulator* emu, string filename, bool isJapan)
+	{
+		vector<uint8_t> bios;
+		uint32_t size = 0x80000;
+		if(AttemptLoadFirmware(bios, filename, size)) {
+			return true;
+		}
+
+		MissingFirmwareMessage msg(filename.c_str(), isJapan ? FirmwareType::SaturnJapan : FirmwareType::SaturnUsaEurope, size);
+		emu->GetNotificationManager()->SendNotification(ConsoleNotificationType::MissingFirmware, &msg);
+
+		if(AttemptLoadFirmware(bios, filename, size)) {
+			return true;
+		}
+
+		MessageManager::DisplayMessage("Error", "Could not find the Sega Saturn BIOS (" + filename + ")");
+		return false;
+	}
+
+	//Two games have a part of their data in a cartridge (2 MiB)
+	static bool LoadSaturnCartridge(Emulator* emu, string filename)
+	{
+		vector<uint8_t> rom;
+		uint32_t size = 0x200000;
+		if(AttemptLoadFirmware(rom, filename, size)) {
+			return true;
+		}
+
+		MissingFirmwareMessage msg(filename.c_str(), filename == "mpr-18811-mx.ic1" ? FirmwareType::SaturnKof95 : FirmwareType::SaturnUltraman, size);
+		emu->GetNotificationManager()->SendNotification(ConsoleNotificationType::MissingFirmware, &msg);
+
+		if(AttemptLoadFirmware(rom, filename, size)) {
+			return true;
+		}
+
+		MessageManager::DisplayMessage("Error", "Could not find the file of this game's cartridge (" + filename + ")");
+		return false;
 	}
 
 	static bool LoadPceGamesExpressFirmware(Emulator* emu, vector<uint8_t>& biosRom)

@@ -34,6 +34,7 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern void SetAtari7800Config(InteropAtari7800Config config);
 		[DllImport(DllPath)] public static extern void SetLynxConfig(InteropLynxConfig config);
 		[DllImport(DllPath)] public static extern void SetNdsConfig(InteropNdsConfig config);
+		[DllImport(DllPath)] public static extern void SetSaturnConfig(InteropSaturnConfig config);
 
 		[DllImport(DllPath)] public static extern void SetGameConfig(InteropGameConfig config);
 
@@ -122,6 +123,10 @@ namespace Mesen.Interop
 		NdsArm9DebuggerEnabled = (1 << 20),
 		NdsArm7DebuggerEnabled = (1 << 21),
 		NdsProcessorToolsEnabled = (1 << 22),
+		SaturnMasterDebuggerEnabled = (1 << 23),
+		SaturnSlaveDebuggerEnabled = (1 << 24),
+		SaturnM68kDebuggerEnabled = (1 << 25),
+		SaturnProcessorToolsEnabled = (1 << 26),
 	}
 
 	public struct InteropShortcutKeyInfo

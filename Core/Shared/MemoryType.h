@@ -25,6 +25,9 @@ enum class MemoryType
 	LynxMemory,
 	NdsArm9Memory,
 	NdsArm7Memory,
+	SaturnMasterMemory,
+	SaturnSlaveMemory,
+	SaturnM68kMemory,
 
 	SnesPrgRom,
 	SnesWorkRam,
@@ -154,6 +157,17 @@ enum class MemoryType
 	NdsSaveRam,
 	NdsArm9BootRom,
 	NdsArm7BootRom,
+
+	SaturnWorkRamHigh,
+	SaturnWorkRamLow,
+	SaturnVdp1Ram,
+	SaturnVdp1FrameBuffer,
+	SaturnVdp2Ram,
+	SaturnColorRam,
+	SaturnSoundRam,
+	SaturnBackupRam,
+	SaturnCartRam,
+	SaturnBootRom,
 
 	None
 };

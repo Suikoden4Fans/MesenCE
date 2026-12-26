@@ -683,6 +683,8 @@ namespace Mesen.Debugger.Utilities
 		Gba,
 		[IconFile("NdsIcon")]
 		Nds,
+		[IconFile("SaturnIcon")]
+		Saturn,
 		[IconFile("PceIcon")]
 		PcEngine,
 		[IconFile("SmsIcon")]
@@ -706,6 +708,11 @@ namespace Mesen.Debugger.Utilities
 		SelectDisk,
 		[IconFile("MediaEject")]
 		EjectDisk,
+
+		[IconFile("Disc")]
+		ChangeDisc,
+		[IconFile("Folder")]
+		SelectDiscFile,
 
 		[IconFile("Coins")]
 		InsertCoin1,

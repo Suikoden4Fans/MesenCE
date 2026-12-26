@@ -18,6 +18,7 @@ namespace Mesen.Interop
 				ConsoleType.Atari => CpuType.Atari,
 				ConsoleType.Lynx => CpuType.Lynx,
 				ConsoleType.Nds => CpuType.NdsArm9,
+				ConsoleType.Saturn => CpuType.SaturnMaster,
 				_ => throw new Exception("Invalid type")
 			};
 		}
@@ -46,7 +47,13 @@ namespace Mesen.Interop
 		public static bool HasPictureViewers(this ConsoleType type)
 		{
 			//The windows that show the tiles, the colors, the registers and the events don't know these consoles yet
-			return type != ConsoleType.Nds;
+			return type != ConsoleType.Nds && type != ConsoleType.Saturn;
+		}
+
+		public static bool HasDebugger(this ConsoleType type)
+		{
+			//Only the memory viewer and the memory search work with these consoles
+			return type != ConsoleType.Saturn;
 		}
 	}
 }

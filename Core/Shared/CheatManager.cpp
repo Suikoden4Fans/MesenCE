@@ -31,6 +31,7 @@ optional<InternalCheatCode> CheatManager::TryConvertCode(CheatCode code)
 		case CheatType::AtariCustom: return ConvertFromAtariCustomCode(code.Code);
 		case CheatType::LynxCustom: return ConvertFromLynxCustomCode(code.Code);
 		case CheatType::NdsActionReplay: return ConvertFromNdsActionReplay(code.Code);
+		case CheatType::SaturnActionReplay: return ConvertFromSaturnActionReplay(code.Code);
 		case CheatType::MdGameGenie:
 		case CheatType::MdProActionReplay: {
 			vector<InternalCheatCode> codes = TryConvertCodes(code);
@@ -520,6 +521,22 @@ optional<InternalCheatCode> CheatManager::ConvertFromNdsActionReplay(string code
 	cheat.Type = CheatType::NdsActionReplay;
 	cheat.Cpu = CpuType::NdsArm9;
 	cheat.Address = HexUtilities::FromHex(code.substr(0, 8));
+	cheat.IsRamCode = true;
+	return cheat;
+}
+
+//One line of a code: 12 digits (type, address, value). SaturnConsole gives them all to the emulation core.
+optional<InternalCheatCode> CheatManager::ConvertFromSaturnActionReplay(string code)
+{
+	static regex _validator = regex("^[a-f0-9]{12}$", std::regex_constants::icase);
+	if(!std::regex_match(code, _validator)) {
+		return std::nullopt;
+	}
+
+	InternalCheatCode cheat = {};
+	cheat.Type = CheatType::SaturnActionReplay;
+	cheat.Cpu = CpuType::SaturnMaster;
+	cheat.Address = HexUtilities::FromHex(code.substr(1, 7));
 	cheat.IsRamCode = true;
 	return cheat;
 }

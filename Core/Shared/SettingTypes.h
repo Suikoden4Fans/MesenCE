@@ -300,7 +300,12 @@ enum class ControllerType
 
 	LynxController,
 
-	NdsController
+	NdsController,
+
+	//Saturn
+	SaturnController,
+	SaturnLightGun,
+	SaturnMouse
 };
 
 struct KeyMapping
@@ -428,7 +433,8 @@ enum class ConsoleType
 	Md = 7,
 	Atari = 8,
 	Lynx = 9,
-	Nds = 10
+	Nds = 10,
+	Saturn = 11
 };
 
 enum class GameboyModel
@@ -1035,6 +1041,74 @@ struct NdsConfig
 	uint8_t BirthdayDay = 1;
 };
 
+//Same values as SaturnRegion in BeetleSaturn/Interface/SaturnCore.h
+enum class SaturnConfigRegion
+{
+	Auto = 0,
+	Japan = 1,
+	AsiaNtsc = 2,
+	NorthAmerica = 4,
+	LatinAmericaNtsc = 5,
+	Korea = 6,
+	AsiaPal = 10,
+	Europe = 12,
+	LatinAmericaPal = 13
+};
+
+//Same values as SaturnCartridgeType in BeetleSaturn/Interface/SaturnCore.h
+enum class SaturnConfigCartridge
+{
+	Auto = 0,
+	None = 1,
+	BackupRam = 2,
+	Ram1M = 3,
+	Ram4M = 4
+};
+
+//Same values as SaturnCacheMode in BeetleSaturn/Interface/SaturnCore.h
+enum class SaturnConfigCacheMode
+{
+	Auto = 0,
+	Fast = 1,
+	Accurate = 2
+};
+
+//Same values as SaturnLanguage in BeetleSaturn/Interface/SaturnCore.h
+enum class SaturnConfigLanguage
+{
+	English = 0,
+	German = 1,
+	French = 2,
+	Spanish = 3,
+	Italian = 4,
+	Japanese = 5
+};
+
+//Same values as SaturnDeinterlaceMode in BeetleSaturn/Interface/SaturnCore.h
+enum class SaturnConfigDeinterlaceMode
+{
+	Weave = 0,
+	Bob = 1,
+	Blend = 2,
+	Progressive = 3
+};
+
+struct SaturnConfig
+{
+	ControllerConfig Port1;
+	ControllerConfig Port2;
+
+	SaturnConfigRegion Region = SaturnConfigRegion::Auto;
+	SaturnConfigCartridge Cartridge = SaturnConfigCartridge::Auto;
+	SaturnConfigCacheMode CacheMode = SaturnConfigCacheMode::Auto;
+	SaturnConfigLanguage Language = SaturnConfigLanguage::English;
+	SaturnConfigDeinterlaceMode DeinterlaceMode = SaturnConfigDeinterlaceMode::Weave;
+
+	bool TransparentMeshes = false;
+	bool BlendPixels = false;
+	bool BlendFrames = false;
+};
+
 struct AudioPlayerConfig
 {
 	uint32_t Volume = 100;
@@ -1375,4 +1449,8 @@ enum class DebuggerFlags
 	NdsArm9DebuggerEnabled = (1 << 20),
 	NdsArm7DebuggerEnabled = (1 << 21),
 	NdsProcessorToolsEnabled = (1 << 22), //Another window needs to know each instruction (profiler, etc.)
+	SaturnMasterDebuggerEnabled = (1 << 23),
+	SaturnSlaveDebuggerEnabled = (1 << 24),
+	SaturnM68kDebuggerEnabled = (1 << 25),
+	SaturnProcessorToolsEnabled = (1 << 26), //Another window needs to know each instruction (profiler, etc.)
 };

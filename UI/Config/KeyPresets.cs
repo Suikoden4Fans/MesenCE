@@ -86,6 +86,18 @@ namespace Mesen.Config
 				m.R = InputApi.GetKeyCode("O");
 				m.Select = InputApi.GetKeyCode("N");
 				m.Start = InputApi.GetKeyCode("M");
+			} else if(type == ControllerType.SaturnController) {
+				//Like the Mega Drive's pad. The buttons on top of the pad are KeyMapping U and D.
+				m.A = InputApi.GetKeyCode("J");
+				m.B = InputApi.GetKeyCode("K");
+				m.X = InputApi.GetKeyCode("L");
+				m.Y = InputApi.GetKeyCode("U");
+				m.L = InputApi.GetKeyCode("I");
+				m.R = InputApi.GetKeyCode("O");
+				m.U = InputApi.GetKeyCode("Q");
+				m.D = InputApi.GetKeyCode("P");
+				m.Select = 0;
+				m.Start = InputApi.GetKeyCode("M");
 			} else if(type == ControllerType.AtariJoystick) {
 				m.B = 0;
 				m.TurboA = InputApi.GetKeyCode("J");
@@ -182,6 +194,17 @@ namespace Mesen.Config
 				m.R = InputApi.GetKeyCode("E");
 				m.Select = InputApi.GetKeyCode("R");
 				m.Start = InputApi.GetKeyCode("F");
+			} else if(type == ControllerType.SaturnController) {
+				m.A = InputApi.GetKeyCode("A");
+				m.B = InputApi.GetKeyCode("S");
+				m.X = InputApi.GetKeyCode("D");
+				m.Y = InputApi.GetKeyCode("Q");
+				m.L = InputApi.GetKeyCode("W");
+				m.R = InputApi.GetKeyCode("E");
+				m.U = InputApi.GetKeyCode("1");
+				m.D = InputApi.GetKeyCode("3");
+				m.Select = 0;
+				m.Start = InputApi.GetKeyCode("F");
 			} else if(type == ControllerType.AtariJoystick) {
 				m.B = 0;
 				m.TurboA = InputApi.GetKeyCode("A");
@@ -254,6 +277,16 @@ namespace Mesen.Config
 				m.Y = InputApi.GetKeyCode(prefix + "L1");
 				m.L = InputApi.GetKeyCode(prefix + "Y");
 				m.R = InputApi.GetKeyCode(prefix + "R1");
+			} else if(type == ControllerType.SaturnController) {
+				m.A = InputApi.GetKeyCode(prefix + "A");
+				m.B = InputApi.GetKeyCode(prefix + "B");
+				m.X = InputApi.GetKeyCode(prefix + "R1");
+				m.Y = InputApi.GetKeyCode(prefix + "X");
+				m.L = InputApi.GetKeyCode(prefix + "Y");
+				m.R = InputApi.GetKeyCode(prefix + "L1");
+				m.U = InputApi.GetKeyCode(prefix + "L2");
+				m.D = InputApi.GetKeyCode(prefix + "R2");
+				m.Select = 0;
 			} else if(type == ControllerType.AtariJoystick) {
 				m.A = InputApi.GetKeyCode(prefix + "A");
 				m.B = 0;
@@ -328,6 +361,16 @@ namespace Mesen.Config
 				m.Y = InputApi.GetKeyCode(prefix + "But5");
 				m.L = InputApi.GetKeyCode(prefix + "But4");
 				m.R = InputApi.GetKeyCode(prefix + "But6");
+			} else if(type == ControllerType.SaturnController) {
+				m.A = InputApi.GetKeyCode(prefix + "But2");
+				m.B = InputApi.GetKeyCode(prefix + "But3");
+				m.X = InputApi.GetKeyCode(prefix + "But6");
+				m.Y = InputApi.GetKeyCode(prefix + "But1");
+				m.L = InputApi.GetKeyCode(prefix + "But4");
+				m.R = InputApi.GetKeyCode(prefix + "But5");
+				m.U = InputApi.GetKeyCode(prefix + "But7");
+				m.D = InputApi.GetKeyCode(prefix + "But8");
+				m.Select = 0;
 			} else if(type == ControllerType.AtariJoystick) {
 				m.A = InputApi.GetKeyCode(prefix + "But2");
 				m.B = 0;

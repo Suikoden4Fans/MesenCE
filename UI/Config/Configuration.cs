@@ -40,6 +40,7 @@ namespace Mesen.Config
 		[ObservableProperty] public partial Atari7800Config Atari7800 { get; set; } = new();
 		[ObservableProperty] public partial LynxConfig Lynx { get; set; } = new();
 		[ObservableProperty] public partial NdsConfig Nds { get; set; } = new();
+		[ObservableProperty] public partial SaturnConfig Saturn { get; set; } = new();
 		[ObservableProperty] public partial PreferencesConfig Preferences { get; set; } = new();
 		[ObservableProperty] public partial AudioPlayerConfig AudioPlayer { get; set; } = new();
 		[ObservableProperty] public partial DebugConfig Debug { get; set; } = new();
@@ -101,6 +102,7 @@ namespace Mesen.Config
 			Atari7800.ApplyConfig();
 			Lynx.ApplyConfig();
 			Nds.ApplyConfig();
+			Saturn.ApplyConfig();
 			Preferences.ApplyConfig();
 			AudioPlayer.ApplyConfig();
 			Debug.ApplyConfig();
@@ -158,6 +160,10 @@ namespace Mesen.Config
 				Nds.InitializeDefaults(DefaultKeyMappings);
 			}
 
+			if(ConfigUpgrade < (int)ConfigUpgradeHint.SaturnInput) {
+				Saturn.InitializeDefaults(DefaultKeyMappings);
+			}
+
 			if(ConfigUpgrade < (int)ConfigUpgradeHint.WindowsAudioLatency) {
 				//Set audio back down to 30ms when upgrading from DirectSound to WASAPI
 				if(OperatingSystem.IsWindows()) {
@@ -185,6 +191,7 @@ namespace Mesen.Config
 				Atari7800.InitializeDefaults(DefaultKeyMappings);
 				Lynx.InitializeDefaults(DefaultKeyMappings);
 				Nds.InitializeDefaults(DefaultKeyMappings);
+				Saturn.InitializeDefaults(DefaultKeyMappings);
 				ConfigUpgrade = (int)ConfigUpgradeHint.NextValue - 1;
 			}
 			Preferences.InitializeDefaultShortcuts();
@@ -369,6 +376,7 @@ namespace Mesen.Config
 		Atari7800Input,
 		LynxInput,
 		NdsInput,
+		SaturnInput,
 		NextValue,
 	}
 }
