@@ -207,6 +207,7 @@ bool NdsConsole::NeedInstructionHooks(CpuType cpuType)
 		settings->CheckDebuggerFlag(cpuType == CpuType::NdsArm9 ? DebuggerFlags::NdsArm9DebuggerEnabled : DebuggerFlags::NdsArm7DebuggerEnabled) ||
 		settings->CheckDebuggerFlag(DebuggerFlags::NdsProcessorToolsEnabled) ||
 		debugger->GetTraceLogger(cpuType)->IsEnabled() ||
+		debugger->GetCpuDebugger(cpuType)->IsStepBackRequested() ||
 		debugger->GetScriptManager()->HasCpuMemoryCallbacks());
 }
 

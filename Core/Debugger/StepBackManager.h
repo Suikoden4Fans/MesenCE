@@ -50,5 +50,6 @@ public:
 	bool CheckStepBack();
 
 	void ResetCache() { _cache.clear(); }
+	bool IsActive() { return _active; }
 	bool IsRewinding() { return _active || _rewindManager->IsRewinding(); }
 };

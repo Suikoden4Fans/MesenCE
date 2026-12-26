@@ -38,6 +38,7 @@ public:
 	StepRequest* GetStepRequest() { return _step.get(); }
 	bool CheckStepBack() { return _stepBackManager->CheckStepBack(); }
 	bool IsStepBack() { return _stepBackManager->IsRewinding(); }
+	bool IsStepBackRequested() { return _stepBackManager->IsActive(); }
 	void ResetStepBackCache() { return _stepBackManager->ResetCache(); }
 	void StepBack(int32_t stepCount) { return _stepBackManager->StepBack((StepBackType)stepCount); }
 	virtual StepBackConfig GetStepBackConfig() { return { GetCpuCycleCount(), 0, 0 }; }

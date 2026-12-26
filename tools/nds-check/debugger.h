@@ -577,6 +577,16 @@ private:
 		Step(Arm9, (int)StepBackType::Frame, StepType::StepBack);
 		uint32_t newFrame = _test.Emu.GetFrameCount();
 		Expect(newFrame + 2 >= frame && newFrame <= frame, "one frame back");
+		//Without the processors' windows (e.g. from the trace logger, while nothing is logged)
+		_test.Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::NdsArm9DebuggerEnabled, false);
+		_test.Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::NdsArm7DebuggerEnabled, false);
+		Step(Arm9, 2, StepType::PpuFrame);
+		uint64_t clock = GetPosition().Clock;
+		Step(Arm9, (int)StepBackType::Instruction, StepType::StepBack);
+		Expect(GetPosition().Clock < clock && GetPosition().Clock > clock - NdsCore::ClocksPerFrame, "step back from the end of a frame: " + std::to_string(GetPosition().Clock) + ", before " + std::to_string(clock));
+		_test.Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::NdsArm9DebuggerEnabled, true);
+		_test.Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::NdsArm7DebuggerEnabled, true);
+		Step(Arm9, 1, StepType::PpuFrame);
 		_test.Emu.GetSettings()->GetPreferences().RewindBufferSize = 0;
 		Done("step back");
 	}
