@@ -159,12 +159,11 @@ There is no unit-test suite. Testing is ROM-based:
 
 ### CI
 
-This project only publishes the Windows version, and GitHub pauses the workflows of forks that use too much time. So only two workflows start by themselves:
+This project only publishes the Windows version, and GitHub pauses the workflows of forks that use too much time. So only `windows.yml` starts by itself: it builds the Windows version (AoT) on each push outside of `master`.
 
-- `windows.yml` builds the Windows version (AoT) on each push outside of `master`.
-- `release.yml`, on each push to `master`: when the version number (`<Version>` in `UI/UI.csproj`) has no release yet, it builds the Windows version and makes the release (`tools/make-release/release.py`, checked by `mise run test:release`).
+`release.yml` makes a release. The owner of the project starts it by hand (Actions → Release → Run workflow): never start it, or make it start by itself, for them. It builds the Windows version of `master` and makes the release if the version number (`<Version>` in `UI/UI.csproj`) doesn't have one yet (`tools/make-release/release.py`, checked by `mise run test:release`).
 
-To make a release: change `<Version>` and `<FileVersion>` (the 4th number), write `RELEASE_NOTES.md` and the title in `CHANGELOG.md`, and push to `master`. "Check for updates" in the application reads `latestversion.json` from the latest release. The version of the core (`EmuSettings::GetVersion`) stays the one of the MesenCE version that this project is based on.
+To prepare a release: change `<Version>` and `<FileVersion>` (the 4th number), write `RELEASE_NOTES.md` and the title in `CHANGELOG.md`, and push to `master`. "Check for updates" in the application reads `latestversion.json` from the latest release. The version of the core (`EmuSettings::GetVersion`) stays the one of the MesenCE version that this project is based on.
 
 `build.yml`, `tests.yml`, the format checks and `md-sanitizers.yml` run by hand or on pull requests. `build.yml` builds four configurations:
 

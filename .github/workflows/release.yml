@@ -1,11 +1,9 @@
 name: Release
 
-# Makes a release with the Windows version when master contains a new version number (<Version> in UI/UI.csproj).
+# Makes a release with the Windows version, if the version number of master (<Version> in UI/UI.csproj) has no release yet.
+# Only starts by hand: Actions -> Release -> Run workflow. The owner of the project decides when there is a new release.
 # The text of the release is RELEASE_NOTES.md. latestversion.json is read by "Check for updates" in the application.
 on:
-  push:
-    branches:
-      - 'master'
   workflow_dispatch:
 
 permissions:
