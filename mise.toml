@@ -344,7 +344,7 @@ exec bin/nes-dma-regression bin/rom/dmc_oam_overlap.nes "$@"
 '''
 
 [tasks."test:savestate"]
-description = "Save-state round-trip check: NES, GB, SNES, SMS/GG, PCE, WS, Atari 2600/7800/Lynx (mise run test:savestate -- [--warmup W] [--frames K] <roms|dir>)"
+description = "Save-state round-trip check: NES, GB, SNES, SMS/GG, PCE, WS, Atari 2600/7800/Lynx, DS (mise run test:savestate -- [--warmup W] [--frames K] <roms|dir>)"
 depends = ["core"]
 run = '''
 #!/usr/bin/env bash
@@ -642,6 +642,27 @@ export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
 bin/lynx-check programs bin/lynx tests/Atari/Lynx/expected.txt
 bin/lynx-check inputs bin/lynx
 bin/savestate-roundtrip bin/lynx
+'''
+
+[tasks."test:nds"]
+description = "Nintendo DS (melonDS's core, unmodified): 5 programs (tests/NDS: buttons, touch screen, 3D, tiles, memory, save data) vs the recorded pictures, RAM and sound, also with a second thread, with the debugger and with garbage in new memory; then input, cheats, frozen memory, memory viewer, saves, save states and rewind"
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+python3 -I MelonDS/vendor.py check
+rm -rf bin/nds && mkdir -p bin/nds
+python3 -I -m zipfile -e tests/NDS/programs.zip bin/nds
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/nds-check/check.cpp "$lib" -pthread -o bin/nds-check
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/savestate-roundtrip/roundtrip.cpp "$lib" -pthread -o bin/savestate-roundtrip
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+bin/nds-check programs bin/nds tests/NDS/expected.txt
+# New memory isn't always filled with zeros (Linux: glibc's MALLOC_PERTURB_, macOS: MallocPreScribble)
+MALLOC_PERTURB_=170 MallocPreScribble=1 bin/nds-check programs bin/nds tests/NDS/expected.txt
+bin/nds-check features bin/nds
+bin/savestate-roundtrip bin/nds
 '''
 
 [tasks."test:md-xarch"]

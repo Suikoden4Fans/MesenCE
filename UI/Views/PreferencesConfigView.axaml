@@ -71,6 +71,7 @@
 							<CheckBox Grid.Row="5" Grid.Column="2" Content="{l:Translate chkSgRomFiles}" IsChecked="{Binding Config.AssociateSgRomFiles}" />
 							<CheckBox Grid.Row="6" Grid.Column="2" Content="{l:Translate chkWsRomFiles}" IsChecked="{Binding Config.AssociateWsRomFiles}" />
 							<CheckBox Grid.Row="7" Grid.Column="0" Content="{l:Translate chkAtariRomFiles}" IsChecked="{Binding Config.AssociateAtariRomFiles}" />
+							<CheckBox Grid.Row="7" Grid.Column="2" Content="{l:Translate chkNdsRomFiles}" IsChecked="{Binding Config.AssociateNdsRomFiles}" />
 						</Grid>
 					</c:OptionSection>
 

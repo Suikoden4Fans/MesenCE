@@ -28,11 +28,23 @@ the test that keeps it fixed.
 - Checked against Gearlynx after every instruction of 3,850 generated programs. The speed of the memory follows
   recordings of a real console.
 
+### New: Nintendo DS
+
+- The core of melonDS (exact copies of its files, in `MelonDS/`): both screens, touch screen with the mouse, sound, saves;
+  Action Replay cheats, save states, rewind, movies, memory viewer with freeze and unfreeze, memory search. No BIOS needed.
+- Checked with programs written for it, on Linux and Windows. Three problems of the engine that games would have shown are
+  avoided (white screens in the second game, states loaded just after the start, wrong first picture after loading):
+  [nds-verification-findings.md](docs/research/nds-verification-findings.md).
+
 ### New
 
 - Zipped Mega Drive games open.
 - "Save As Uncompressed" and "Load As Uncompressed" for save states.
 - Freeze and unfreeze for the Mega Drive's Work RAM in the memory viewer.
+
+### Fixed
+
+- Windows: MesenCE no longer crashes at the start on a PC without a sound device.
 
 ## 2.2.1-fork.1 (2026-11-24)
 

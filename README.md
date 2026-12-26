@@ -28,7 +28,7 @@
 > To build and test, see [CLAUDE.md](CLAUDE.md) (Nix dev shell + `mise` tasks); to contribute, see
 > [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Mesen is a multi-system emulator for Windows, Linux, and macOS. It supports NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine, SMS/Game Gear, WonderSwan (WS/WSC) and, in this fork, **Mega Drive / Genesis with the Sega CD and 32X add-ons** and the **Atari 2600, 7800 and Lynx**.
+Mesen is a multi-system emulator for Windows, Linux, and macOS. It supports NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine, SMS/Game Gear, WonderSwan (WS/WSC) and, in this fork, **Mega Drive / Genesis with the Sega CD and 32X add-ons** the **Atari 2600, 7800 and Lynx**, and the **Nintendo DS**.
 
 ## Mega Drive / Genesis, Sega CD and 32X (this fork)
 
@@ -136,6 +136,22 @@ only adds the start screen.
 - **Tools and settings:** the same as for the 2600, with a viewer for the pictures and the collision buffer in memory.
 
 Every test, with its sources: [atari-verification-findings.md](docs/research/atari-verification-findings.md).
+
+## Nintendo DS (this fork)
+
+Games (`.nds`, also in `.zip`/`.7z`). No BIOS or firmware files are needed.
+
+- **Emulation:** the core of [melonDS](https://github.com/melonDS-emu/melonDS), unmodified (see [MelonDS](MelonDS/README.md)):
+  both processors, 2D and 3D graphics, sound, clock, and the save memory of the cartridges (`.sav`).
+- **Input:** the 12 buttons, the touch screen (left mouse button on the bottom screen), noise in the microphone, and closing the
+  console.
+- **Screens:** one above the other, or side by side.
+- **Tools:** Action Replay cheats, save states, rewind, movies, the memory viewer (with freeze) and the memory search. The
+  complete debugger for both processors is not ready yet.
+- **Not supported:** Wi-Fi, games that only work on the DSi, GBA cartridges in the second slot.
+- **Settings:** Options → DS (keys, screens, and the language, color and birthday that games read from the console).
+
+Every test, with its sources: [nds-verification-findings.md](docs/research/nds-verification-findings.md).
 
 MesenCE is a community-managed fork, created to maintain and expand this emulator into the future.
 

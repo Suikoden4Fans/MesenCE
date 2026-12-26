@@ -33,6 +33,7 @@
 #include "Atari/AtariMemoryManager.h"
 #include "Lynx/LynxConsole.h"
 #include "Lynx/LynxMemoryManager.h"
+#include "NDS/NdsConsole.h"
 #include "Shared/Video/VideoDecoder.h"
 #include "Debugger/DebugTypes.h"
 #include "Debugger/DebugBreakHelper.h"
@@ -70,6 +71,8 @@ MemoryDumper::MemoryDumper(Debugger* debugger)
 		_atariConsole = atari;
 	} else if(LynxConsole* lynx = dynamic_cast<LynxConsole*>(console)) {
 		_lynxConsole = lynx;
+	} else if(NdsConsole* nds = dynamic_cast<NdsConsole*>(console)) {
+		_ndsConsole = nds;
 	}
 
 	for(int i = 0; i < DebugUtilities::GetMemoryTypeCount(); i++) {
@@ -125,6 +128,8 @@ uint32_t MemoryDumper::GetMemorySize(MemoryType type)
 		case MemoryType::M32xSlaveMemory: return M32xUnit::Sh2DebugSpaceSize;
 		case MemoryType::AtariMemory: return 0x10000;
 		case MemoryType::LynxMemory: return 0x10000;
+		case MemoryType::NdsArm9Memory: return 0x10000000;
+		case MemoryType::NdsArm7Memory: return 0x10000000;
 		case MemoryType::SnesRegister: return 0x10000;
 		case MemoryType::SmsPort: return 0x100;
 		case MemoryType::WsPort: return 0x10000;
@@ -279,6 +284,18 @@ void MemoryDumper::GetMemoryState(MemoryType type, uint8_t* buffer)
 			break;
 		}
 
+		case MemoryType::NdsArm9Memory:
+		case MemoryType::NdsArm7Memory: {
+			if(_ndsConsole) {
+				uint32_t size = GetMemorySize(type);
+				CpuType cpuType = DebugUtilities::ToCpuType(type);
+				for(uint32_t i = 0; i < size; i++) {
+					buffer[i] = _ndsConsole->DebugRead(i, cpuType);
+				}
+			}
+			break;
+		}
+
 		case MemoryType::WsMemory: {
 			if(_wsConsole) {
 				WsMemoryManager* memManager = _wsConsole->GetMemoryManager();
@@ -383,6 +400,18 @@ void MemoryDumper::InternalSetMemoryValues(MemoryType originalMemoryType, uint32
 						case MemoryType::PcePaletteRam: src[address] = (address & 0x01) ? (value & 0x01) : value; break;
 						case MemoryType::SmsPaletteRam: _smsConsole->GetVdp()->DebugWritePalette(address, value); break;
 
+						case MemoryType::NdsVideoRam:
+						case MemoryType::NdsPaletteRam:
+						case MemoryType::NdsSpriteRam:
+						case MemoryType::NdsItcm:
+						case MemoryType::NdsDtcm: {
+							//The emulation core must know that this memory has changed
+							_ndsConsole->DebugWrite(memoryType, address, value);
+							AddressInfo ndsAddr = { (int32_t)address, memoryType };
+							disassembler->InvalidateCache(ndsAddr, DebugUtilities::ToCpuType(memoryType));
+							break;
+						}
+
 						default:
 							src[address] = value;
 
@@ -465,6 +494,8 @@ uint8_t MemoryDumper::InternalGetMemoryValue(MemoryType memoryType, uint32_t add
 		case MemoryType::M32xSlaveMemory: return _mdConsole->GetM32x() ? _mdConsole->GetM32x()->ShPeek8(address) : 0;
 		case MemoryType::AtariMemory: return _atariConsole->GetMemoryManager()->DebugRead(address);
 		case MemoryType::LynxMemory: return _lynxConsole->GetMemoryManager()->DebugRead(address);
+		case MemoryType::NdsArm9Memory: return _ndsConsole->DebugRead(address, CpuType::NdsArm9);
+		case MemoryType::NdsArm7Memory: return _ndsConsole->DebugRead(address, CpuType::NdsArm7);
 
 		default:
 			uint8_t* src = GetMemoryBuffer(memoryType);

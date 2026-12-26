@@ -55,6 +55,7 @@ public partial class ConsoleOverrideConfig : BaseConfig<GameConfig>
 					return ConfigManager.Config.Atari2600.ConfigOverrides;
 				}
 			case ConsoleType.Lynx: return ConfigManager.Config.Lynx.ConfigOverrides;
+			case ConsoleType.Nds: return ConfigManager.Config.Nds.ConfigOverrides;
 		}
 
 		return null;

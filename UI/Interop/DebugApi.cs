@@ -125,6 +125,7 @@ namespace Mesen.Interop
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => GetPpuState<MdVdpState>(cpuType),
 				CpuType.Atari => GetPpuState<AtariVideoState>(cpuType),
 				CpuType.Lynx => GetPpuState<LynxMikeyState>(cpuType),
+				CpuType.NdsArm9 or CpuType.NdsArm7 => GetPpuState<NdsPpuState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -150,6 +151,7 @@ namespace Mesen.Interop
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.Atari => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.Lynx => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
+				CpuType.NdsArm9 or CpuType.NdsArm7 => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -580,6 +582,7 @@ namespace Mesen.Interop
 				CpuType.MdZ80 => state is SmsCpuState,
 				CpuType.Atari => state is AtariCpuState,
 				CpuType.Lynx => state is LynxCpuState,
+				CpuType.NdsArm9 or CpuType.NdsArm7 => state is GbaCpuState,
 				_ => false
 			};
 		}
@@ -597,6 +600,7 @@ namespace Mesen.Interop
 				ConsoleType.Md => state is MdVdpState,
 				ConsoleType.Atari => state is AtariVideoState,
 				ConsoleType.Lynx => state is LynxMikeyState,
+				ConsoleType.Nds => state is NdsPpuState,
 				_ => false
 			};
 		}
@@ -633,6 +637,8 @@ namespace Mesen.Interop
 		M32xSlaveMemory,
 		AtariMemory,
 		LynxMemory,
+		NdsArm9Memory,
+		NdsArm7Memory,
 
 		SnesPrgRom,
 		SnesWorkRam,
@@ -749,6 +755,19 @@ namespace Mesen.Interop
 		LynxWorkRam,
 		LynxSaveRam,
 		LynxBootRom,
+
+		NdsPrgRom,
+		NdsMainRam,
+		NdsSharedWram,
+		NdsArm7Wram,
+		NdsItcm,
+		NdsDtcm,
+		NdsVideoRam,
+		NdsPaletteRam,
+		NdsSpriteRam,
+		NdsSaveRam,
+		NdsArm9BootRom,
+		NdsArm7BootRom,
 
 		None,
 	}
@@ -1693,7 +1712,9 @@ namespace Mesen.Interop
 		M32xMaster,
 		M32xSlave,
 		Atari,
-		Lynx
+		Lynx,
+		NdsArm9,
+		NdsArm7
 	}
 
 	public enum StepType

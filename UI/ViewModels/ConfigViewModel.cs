@@ -18,6 +18,7 @@ namespace Mesen.ViewModels
 		[ObservableProperty] public partial NesConfigViewModel? Nes { get; set; }
 		[ObservableProperty] public partial GameboyConfigViewModel? Gameboy { get; set; }
 		[ObservableProperty] public partial GbaConfigViewModel? Gba { get; set; }
+		[ObservableProperty] public partial NdsConfigViewModel? Nds { get; set; }
 		[ObservableProperty] public partial PceConfigViewModel? PcEngine { get; set; }
 		[ObservableProperty] public partial SmsConfigViewModel? Sms { get; set; }
 		[ObservableProperty] public partial WsConfigViewModel? Ws { get; set; }
@@ -60,6 +61,7 @@ namespace Mesen.ViewModels
 				case ConfigWindowTab.Snes: Snes ??= AddDisposable(new SnesConfigViewModel()); break;
 				case ConfigWindowTab.Gameboy: Gameboy ??= AddDisposable(new GameboyConfigViewModel()); break;
 				case ConfigWindowTab.Gba: Gba ??= AddDisposable(new GbaConfigViewModel()); break;
+				case ConfigWindowTab.Nds: Nds ??= AddDisposable(new NdsConfigViewModel()); break;
 				case ConfigWindowTab.PcEngine: PcEngine ??= AddDisposable(new PceConfigViewModel()); break;
 				case ConfigWindowTab.Sms: Sms ??= AddDisposable(new SmsConfigViewModel()); break;
 				case ConfigWindowTab.Ws: Ws ??= AddDisposable(new WsConfigViewModel()); break;
@@ -91,6 +93,7 @@ namespace Mesen.ViewModels
 			ConfigManager.Config.Snes = Snes?.OriginalConfig ?? ConfigManager.Config.Snes;
 			ConfigManager.Config.Gameboy = Gameboy?.OriginalConfig ?? ConfigManager.Config.Gameboy;
 			ConfigManager.Config.Gba = Gba?.OriginalConfig ?? ConfigManager.Config.Gba;
+			ConfigManager.Config.Nds = Nds?.OriginalConfig ?? ConfigManager.Config.Nds;
 			ConfigManager.Config.PcEngine = PcEngine?.OriginalConfig ?? ConfigManager.Config.PcEngine;
 			ConfigManager.Config.Sms = Sms?.OriginalConfig ?? ConfigManager.Config.Sms;
 			ConfigManager.Config.Ws = Ws?.OriginalConfig ?? ConfigManager.Config.Ws;
@@ -115,6 +118,7 @@ namespace Mesen.ViewModels
 				Snes?.OriginalConfig.IsIdentical(ConfigManager.Config.Snes) == false ||
 				Gameboy?.OriginalConfig.IsIdentical(ConfigManager.Config.Gameboy) == false ||
 				Gba?.OriginalConfig.IsIdentical(ConfigManager.Config.Gba) == false ||
+				Nds?.OriginalConfig.IsIdentical(ConfigManager.Config.Nds) == false ||
 				PcEngine?.OriginalConfig.IsIdentical(ConfigManager.Config.PcEngine) == false ||
 				Sms?.OriginalConfig.IsIdentical(ConfigManager.Config.Sms) == false ||
 				Ws?.OriginalConfig.IsIdentical(ConfigManager.Config.Ws) == false ||
@@ -138,13 +142,14 @@ namespace Mesen.ViewModels
 		Snes = 6,
 		Gameboy = 7,
 		Gba = 8,
-		PcEngine = 9,
-		Sms = 10,
-		Ws = 11,
-		Md = 12,
-		Atari = 13,
-		OtherConsoles = 14,
+		Nds = 9,
+		PcEngine = 10,
+		Sms = 11,
+		Ws = 12,
+		Md = 13,
+		Atari = 14,
+		OtherConsoles = 15,
 		//separator
-		Preferences = 16
+		Preferences = 17
 	}
 }

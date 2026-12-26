@@ -36,6 +36,7 @@ namespace Mesen.Views
 					ControllerType.AtariJoystick => new AtariJoystickView(),
 					ControllerType.Atari7800Joystick => new Atari7800JoystickView(),
 					ControllerType.LynxController => new LynxControllerView(),
+					ControllerType.NdsController => new NdsControllerView(),
 					ControllerType.WsController => new WsControllerView(),
 					ControllerType.WsControllerVertical => new WsControllerVerticalView(),
 					ControllerType.Pcv2Controller => new WsPcv2ControllerView(),

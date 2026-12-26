@@ -22,7 +22,8 @@ const std::initializer_list<string> VirtualFile::RomExtensions = {
 	".ws", ".wsc", ".pc2",
 	".md", ".gen", ".smd", ".32x",
 	".a26", ".a78",
-	".lnx", ".lyx"
+	".lnx", ".lyx",
+	".nds", ".srl", ".dsi", ".ids"
 };
 // clang-format on
 

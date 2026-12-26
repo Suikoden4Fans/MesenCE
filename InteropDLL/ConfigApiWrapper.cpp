@@ -90,6 +90,11 @@ extern "C"
 		_emu->GetSettings()->SetLynxConfig(config);
 	}
 
+	DllExport void __stdcall SetNdsConfig(NdsConfig config)
+	{
+		_emu->GetSettings()->SetNdsConfig(config);
+	}
+
 	DllExport void __stdcall SetWsConfig(WsConfig config)
 	{
 		_emu->GetSettings()->SetWsConfig(config);

@@ -53,6 +53,7 @@
 #include "Atari/AtariCpu.h"
 #include "Lynx/LynxConsole.h"
 #include "Lynx/LynxCpu.h"
+#include "NDS/NdsConsole.h"
 #include "MD/MdApu.h"
 #include "MD/MdM68k.h"
 #include "MD/MdEeprom.h"
@@ -116,6 +117,7 @@ static int ButtonBit(ConsoleType console, const string& rawName)
 	//Joystick (ports 1-2), then the console's switches (port 7)
 	static const std::map<string, int> atari = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "FIRE", 4 }, { "1", 4 }, { "2", 5 }, { "SELECT", 0 }, { "RESET", 1 }, { "BW", 2 }, { "PAUSE", 2 }, { "LEFTA", 3 }, { "RIGHTA", 4 } };
 	static const std::map<string, int> lynx = { { "A", 0 }, { "B", 1 }, { "OPTION2", 2 }, { "OPTION1", 3 }, { "RIGHT", 4 }, { "LEFT", 5 }, { "DOWN", 6 }, { "UP", 7 }, { "PAUSE", 8 } };
+	static const std::map<string, int> nds = { { "UP", 0 }, { "DOWN", 1 }, { "LEFT", 2 }, { "RIGHT", 3 }, { "START", 4 }, { "SELECT", 5 }, { "A", 6 }, { "B", 7 }, { "X", 8 }, { "Y", 9 }, { "L", 10 }, { "R", 11 }, { "TOUCH", 12 }, { "MIC", 13 }, { "LID", 14 } };
 	const std::map<string, int>* table = nullptr;
 	switch(console) {
 		case ConsoleType::Nes:
@@ -126,6 +128,7 @@ static int ButtonBit(ConsoleType console, const string& rawName)
 		case ConsoleType::Md: table = &md; break;
 		case ConsoleType::Atari: table = &atari; break;
 		case ConsoleType::Lynx: table = &lynx; break;
+		case ConsoleType::Nds: table = &nds; break;
 		default: break;
 	}
 	if(table) {
@@ -146,8 +149,16 @@ class JsonInputProvider : public IInputProvider
 {
 	Emulator* _emu;
 	ConsoleType _console;
-	// port -> (frame -> bits)
-	std::map<int, std::map<uint32_t, vector<int>>> _events;
+	struct InputEvent
+	{
+		vector<int> Bits;
+		// "TOUCH:x,y": position on the DS's touch screen
+		bool HasPosition = false;
+		MousePosition Position = {};
+	};
+
+	// port -> (frame -> buttons)
+	std::map<int, std::map<uint32_t, InputEvent>> _events;
 
 public:
 	JsonInputProvider(Emulator* emu, ConsoleType console) : _emu(emu), _console(console) {}
@@ -170,15 +181,27 @@ public:
 				if(port < 1 || port > 8 || !buttons.is_array()) {
 					return "input: bad port entry at frame " + frameKey;
 				}
-				vector<int> bits;
+				InputEvent input;
 				for(auto& b : buttons) {
-					int bit = ButtonBit(_console, b.get<string>());
+					string name = b.get<string>();
+					size_t separator = name.find(':');
+					if(separator != string::npos) {
+						int x = 0, y = 0;
+						if(sscanf(name.c_str() + separator + 1, "%d,%d", &x, &y) != 2) {
+							return "input: bad position \"" + name + "\"";
+						}
+						input.HasPosition = true;
+						input.Position.X = (int16_t)x;
+						input.Position.Y = (int16_t)y;
+						name = name.substr(0, separator);
+					}
+					int bit = ButtonBit(_console, name);
 					if(bit < 0) {
 						return "input: unknown button \"" + b.get<string>() + "\" for this console";
 					}
-					bits.push_back(bit);
+					input.Bits.push_back(bit);
 				}
-				_events[port - 1][frame] = bits;
+				_events[port - 1][frame] = input;
 			}
 		}
 		return "";
@@ -197,8 +220,11 @@ public:
 			return false;
 		}
 		--it;
-		for(int bit : it->second) {
+		for(int bit : it->second.Bits) {
 			device->SetBit((uint8_t)bit);
+		}
+		if(it->second.HasPosition) {
+			device->SetCoordinates(it->second.Position);
 		}
 		return true;
 	}
@@ -329,6 +355,9 @@ static void ConfigureDeterministic(EmuSettings* settings, ConsoleRegion region)
 	lynx.RamPowerOnState = RamState::AllZeros;
 	lynx.Controller.Type = ControllerType::LynxController;
 
+	auto& nds = settings->GetNdsConfig();
+	nds.Controller.Type = ControllerType::NdsController;
+
 	auto& prefs = settings->GetPreferences();
 	prefs.DisableGameSelectionScreen = true;
 	prefs.DisableOsd = true;
@@ -452,6 +481,8 @@ public:
 				pc = atari->GetCpu()->GetState().PC;
 			} else if(LynxConsole* lynx = dynamic_cast<LynxConsole*>(_emu.GetConsole().get())) {
 				pc = lynx->GetCpu()->GetState().PC;
+			} else if(NdsConsole* nds = dynamic_cast<NdsConsole*>(_emu.GetConsole().get())) {
+				pc = nds->GetState().Arm9.R[15];
 			}
 			char buf[64];
 			snprintf(buf, sizeof(buf), "%u %llx %d %x %x", frame, (unsigned long long)_emu.GetMasterClock(), control && control->WasInputRead() ? 1 : 0, pc, subPc);

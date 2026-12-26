@@ -187,7 +187,9 @@ namespace Mesen.Interop
 		Atari2600,
 		Atari7800,
 
-		Lynx
+		Lynx,
+
+		Nds
 	}
 
 	public enum ConsoleType
@@ -202,6 +204,7 @@ namespace Mesen.Interop
 		Md = 7,
 		Atari = 8,
 		Lynx = 9,
+		Nds = 10,
 	}
 
 	public enum ByteCodeFormat
@@ -358,7 +361,8 @@ namespace Mesen.Interop
 		MdGameGenie,
 		MdProActionReplay,
 		AtariCustom,
-		LynxCustom
+		LynxCustom,
+		NdsActionReplay
 	}
 
 	public static class CheatTypeExtensions
@@ -374,6 +378,7 @@ namespace Mesen.Interop
 				CheatType.MdGameGenie or CheatType.MdProActionReplay => CpuType.MdM68k,
 				CheatType.AtariCustom => CpuType.Atari,
 				CheatType.LynxCustom => CpuType.Lynx,
+				CheatType.NdsActionReplay => CpuType.NdsArm9,
 				_ => throw new NotImplementedException("unsupported cheat type")
 			};
 		}
@@ -383,16 +388,21 @@ namespace Mesen.Interop
 	{
 		public CheatType Type;
 
-		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 16)]
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 20)]
 		public byte[] Code;
 
 		public InteropCheatCode(CheatType type, string code)
 		{
 			Type = type;
 
-			Code = new byte[16];
+			if(type == CheatType.NdsActionReplay) {
+				//Usually written as two groups of 8 digits
+				code = code.Replace(" ", "");
+			}
+
+			Code = new byte[20];
 			byte[] codeBytes = Encoding.UTF8.GetBytes(code);
-			Array.Copy(codeBytes, Code, Math.Min(codeBytes.Length, 15));
+			Array.Copy(codeBytes, Code, Math.Min(codeBytes.Length, 19));
 		}
 	}
 

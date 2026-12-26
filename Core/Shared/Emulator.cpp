@@ -39,6 +39,7 @@
 #include "MD/MdConsole.h"
 #include "Atari/AtariConsole.h"
 #include "Lynx/LynxConsole.h"
+#include "NDS/NdsConsole.h"
 #include "Debugger/Debugger.h"
 #include "Debugger/BaseEventManager.h"
 #include "Debugger/DebugTypes.h"
@@ -620,6 +621,7 @@ void Emulator::TryLoadRom(VirtualFile& romFile, LoadRomResult& result, unique_pt
 	TryLoadRom<MdConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<AtariConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<LynxConsole>(romFile, result, console, useFileSignature);
+	TryLoadRom<NdsConsole>(romFile, result, console, useFileSignature);
 }
 
 template<typename T>

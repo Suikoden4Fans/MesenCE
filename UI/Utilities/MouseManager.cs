@@ -243,6 +243,9 @@ namespace Mesen.Utilities
 					}
 				} else if(InputApi.HasControlDevice(ControllerType.OekaKidsTablet)) {
 					return CursorImage.Cross;
+				} else if(InputApi.HasControlDevice(ControllerType.NdsController)) {
+					//The mouse is the stylus: only hide it when it isn't used
+					return (DateTime.Now - _lastMouseMove).TotalSeconds > 5 ? CursorImage.Hidden : CursorImage.Cross;
 				}
 
 				if((DateTime.Now - _lastMouseMove).TotalSeconds > 1) {

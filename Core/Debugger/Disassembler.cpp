@@ -24,6 +24,7 @@
 #include "WS/Debugger/WsDisUtils.h"
 #include "Atari/AtariTypes.h"
 #include "Lynx/LynxTypes.h"
+#include "NDS/NdsTypes.h"
 #include "Shared/EmuSettings.h"
 #include "Utilities/FastString.h"
 #include "Utilities/HexUtilities.h"
@@ -44,7 +45,7 @@ Disassembler::Disassembler(IConsole* console, Debugger* debugger)
 
 void Disassembler::InitSource(MemoryType type)
 {
-	uint32_t size = _memoryDumper->GetMemorySize(type);
+	uint32_t size = DebugUtilities::SupportsAccessInfo(type) ? _memoryDumper->GetMemorySize(type) : 0;
 	_sources[(int)type] = { vector<DisassemblyInfo>(size), size };
 }
 
@@ -103,7 +104,7 @@ void Disassembler::InvalidateCache(AddressInfo addrInfo, CpuType type)
 	if(addrInfo.Address >= 0) {
 		DisassemblerSource& src = GetSource(addrInfo.Type);
 		for(int i = 0; i < 4; i++) {
-			if(addrInfo.Address >= i) {
+			if(addrInfo.Address >= i && addrInfo.Address - i < (int32_t)src.Cache.size()) {
 				src.Cache[addrInfo.Address - i].Reset();
 			}
 		}
@@ -561,6 +562,29 @@ void Disassembler::GetLineData(DisassemblyResult& row, CpuType type, MemoryType 
 					}
 
 					data.OpSize = disInfo.GetOpSize();
+					data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &state, lineCpuType);
+					if(showMemoryValues && data.EffectiveAddress.ValueSize >= 0) {
+						data.Value = disInfo.GetMemoryValue(data.EffectiveAddress, _memoryDumper, memType);
+					}
+					break;
+				}
+
+				case CpuType::NdsArm9:
+				case CpuType::NdsArm7: {
+					NdsCpuState state = (NdsCpuState&)_debugger->GetCpuStateRef(lineCpuType);
+
+					if(!disInfo.IsInitialized()) {
+						disInfo = DisassemblyInfo(row.Address.Address, _debugger->GetCpuDebugger(lineCpuType)->GetCpuFlags(row.Address.Address), lineCpuType, row.Address.Type, _memoryDumper);
+					} else {
+						data.Flags |= LineFlags::VerifiedCode;
+					}
+
+					data.OpSize = disInfo.GetOpSize();
+
+					state.CPSR.Thumb = data.OpSize == 2;
+					state.Pipeline.Execute.Address = (uint32_t)row.CpuAddress;
+					state.R[15] = state.Pipeline.Execute.Address + (data.OpSize * 2);
+
 					data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &state, lineCpuType);
 					if(showMemoryValues && data.EffectiveAddress.ValueSize >= 0) {
 						data.Value = disInfo.GetMemoryValue(data.EffectiveAddress, _memoryDumper, memType);

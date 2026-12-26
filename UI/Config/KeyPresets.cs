@@ -6,6 +6,14 @@ namespace Mesen.Config
 {
 	public static class KeyPresets
 	{
+		//The DS's touch screen, microphone and lid
+		private static void ApplyNdsKeys(KeyMapping m)
+		{
+			m.U = InputApi.GetKeyCode("Mouse Left");
+			m.GenericKey1 = InputApi.GetKeyCode("B");
+			m.D = InputApi.GetKeyCode("N");
+		}
+
 		public static void ApplyWasdLayout(KeyMapping m, ControllerType type)
 		{
 			m.ClearKeys(type);
@@ -17,7 +25,11 @@ namespace Mesen.Config
 			m.Left = InputApi.GetKeyCode("A");
 			m.Right = InputApi.GetKeyCode("D");
 
-			if(type == ControllerType.SnesController || type == ControllerType.SnesRumbleController || type == ControllerType.SnesBlueRetroController || type == ControllerType.SnesNttDataKeypad) {
+			if(type == ControllerType.NdsController) {
+				ApplyNdsKeys(m);
+			}
+
+			if(type == ControllerType.SnesController || type == ControllerType.NdsController || type == ControllerType.SnesRumbleController || type == ControllerType.SnesBlueRetroController || type == ControllerType.SnesNttDataKeypad) {
 				m.X = InputApi.GetKeyCode(";");
 				m.Y = InputApi.GetKeyCode("M");
 				m.L = InputApi.GetKeyCode("U");
@@ -107,7 +119,11 @@ namespace Mesen.Config
 			m.Left = InputApi.GetKeyCode("Left Arrow");
 			m.Right = InputApi.GetKeyCode("Right Arrow");
 
-			if(type == ControllerType.SnesController || type == ControllerType.SnesRumbleController || type == ControllerType.SnesBlueRetroController || type == ControllerType.SnesNttDataKeypad) {
+			if(type == ControllerType.NdsController) {
+				ApplyNdsKeys(m);
+			}
+
+			if(type == ControllerType.SnesController || type == ControllerType.NdsController || type == ControllerType.SnesRumbleController || type == ControllerType.SnesBlueRetroController || type == ControllerType.SnesNttDataKeypad) {
 				m.X = InputApi.GetKeyCode("X");
 				m.Y = InputApi.GetKeyCode("Z");
 				m.L = InputApi.GetKeyCode("Q");
@@ -200,11 +216,14 @@ namespace Mesen.Config
 			m.Left = InputApi.GetKeyCode(prefix + "Left");
 			m.Right = InputApi.GetKeyCode(prefix + "Right");
 
-			if(type == ControllerType.SnesController || type == ControllerType.PceAvenuePad6 || type == ControllerType.GbaController || type == ControllerType.SnesRumbleController || type == ControllerType.SnesBlueRetroController || type == ControllerType.SnesNttDataKeypad) {
+			if(type == ControllerType.SnesController || type == ControllerType.PceAvenuePad6 || type == ControllerType.GbaController || type == ControllerType.NdsController || type == ControllerType.SnesRumbleController || type == ControllerType.SnesBlueRetroController || type == ControllerType.SnesNttDataKeypad) {
 				m.X = InputApi.GetKeyCode(prefix + "Y");
 				m.Y = InputApi.GetKeyCode(prefix + "X");
 				m.L = InputApi.GetKeyCode(prefix + "L1");
 				m.R = InputApi.GetKeyCode(prefix + "R1");
+				if(type == ControllerType.NdsController) {
+					ApplyNdsKeys(m);
+				}
 			} else if(type == ControllerType.WsController) {
 				m.GenericKey1 = InputApi.GetKeyCode(prefix + "Back");
 				m.U = InputApi.GetKeyCode(prefix + "RT Up");
@@ -271,11 +290,14 @@ namespace Mesen.Config
 			m.Down = InputApi.GetKeyCode(prefix + "DPad Down");
 			m.Left = InputApi.GetKeyCode(prefix + "DPad Left");
 			m.Right = InputApi.GetKeyCode(prefix + "DPad Right");
-			if(type == ControllerType.SnesController || type == ControllerType.PceAvenuePad6 || type == ControllerType.GbaController || type == ControllerType.SnesRumbleController || type == ControllerType.SnesBlueRetroController || type == ControllerType.SnesNttDataKeypad) {
+			if(type == ControllerType.SnesController || type == ControllerType.PceAvenuePad6 || type == ControllerType.GbaController || type == ControllerType.NdsController || type == ControllerType.SnesRumbleController || type == ControllerType.SnesBlueRetroController || type == ControllerType.SnesNttDataKeypad) {
 				m.X = InputApi.GetKeyCode(prefix + "But4");
 				m.Y = InputApi.GetKeyCode(prefix + "But1");
 				m.L = InputApi.GetKeyCode(prefix + "But5");
 				m.R = InputApi.GetKeyCode(prefix + "But6");
+				if(type == ControllerType.NdsController) {
+					ApplyNdsKeys(m);
+				}
 			} else if(type == ControllerType.Pcv2Controller) {
 				m.X = InputApi.GetKeyCode(prefix + "But4");
 			} else if(type == ControllerType.WsController) {

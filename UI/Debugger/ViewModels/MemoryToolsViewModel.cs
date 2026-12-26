@@ -119,7 +119,12 @@ namespace Mesen.Debugger.ViewModels
 		{
 			AvailableMemoryTypes = Enum.GetValues<MemoryType>().Where(t => t.SupportsMemoryViewer() && DebugApi.GetMemorySize(t) > 0).Cast<Enum>().ToArray();
 			if(!AvailableMemoryTypes.Contains(Config.MemoryType)) {
-				Config.MemoryType = (MemoryType)(AvailableMemoryTypes.FirstOrDefault() ?? MemoryType.SnesMemory);
+				if(AvailableMemoryTypes.Contains(MemoryType.NdsMainRam)) {
+					//The DS's games keep nearly everything there
+					Config.MemoryType = MemoryType.NdsMainRam;
+				} else {
+					Config.MemoryType = (MemoryType)(AvailableMemoryTypes.FirstOrDefault() ?? MemoryType.SnesMemory);
+				}
 			}
 
 			Options.UpdateAvailableOptions();

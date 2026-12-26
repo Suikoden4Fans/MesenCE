@@ -224,6 +224,9 @@
     <ProjectReference Include="..\Lua\Lua.vcxproj">
       <Project>{b609e0a0-5050-4871-91d6-e760633bcdd1}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\MelonDS\MelonDS.vcxproj">
+      <Project>{0e3c1c55-6d5b-4e0c-9d6b-3a7b8e5b1d42}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\SevenZip\SevenZip.vcxproj">
       <Project>{52c4ba3a-e699-4305-b23f-c9083fd07ab6}</Project>
     </ProjectReference>

@@ -675,6 +675,8 @@ namespace Mesen.Debugger.Utilities
 		Gameboy,
 		[IconFile("GbaIcon")]
 		Gba,
+		[IconFile("NdsIcon")]
+		Nds,
 		[IconFile("PceIcon")]
 		PcEngine,
 		[IconFile("SmsIcon")]

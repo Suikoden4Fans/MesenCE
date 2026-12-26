@@ -3219,6 +3219,27 @@
     <ClInclude Include="Shared\Processors\M65C02\M65C02Engine.h">
       <Filter>Shared\Processors\M65C02</Filter>
     </ClInclude>
+    <ClInclude Include="NDS\Debugger\NdsDebugger.h">
+      <Filter>NDS\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="NDS\Debugger\NdsTraceLogger.h">
+      <Filter>NDS\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="NDS\Input\NdsController.h">
+      <Filter>NDS\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="NDS\NdsConsole.h">
+      <Filter>NDS</Filter>
+    </ClInclude>
+    <ClInclude Include="NDS\NdsControlManager.h">
+      <Filter>NDS</Filter>
+    </ClInclude>
+    <ClInclude Include="NDS\NdsDefaultVideoFilter.h">
+      <Filter>NDS</Filter>
+    </ClInclude>
+    <ClInclude Include="NDS\NdsTypes.h">
+      <Filter>NDS</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Shared\Video\RotateFilter.cpp">
@@ -3734,6 +3755,21 @@
     <ClCompile Include="Lynx\LynxSuzy.cpp">
       <Filter>Lynx</Filter>
     </ClCompile>
+    <ClCompile Include="Debugger\ExpressionEvaluator.Nds.cpp">
+      <Filter>Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="NDS\Debugger\NdsDebugger.cpp">
+      <Filter>NDS\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="NDS\Debugger\NdsTraceLogger.cpp">
+      <Filter>NDS\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="NDS\NdsConsole.cpp">
+      <Filter>NDS</Filter>
+    </ClCompile>
+    <ClCompile Include="NDS\NdsControlManager.cpp">
+      <Filter>NDS</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="PCE">
@@ -3894,6 +3930,15 @@
     </Filter>
     <Filter Include="Shared\Processors\M65C02">
       <UniqueIdentifier>{2403e1a9-ee8a-5301-9b41-331f47bbb865}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="NDS">
+      <UniqueIdentifier>{b7af642d-150a-5ab1-ba1f-0901f49b970c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="NDS\Debugger">
+      <UniqueIdentifier>{e9babe24-2e63-5cf4-aff9-942b8761a796}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="NDS\Input">
+      <UniqueIdentifier>{d8920ad7-f651-5e8f-a334-29732fc7a4a7}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

@@ -33,6 +33,10 @@ the k7800 circuit on them.
 cartridges, recorded when MesenCE matched Gearlynx on them. To record a new list, run
 `bin/lynx-check programs bin/lynx tests/Atari/Lynx/expected.txt --record`.
 
+`NDS/` has 5 programs for the Nintendo DS (`mise run test:nds`), written in C (`src/`) and stored in `programs.zip`, so that the tests
+don't need an ARM compiler. After a change in `src/`: `python3 tests/NDS/build.py bin/nds` (needs `arm-none-eabi-gcc`), then
+`bin/nds-check programs bin/nds tests/NDS/expected.txt --record`.
+
 ## Working with the tests
 
 | Task | What it does |

@@ -22,7 +22,9 @@ enum class CpuType : uint8_t
 	M32xMaster, //32X master SH-2
 	M32xSlave, //32X slave SH-2
 	Atari, //2600: 6507, 7800: 6502C
-	Lynx //65C02
+	Lynx, //65C02
+	NdsArm9, //ARM946E-S
+	NdsArm7 //ARM7TDMI
 };
 
 class CpuTypeUtilities
@@ -30,6 +32,6 @@ class CpuTypeUtilities
 public:
 	static constexpr int GetCpuTypeCount()
 	{
-		return (int)CpuType::Lynx + 1;
+		return (int)CpuType::NdsArm7 + 1;
 	}
 };

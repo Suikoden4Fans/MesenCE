@@ -30,6 +30,8 @@ public:
 			case CpuType::M32xSlave: return MemoryType::M32xSlaveMemory;
 			case CpuType::Atari: return MemoryType::AtariMemory;
 			case CpuType::Lynx: return MemoryType::LynxMemory;
+			case CpuType::NdsArm9: return MemoryType::NdsArm9Memory;
+			case CpuType::NdsArm7: return MemoryType::NdsArm7Memory;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -58,6 +60,8 @@ public:
 			case CpuType::M32xSlave: return 8;
 			case CpuType::Atari: return 4;
 			case CpuType::Lynx: return 4;
+			case CpuType::NdsArm9: return 8;
+			case CpuType::NdsArm7: return 8;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -68,6 +72,8 @@ public:
 		switch(type) {
 			case CpuType::St018:
 			case CpuType::Gba:
+			case CpuType::NdsArm9:
+			case CpuType::NdsArm7:
 				return ByteCodeFormat::HexValue;
 		}
 
@@ -242,6 +248,24 @@ public:
 			case MemoryType::LynxBootRom:
 				return CpuType::Lynx;
 
+			case MemoryType::NdsArm9Memory:
+			case MemoryType::NdsPrgRom:
+			case MemoryType::NdsMainRam:
+			case MemoryType::NdsSharedWram:
+			case MemoryType::NdsItcm:
+			case MemoryType::NdsDtcm:
+			case MemoryType::NdsVideoRam:
+			case MemoryType::NdsPaletteRam:
+			case MemoryType::NdsSpriteRam:
+			case MemoryType::NdsSaveRam:
+			case MemoryType::NdsArm9BootRom:
+				return CpuType::NdsArm9;
+
+			case MemoryType::NdsArm7Memory:
+			case MemoryType::NdsArm7Wram:
+			case MemoryType::NdsArm7BootRom:
+				return CpuType::NdsArm7;
+
 			default:
 				throw std::runtime_error("Invalid CPU type");
 		}
@@ -254,7 +278,7 @@ public:
 
 	static constexpr MemoryType GetLastCpuMemoryType()
 	{
-		return MemoryType::LynxMemory;
+		return MemoryType::NdsArm7Memory;
 	}
 
 	static constexpr bool IsPpuMemory(MemoryType memType)
@@ -296,6 +320,11 @@ public:
 			case MemoryType::MdVScrollRam:
 				return true;
 
+			case MemoryType::NdsVideoRam:
+			case MemoryType::NdsPaletteRam:
+			case MemoryType::NdsSpriteRam:
+				return true;
+
 			default:
 				return false;
 		}
@@ -320,6 +349,7 @@ public:
 			case MemoryType::MdPrgRom:
 			case MemoryType::AtariPrgRom:
 			case MemoryType::LynxPrgRom:
+			case MemoryType::NdsPrgRom:
 				return true;
 
 			default:
@@ -343,6 +373,8 @@ public:
 			case MemoryType::MdTmssRom:
 			case MemoryType::McdBios:
 			case MemoryType::M32xBootRom:
+			case MemoryType::NdsArm9BootRom:
+			case MemoryType::NdsArm7BootRom:
 				return true;
 
 			default:
@@ -368,6 +400,7 @@ public:
 			case MemoryType::WsCartRam:
 			case MemoryType::MdSaveRam:
 			case MemoryType::McdBackupRam:
+			case MemoryType::NdsSaveRam:
 				return false;
 
 			default:
@@ -377,7 +410,14 @@ public:
 
 	static constexpr CpuType GetLastCpuType()
 	{
-		return CpuType::Lynx;
+		return CpuType::NdsArm7;
+	}
+
+	//False for memory that can't contain code, and that is too big (the DS's cartridges have up to 512 MB) to store
+	//the disassembly and the number of accesses of each byte
+	static constexpr bool SupportsAccessInfo(MemoryType memType)
+	{
+		return memType != MemoryType::NdsPrgRom && memType != MemoryType::NdsSaveRam;
 	}
 
 	static string AddressToHex(CpuType cpuType, int32_t address)

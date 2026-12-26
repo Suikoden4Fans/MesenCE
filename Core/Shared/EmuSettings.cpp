@@ -40,6 +40,7 @@ void EmuSettings::CopySettings(EmuSettings& src)
 	SetAtari2600Config(src._atari2600);
 	SetAtari7800Config(src._atari7800);
 	SetLynxConfig(src._lynx);
+	SetNdsConfig(src._nds);
 
 	_shader = src._shader;
 }
@@ -187,6 +188,13 @@ void EmuSettings::Serialize(Serializer& s)
 			SV(_lynx.UseBootRom);
 			SV(_lynx.RamPowerOnState);
 			SV(_lynx.AutoRotate);
+			break;
+
+		case ConsoleType::Nds:
+			SV(_nds.Language);
+			SV(_nds.FavoriteColor);
+			SV(_nds.BirthdayMonth);
+			SV(_nds.BirthdayDay);
 			break;
 
 		default:
@@ -414,6 +422,16 @@ LynxConfig& EmuSettings::GetLynxConfig()
 	return _lynx;
 }
 
+void EmuSettings::SetNdsConfig(NdsConfig& config)
+{
+	_nds = config;
+}
+
+NdsConfig& EmuSettings::GetNdsConfig()
+{
+	return _nds;
+}
+
 void EmuSettings::SetGameConfig(GameConfig& config)
 {
 	_game = config;
@@ -584,6 +602,7 @@ OverscanDimensions EmuSettings::GetOverscan()
 		case ConsoleType::Ws:
 		case ConsoleType::Lynx:
 		case ConsoleType::Md:
+		case ConsoleType::Nds:
 			break;
 	}
 
@@ -627,8 +646,8 @@ double EmuSettings::GetAspectRatio(ConsoleRegion region, FrameInfo baseFrameSize
 
 		//For auto, ntsc and pal, these are PAR ratios, so multiply them with the base screen's aspect ratio to get the expected screen aspect ratio
 		case VideoAspectRatio::Auto:
-			if(_emu->GetConsoleType() == ConsoleType::Gameboy || _emu->GetConsoleType() == ConsoleType::Gba || _emu->GetConsoleType() == ConsoleType::Ws) {
-				//GB/GBA/WS shouldn't use NTSC/PAL aspect ratio when in auto mode
+			if(_emu->GetConsoleType() == ConsoleType::Gameboy || _emu->GetConsoleType() == ConsoleType::Gba || _emu->GetConsoleType() == ConsoleType::Ws || _emu->GetConsoleType() == ConsoleType::Nds) {
+				//GB/GBA/WS/DS shouldn't use NTSC/PAL aspect ratio when in auto mode
 				return screenAspectRatio;
 			} else if(_emu->GetRomInfo().Format == RomFormat::GameGear) {
 				//GG has a 6:5 PAR

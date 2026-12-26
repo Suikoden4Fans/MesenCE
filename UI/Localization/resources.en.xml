@@ -780,6 +780,31 @@
 			<Control ID="lblRamPowerOnState">Default power on state for RAM: </Control>
 		</Form>
 
+		<Form ID="NdsConfigView">
+			<Control ID="tpgInput">Input</Control>
+			<Control ID="lblController">Keys of the console:</Control>
+			<Control ID="btnSetup">Setup</Control>
+			<Control ID="lblTouchScreenHint">Touch screen: click the bottom screen with the left mouse button.</Control>
+			<Control ID="chkAllowInvalidInput">Allow invalid input (e.g Down + Up or Left + Right at the same time)</Control>
+
+			<Control ID="tpgVideo">Video</Control>
+			<Control ID="lblScreenLayout">Screens: </Control>
+			<Control ID="chkBlendFrames">Blend frames (the screens of the console are slow)</Control>
+			<Control ID="chkEnableThreaded3D">Draw the 3D graphics on another processor core (faster)</Control>
+
+			<Control ID="tpgUserSettings">Settings of the console</Control>
+			<Control ID="lblUserSettingsHint">Games read these settings when they start.</Control>
+			<Control ID="lblLanguage">Language: </Control>
+			<Control ID="lblFavoriteColor">Favorite color: </Control>
+			<Control ID="lblBirthday">Birthday (month / day): </Control>
+		</Form>
+
+		<Form ID="NdsControllerView">
+			<Control ID="lblNdsTouchScreen">Touch screen</Control>
+			<Control ID="lblNdsMicrophone">Blow in the microphone</Control>
+			<Control ID="lblNdsCloseLid">Close the console</Control>
+		</Form>
+
 		<Form ID="LynxControllerView">
 			<Control ID="lblLynxOption1">Option 1</Control>
 			<Control ID="lblLynxOption2">Option 2</Control>
@@ -850,6 +875,7 @@
 			<Control ID="tabSnes">SNES</Control>
 			<Control ID="tabGameboy">Game Boy</Control>
 			<Control ID="tabGba">GBA</Control>
+			<Control ID="tabNds">DS</Control>
 			<Control ID="tabPcEngine">PC Engine</Control>
 			<Control ID="tabSms">SMS</Control>
 			<Control ID="tabWs">WonderSwan</Control>
@@ -912,6 +938,7 @@
 			<Control ID="chkCvRomFiles">ColecoVision roms: .col</Control>
 			<Control ID="chkWsRomFiles">WonderSwan roms: .ws, .wsc, .pc2</Control>
 			<Control ID="chkAtariRomFiles">Atari roms: .a26, .a78, .lnx</Control>
+			<Control ID="chkNdsRomFiles">Nintendo DS roms: .nds</Control>
 
 			<Control ID="grpDataStorageLocation">Data Storage Folder</Control>
 			<Control ID="btnChangeStorageFolder">Change folder...</Control>
@@ -1229,6 +1256,7 @@
 			<Control ID="lblSnes">SNES</Control>
 			<Control ID="lblGameboy">Game Boy</Control>
 			<Control ID="lblGba">GBA</Control>
+			<Control ID="lblNds">DS</Control>
 			<Control ID="lblPcEngine">PC Engine</Control>
 			<Control ID="lblSms">SMS</Control>
 			<Control ID="lblWs">WonderSwan</Control>
@@ -2238,6 +2266,7 @@ E
 			<Value ID="Atari7800LightGun">Light Gun (Atari XG-1)</Value>
 			<Value ID="Atari7800Switches">Console Switches (Atari 7800)</Value>
 			<Value ID="LynxController">Atari Lynx</Value>
+			<Value ID="NdsController">Nintendo DS</Value>
 			<Value ID="ColecoVisionController">ColecoVision Controller</Value>
 		</Enum>
 		<Enum ID="NesJissenMahjongButtons">
@@ -2853,6 +2882,7 @@ E
 			<Value ID="MdProActionReplay">Mega Drive - Pro Action Replay (AAAAAA:VVVV)</Value>
 			<Value ID="AtariCustom">Atari - Custom (AAAA:VV or AAAA:VV:CC)</Value>
 			<Value ID="LynxCustom">Atari Lynx - Custom (AAAA:VV or AAAA:VV:CC)</Value>
+			<Value ID="NdsActionReplay">Nintendo DS - Action Replay (XXXXXXXX YYYYYYYY)</Value>
 		</Enum>
 		<Enum ID="VideoLayer">
 			<Value ID="Bg1">BG layer 1</Value>
@@ -2911,6 +2941,37 @@ E
 			<Value ID="Default">Auto</Value>
 			<Value ID="Arm">ARM</Value>
 			<Value ID="Thumb">Thumb</Value>
+		</Enum>
+
+		<Enum ID="NdsScreenLayout">
+			<Value ID="Vertical">One above the other</Value>
+			<Value ID="Horizontal">Side by side</Value>
+		</Enum>
+		<Enum ID="NdsLanguage">
+			<Value ID="Japanese">Japanese</Value>
+			<Value ID="English">English</Value>
+			<Value ID="French">French</Value>
+			<Value ID="German">German</Value>
+			<Value ID="Italian">Italian</Value>
+			<Value ID="Spanish">Spanish</Value>
+		</Enum>
+		<Enum ID="NdsFavoriteColor">
+			<Value ID="Gray">Gray</Value>
+			<Value ID="Brown">Brown</Value>
+			<Value ID="Red">Red</Value>
+			<Value ID="Pink">Pink</Value>
+			<Value ID="Orange">Orange</Value>
+			<Value ID="Yellow">Yellow</Value>
+			<Value ID="LimeGreen">Lime green</Value>
+			<Value ID="Green">Green</Value>
+			<Value ID="DarkGreen">Dark green</Value>
+			<Value ID="SeaGreen">Sea green</Value>
+			<Value ID="Turquoise">Turquoise</Value>
+			<Value ID="Blue">Blue</Value>
+			<Value ID="DarkBlue">Dark blue</Value>
+			<Value ID="Purple">Purple</Value>
+			<Value ID="Violet">Violet</Value>
+			<Value ID="Magenta">Magenta</Value>
 		</Enum>
 
 		<Enum ID="MemorySizes">
@@ -3134,6 +3195,8 @@ E
 			<Value ID="M32xSlave">32X slave SH-2</Value>
 			<Value ID="Atari">Atari</Value>
 			<Value ID="Lynx">Atari Lynx</Value>
+			<Value ID="NdsArm9">DS ARM9</Value>
+			<Value ID="NdsArm7">DS ARM7</Value>
 		</Enum>
 		
 		<Enum ID="MemoryType">
@@ -3266,6 +3329,21 @@ E
 			<Value ID="LynxWorkRam">Work RAM</Value>
 			<Value ID="LynxSaveRam">Save RAM</Value>
 			<Value ID="LynxBootRom">Boot ROM</Value>
+
+			<Value ID="NdsArm9Memory">ARM9 Memory</Value>
+			<Value ID="NdsArm7Memory">ARM7 Memory</Value>
+			<Value ID="NdsPrgRom">Game card ROM</Value>
+			<Value ID="NdsMainRam">Main RAM</Value>
+			<Value ID="NdsSharedWram">Shared Work RAM</Value>
+			<Value ID="NdsArm7Wram">ARM7 Work RAM</Value>
+			<Value ID="NdsItcm">ARM9 ITCM</Value>
+			<Value ID="NdsDtcm">ARM9 DTCM</Value>
+			<Value ID="NdsVideoRam">Video RAM</Value>
+			<Value ID="NdsPaletteRam">Palette RAM</Value>
+			<Value ID="NdsSpriteRam">OAM (Sprites)</Value>
+			<Value ID="NdsSaveRam">Save memory</Value>
+			<Value ID="NdsArm9BootRom">ARM9 BIOS</Value>
+			<Value ID="NdsArm7BootRom">ARM7 BIOS</Value>
 			<Value ID="M32xSdram">32X SDRAM</Value>
 			<Value ID="M32xFrameBuffer">32X Frame Buffer</Value>
 			<Value ID="M32xPalette">32X Palette</Value>
@@ -4008,6 +4086,7 @@ E
 			<Value ID="Snes">SNES</Value>
 			<Value ID="Gameboy">Game Boy</Value>
 			<Value ID="Gba">GBA</Value>
+			<Value ID="Nds">DS</Value>
 			<Value ID="PcEngine">PC Engine</Value>
 			<Value ID="Sms">SMS</Value>
 			<Value ID="Ws">WonderSwan</Value>

@@ -33,6 +33,7 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern void SetAtari2600Config(InteropAtari2600Config config);
 		[DllImport(DllPath)] public static extern void SetAtari7800Config(InteropAtari7800Config config);
 		[DllImport(DllPath)] public static extern void SetLynxConfig(InteropLynxConfig config);
+		[DllImport(DllPath)] public static extern void SetNdsConfig(InteropNdsConfig config);
 
 		[DllImport(DllPath)] public static extern void SetGameConfig(InteropGameConfig config);
 
@@ -118,6 +119,8 @@ namespace Mesen.Interop
 		M32xSlaveDebuggerEnabled = (1 << 17),
 		AtariDebuggerEnabled = (1 << 18),
 		LynxDebuggerEnabled = (1 << 19),
+		NdsArm9DebuggerEnabled = (1 << 20),
+		NdsArm7DebuggerEnabled = (1 << 21),
 	}
 
 	public struct InteropShortcutKeyInfo

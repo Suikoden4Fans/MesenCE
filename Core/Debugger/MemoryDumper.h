@@ -18,6 +18,7 @@ class WsConsole;
 class MdConsole;
 class AtariConsole;
 class LynxConsole;
+class NdsConsole;
 class Emulator;
 class Debugger;
 
@@ -48,6 +49,7 @@ private:
 	MdConsole* _mdConsole = nullptr;
 	AtariConsole* _atariConsole = nullptr;
 	LynxConsole* _lynxConsole = nullptr;
+	NdsConsole* _ndsConsole = nullptr;
 	BaseCartridge* _cartridge = nullptr;
 	Debugger* _debugger = nullptr;
 	bool _isMemorySupported[DebugUtilities::GetMemoryTypeCount()] = {};

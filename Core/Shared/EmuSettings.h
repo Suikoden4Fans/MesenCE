@@ -36,6 +36,7 @@ private:
 	Atari2600Config _atari2600;
 	Atari7800Config _atari7800;
 	LynxConfig _lynx;
+	NdsConfig _nds;
 
 	atomic<uint32_t> _flags;
 	atomic<uint64_t> _debuggerFlags;
@@ -117,6 +118,9 @@ public:
 
 	void SetLynxConfig(LynxConfig& config);
 	LynxConfig& GetLynxConfig();
+
+	void SetNdsConfig(NdsConfig& config);
+	NdsConfig& GetNdsConfig();
 
 	void SetGameConfig(GameConfig& config);
 	GameConfig& GetGameConfig();

@@ -172,6 +172,24 @@ namespace Mesen.Interop
 				case MemoryType.LynxBootRom:
 					return CpuType.Lynx;
 
+				case MemoryType.NdsArm9Memory:
+				case MemoryType.NdsPrgRom:
+				case MemoryType.NdsMainRam:
+				case MemoryType.NdsSharedWram:
+				case MemoryType.NdsItcm:
+				case MemoryType.NdsDtcm:
+				case MemoryType.NdsVideoRam:
+				case MemoryType.NdsPaletteRam:
+				case MemoryType.NdsSpriteRam:
+				case MemoryType.NdsSaveRam:
+				case MemoryType.NdsArm9BootRom:
+					return CpuType.NdsArm9;
+
+				case MemoryType.NdsArm7Memory:
+				case MemoryType.NdsArm7Wram:
+				case MemoryType.NdsArm7BootRom:
+					return CpuType.NdsArm7;
+
 				default:
 					throw new NotImplementedException("Unsupported cpu type");
 			}
@@ -213,6 +231,11 @@ namespace Mesen.Interop
 					return true;
 
 				case MemoryType.GbaVideoRam:
+					return true;
+
+				case MemoryType.NdsVideoRam:
+				case MemoryType.NdsPaletteRam:
+				case MemoryType.NdsSpriteRam:
 					return true;
 
 				default:
@@ -296,6 +319,8 @@ namespace Mesen.Interop
 				case MemoryType.M32xSlaveMemory:
 				case MemoryType.AtariMemory:
 				case MemoryType.LynxMemory:
+				case MemoryType.NdsArm9Memory:
+				case MemoryType.NdsArm7Memory:
 					return true;
 			}
 			return false;
@@ -329,6 +354,9 @@ namespace Mesen.Interop
 				case MemoryType.AtariPrgRom:
 				case MemoryType.LynxPrgRom:
 				case MemoryType.LynxBootRom:
+				case MemoryType.NdsPrgRom:
+				case MemoryType.NdsArm9BootRom:
+				case MemoryType.NdsArm7BootRom:
 					return true;
 			}
 			return false;
@@ -433,6 +461,21 @@ namespace Mesen.Interop
 				case MemoryType.LynxWorkRam:
 				case MemoryType.LynxBootRom:
 					return true;
+
+				//Nintendo DS
+				case MemoryType.NdsArm9Memory:
+				case MemoryType.NdsArm7Memory:
+				case MemoryType.NdsMainRam:
+				case MemoryType.NdsSharedWram:
+				case MemoryType.NdsArm7Wram:
+				case MemoryType.NdsItcm:
+				case MemoryType.NdsDtcm:
+				case MemoryType.NdsVideoRam:
+				case MemoryType.NdsPaletteRam:
+				case MemoryType.NdsSpriteRam:
+				case MemoryType.NdsArm9BootRom:
+				case MemoryType.NdsArm7BootRom:
+					return true;
 			}
 
 			return false;
@@ -461,6 +504,8 @@ namespace Mesen.Interop
 				case MemoryType.M32xSlaveMemory:
 				case MemoryType.AtariMemory:
 				case MemoryType.LynxMemory:
+				case MemoryType.NdsArm9Memory:
+				case MemoryType.NdsArm7Memory:
 					return true;
 			}
 
@@ -514,6 +559,8 @@ namespace Mesen.Interop
 			switch(memType) {
 				case MemoryType.NesSecondarySpriteRam:
 				case MemoryType.SpcDspRegisters:
+				case MemoryType.NdsPrgRom:
+				case MemoryType.NdsSaveRam:
 					return false;
 			}
 
@@ -541,7 +588,7 @@ namespace Mesen.Interop
 
 		public static bool SupportsFreezeAddress(this MemoryType memType)
 		{
-			return memType == MemoryType.MdWorkRam || memType == MemoryType.AtariWorkRam || memType == MemoryType.AtariRiotRam || memType == MemoryType.LynxWorkRam || (memType.IsRelativeMemory() && !memType.IsPpuMemory());
+			return memType == MemoryType.MdWorkRam || memType == MemoryType.AtariWorkRam || memType == MemoryType.AtariRiotRam || memType == MemoryType.LynxWorkRam || (memType.GetNdsFreezeOffset() != 0) || (memType.IsRelativeMemory() && !memType.IsPpuMemory());
 		}
 
 		//Addresses are frozen by CPU address: returns the CPU address of the memory type's first byte
@@ -551,6 +598,20 @@ namespace Mesen.Interop
 				MemoryType.MdWorkRam => 0xFF0000u,
 				MemoryType.AtariWorkRam => EmuApi.GetRomInfo().Format == RomFormat.Atari7800 ? 0x1800u : 0x80,
 				MemoryType.AtariRiotRam => 0x480,
+				_ => memType.GetNdsFreezeOffset()
+			};
+		}
+
+		//Both processors of the DS can use the same memory at other addresses: these values, which aren't addresses,
+		//say which memory is frozen (see NdsDebugger::GetFrozenRange in the core)
+		private static uint GetNdsFreezeOffset(this MemoryType memType)
+		{
+			return memType switch {
+				MemoryType.NdsMainRam => 0xC0000000,
+				MemoryType.NdsSharedWram => 0xC1000000,
+				MemoryType.NdsArm7Wram => 0xC2000000,
+				MemoryType.NdsItcm => 0xC3000000,
+				MemoryType.NdsDtcm => 0xC4000000,
 				_ => 0
 			};
 		}
@@ -703,6 +764,21 @@ namespace Mesen.Interop
 				MemoryType.LynxSaveRam => "SRAM",
 				MemoryType.LynxBootRom => "BOOT",
 
+				MemoryType.NdsArm9Memory => "ARM9",
+				MemoryType.NdsArm7Memory => "ARM7",
+				MemoryType.NdsPrgRom => "ROM",
+				MemoryType.NdsMainRam => "RAM",
+				MemoryType.NdsSharedWram => "WRAM",
+				MemoryType.NdsArm7Wram => "WRAM7",
+				MemoryType.NdsItcm => "ITCM",
+				MemoryType.NdsDtcm => "DTCM",
+				MemoryType.NdsVideoRam => "VRAM",
+				MemoryType.NdsPaletteRam => "PAL",
+				MemoryType.NdsSpriteRam => "OAM",
+				MemoryType.NdsSaveRam => "SRAM",
+				MemoryType.NdsArm9BootRom => "BIOS9",
+				MemoryType.NdsArm7BootRom => "BIOS7",
+
 				MemoryType.None => "n/a",
 
 				_ => throw new Exception("invalid type"),
@@ -716,6 +792,8 @@ namespace Mesen.Interop
 				case MemoryType.WsPort:
 				case MemoryType.WsCartEeprom:
 				case MemoryType.WsInternalEeprom:
+				case MemoryType.NdsPrgRom:
+				case MemoryType.NdsSaveRam:
 					return true;
 			}
 

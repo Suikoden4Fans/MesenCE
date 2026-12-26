@@ -43,6 +43,8 @@ public:
 	virtual StepBackConfig GetStepBackConfig() { return { GetCpuCycleCount(), 0, 0 }; }
 
 	FrozenAddressManager& GetFrozenAddressManager() { return _frozenAddressManager; }
+	virtual void UpdateFrozenAddresses(uint32_t start, uint32_t end, bool freeze) { _frozenAddressManager.UpdateFrozenAddresses(start, end, freeze); }
+	virtual void GetFrozenState(uint32_t start, uint32_t end, bool* outState) { _frozenAddressManager.GetFrozenState(start, end, outState); }
 
 	virtual void ResetPrevOpCode() {}
 

@@ -298,7 +298,9 @@ enum class ControllerType
 	Atari7800LightGun,
 	Atari7800Switches,
 
-	LynxController
+	LynxController,
+
+	NdsController
 };
 
 struct KeyMapping
@@ -425,7 +427,8 @@ enum class ConsoleType
 	Ws = 6,
 	Md = 7,
 	Atari = 8,
-	Lynx = 9
+	Lynx = 9,
+	Nds = 10
 };
 
 enum class GameboyModel
@@ -999,6 +1002,39 @@ struct LynxConfig
 	uint32_t ChannelVolumes[4] = { 100, 100, 100, 100 };
 };
 
+enum class NdsScreenLayout
+{
+	Vertical = 0,
+	Horizontal = 1
+};
+
+//Same values as NdsLanguage in MelonDS/Interface/NdsCore.h
+enum class NdsConfigLanguage
+{
+	Japanese = 0,
+	English = 1,
+	French = 2,
+	German = 3,
+	Italian = 4,
+	Spanish = 5
+};
+
+struct NdsConfig
+{
+	ControllerConfig Controller;
+
+	NdsScreenLayout ScreenLayout = NdsScreenLayout::Vertical;
+	bool BlendFrames = false;
+	bool EnableThreaded3D = true;
+	bool AllowInvalidInput = false;
+
+	//The settings of the console's owner, used by the games
+	NdsConfigLanguage Language = NdsConfigLanguage::English;
+	uint8_t FavoriteColor = 0;
+	uint8_t BirthdayMonth = 1;
+	uint8_t BirthdayDay = 1;
+};
+
 struct AudioPlayerConfig
 {
 	uint32_t Volume = 100;
@@ -1336,4 +1372,6 @@ enum class DebuggerFlags
 	M32xSlaveDebuggerEnabled = (1 << 17),
 	AtariDebuggerEnabled = (1 << 18),
 	LynxDebuggerEnabled = (1 << 19),
+	NdsArm9DebuggerEnabled = (1 << 20),
+	NdsArm7DebuggerEnabled = (1 << 21),
 };

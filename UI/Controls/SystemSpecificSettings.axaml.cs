@@ -55,6 +55,11 @@ namespace Mesen.Controls
 			NavigateTo(ConfigWindowTab.Gba);
 		}
 
+		private void OnClickNds(object sender, RoutedEventArgs e)
+		{
+			NavigateTo(ConfigWindowTab.Nds);
+		}
+
 		private void OnClickPcEngine(object sender, RoutedEventArgs e)
 		{
 			NavigateTo(ConfigWindowTab.PcEngine);

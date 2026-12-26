@@ -211,6 +211,13 @@
     <ClInclude Include="Lynx\LynxMikey.h" />
     <ClInclude Include="Lynx\LynxSuzy.h" />
     <ClInclude Include="Lynx\LynxTypes.h" />
+    <ClInclude Include="NDS\Debugger\NdsDebugger.h" />
+    <ClInclude Include="NDS\Debugger\NdsTraceLogger.h" />
+    <ClInclude Include="NDS\Input\NdsController.h" />
+    <ClInclude Include="NDS\NdsConsole.h" />
+    <ClInclude Include="NDS\NdsControlManager.h" />
+    <ClInclude Include="NDS\NdsDefaultVideoFilter.h" />
+    <ClInclude Include="NDS\NdsTypes.h" />
     <ClInclude Include="Shared\Processors\M65C02\M65C02Engine.h" />
     <ClInclude Include="Shared\Processors\M6502\M6502Engine.h" />
     <ClInclude Include="Shared\Audio\Sn76489.h" />
@@ -1142,6 +1149,11 @@
     <ClCompile Include="Lynx\LynxMikey.cpp" />
     <ClCompile Include="Lynx\LynxSuzy.Sprites.cpp" />
     <ClCompile Include="Lynx\LynxSuzy.cpp" />
+    <ClCompile Include="Debugger\ExpressionEvaluator.Nds.cpp" />
+    <ClCompile Include="NDS\Debugger\NdsDebugger.cpp" />
+    <ClCompile Include="NDS\Debugger\NdsTraceLogger.cpp" />
+    <ClCompile Include="NDS\NdsConsole.cpp" />
+    <ClCompile Include="NDS\NdsControlManager.cpp" />
     <ClCompile Include="Debugger\ExpressionEvaluator.Atari.cpp" />
     <None Include="Shared\Processors\Z80\Z80Engine.inl" />
     <ClCompile Include="SMS\SmsFmAudio.cpp" />

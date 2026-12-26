@@ -52,6 +52,8 @@
 #include "Atari/AtariTypes.h"
 #include "Lynx/Debugger/LynxDebugger.h"
 #include "Lynx/LynxTypes.h"
+#include "NDS/Debugger/NdsDebugger.h"
+#include "NDS/NdsTypes.h"
 #include "Shared/BaseControlManager.h"
 #include "Shared/EmuSettings.h"
 #include "Shared/NotificationManager.h"
@@ -111,6 +113,8 @@ Debugger::Debugger(Emulator* emu, IConsole* console)
 			case CpuType::M32xSlave: debugger.reset(new Sh2Debugger(this, CpuType::M32xSlave)); break;
 			case CpuType::Atari: debugger.reset(new AtariDebugger(this)); break;
 			case CpuType::Lynx: debugger.reset(new LynxDebugger(this)); break;
+			case CpuType::NdsArm9: debugger.reset(new NdsDebugger(this, CpuType::NdsArm9)); break;
+			case CpuType::NdsArm7: debugger.reset(new NdsDebugger(this, CpuType::NdsArm7)); break;
 			default: throw std::runtime_error("Unsupported CPU type");
 		}
 
@@ -211,6 +215,8 @@ uint64_t Debugger::GetCpuCycleCount()
 		case CpuType::M32xSlave: return GetDebugger<type, Sh2Debugger>()->GetCpuCycleCount(false);
 		case CpuType::Atari: return GetDebugger<type, AtariDebugger>()->GetCpuCycleCount(false);
 		case CpuType::Lynx: return GetDebugger<type, LynxDebugger>()->GetCpuCycleCount(false);
+		case CpuType::NdsArm9:
+		case CpuType::NdsArm7: return GetDebugger<type, NdsDebugger>()->GetCpuCycleCount(false);
 		default: return 0; break;
 	}
 }
@@ -266,6 +272,8 @@ void Debugger::ProcessInstruction()
 		case CpuType::M32xSlave: GetDebugger<type, Sh2Debugger>()->ProcessInstruction(); break;
 		case CpuType::Atari: GetDebugger<type, AtariDebugger>()->ProcessInstruction(); break;
 		case CpuType::Lynx: GetDebugger<type, LynxDebugger>()->ProcessInstruction(); break;
+		case CpuType::NdsArm9:
+		case CpuType::NdsArm7: GetDebugger<type, NdsDebugger>()->ProcessInstruction(); break;
 	}
 
 	debugger->AllowChangeProgramCounter = false;
@@ -311,6 +319,8 @@ void Debugger::ProcessMemoryRead(uint32_t addr, T& value, MemoryOperationType op
 		case CpuType::M32xSlave: GetDebugger<type, Sh2Debugger>()->ProcessRead(addr, value, opType); break;
 		case CpuType::Atari: GetDebugger<type, AtariDebugger>()->ProcessRead(addr, value, opType); break;
 		case CpuType::Lynx: GetDebugger<type, LynxDebugger>()->ProcessRead(addr, value, opType); break;
+		case CpuType::NdsArm9:
+		case CpuType::NdsArm7: GetDebugger<type, NdsDebugger>()->template ProcessRead<accessWidth>(addr, value, opType); break;
 	}
 
 	if(_scriptManager->HasCpuMemoryCallbacks()) {
@@ -371,6 +381,8 @@ bool Debugger::ProcessMemoryWrite(uint32_t addr, T& value, MemoryOperationType o
 		case CpuType::M32xSlave: GetDebugger<type, Sh2Debugger>()->ProcessWrite(addr, value, opType); break;
 		case CpuType::Atari: GetDebugger<type, AtariDebugger>()->ProcessWrite(addr, value, opType); break;
 		case CpuType::Lynx: GetDebugger<type, LynxDebugger>()->ProcessWrite(addr, value, opType); break;
+		case CpuType::NdsArm9:
+		case CpuType::NdsArm7: GetDebugger<type, NdsDebugger>()->template ProcessWrite<accessWidth>(addr, value, opType); break;
 	}
 
 	if(_scriptManager->HasCpuMemoryCallbacks()) {
@@ -795,6 +807,8 @@ void Debugger::PauseOnNextFrame()
 		case CpuType::M32xSlave: Step(CpuType::MdM68k, 1, StepType::PpuFrame, BreakSource::PpuStep); break;
 		case CpuType::Atari: Step(CpuType::Atari, 1, StepType::SpecificScanline, BreakSource::PpuStep); break;
 		case CpuType::Lynx: Step(CpuType::Lynx, 102, StepType::SpecificScanline, BreakSource::PpuStep); break;
+		case CpuType::NdsArm9:
+		case CpuType::NdsArm7: Step(CpuType::NdsArm9, 1, StepType::PpuFrame, BreakSource::PpuStep); break;
 	}
 }
 
@@ -891,6 +905,8 @@ bool Debugger::IsDebugWindowOpened(CpuType cpuType)
 		case CpuType::M32xSlave: return _settings->CheckDebuggerFlag(DebuggerFlags::M32xSlaveDebuggerEnabled);
 		case CpuType::Atari: return _settings->CheckDebuggerFlag(DebuggerFlags::AtariDebuggerEnabled);
 		case CpuType::Lynx: return _settings->CheckDebuggerFlag(DebuggerFlags::LynxDebuggerEnabled);
+		case CpuType::NdsArm9: return _settings->CheckDebuggerFlag(DebuggerFlags::NdsArm9DebuggerEnabled);
+		case CpuType::NdsArm7: return _settings->CheckDebuggerFlag(DebuggerFlags::NdsArm7DebuggerEnabled);
 	}
 
 	return false;
@@ -955,6 +971,8 @@ void Debugger::GetCpuState(BaseState& dstState, CpuType cpuType)
 		case CpuType::MdZ80: memcpy(&dstState, &srcState, sizeof(MdZ80State)); break;
 		case CpuType::Atari: memcpy(&dstState, &srcState, sizeof(AtariCpuState)); break;
 		case CpuType::Lynx: memcpy(&dstState, &srcState, sizeof(LynxCpuState)); break;
+		case CpuType::NdsArm9:
+		case CpuType::NdsArm7: memcpy(&dstState, &srcState, sizeof(NdsCpuState)); break;
 	}
 }
 
@@ -983,6 +1001,8 @@ void Debugger::SetCpuState(BaseState& srcState, CpuType cpuType)
 		case CpuType::MdZ80: memcpy(&dstState, &srcState, sizeof(MdZ80State)); break;
 		case CpuType::Atari: memcpy(&dstState, &srcState, sizeof(AtariCpuState)); break;
 		case CpuType::Lynx: memcpy(&dstState, &srcState, sizeof(LynxCpuState)); break;
+		case CpuType::NdsArm9:
+		case CpuType::NdsArm7: memcpy(&dstState, &srcState, sizeof(NdsCpuState)); break;
 	}
 }
 
@@ -1050,6 +1070,12 @@ void Debugger::GetPpuState(BaseState& state, CpuType cpuType)
 
 		case CpuType::Lynx: {
 			GetDebugger<CpuType::Lynx, LynxDebugger>()->GetPpuState(state);
+			break;
+		}
+
+		case CpuType::NdsArm9:
+		case CpuType::NdsArm7: {
+			GetDebugger<CpuType::NdsArm9, NdsDebugger>()->GetPpuState(state);
 			break;
 		}
 
@@ -1373,6 +1399,8 @@ template void Debugger::ProcessInstruction<CpuType::M32xMaster>();
 template void Debugger::ProcessInstruction<CpuType::M32xSlave>();
 template void Debugger::ProcessInstruction<CpuType::Atari>();
 template void Debugger::ProcessInstruction<CpuType::Lynx>();
+template void Debugger::ProcessInstruction<CpuType::NdsArm9>();
+template void Debugger::ProcessInstruction<CpuType::NdsArm7>();
 
 template void Debugger::ProcessMemoryRead<CpuType::Snes>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::Sa1>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
@@ -1406,6 +1434,12 @@ template void Debugger::ProcessMemoryRead<CpuType::M32xSlave, 2>(uint32_t addr, 
 template void Debugger::ProcessMemoryRead<CpuType::M32xSlave, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::Atari>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::Lynx>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::NdsArm9, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::NdsArm9, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::NdsArm9, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::NdsArm7, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::NdsArm7, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::NdsArm7, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 
 template bool Debugger::ProcessMemoryWrite<CpuType::Snes>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::Sa1>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
@@ -1438,6 +1472,12 @@ template bool Debugger::ProcessMemoryWrite<CpuType::M32xSlave, 2>(uint32_t addr,
 template bool Debugger::ProcessMemoryWrite<CpuType::M32xSlave, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::Atari>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::Lynx>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::NdsArm9, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::NdsArm9, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::NdsArm9, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::NdsArm7, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::NdsArm7, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::NdsArm7, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 
 template void Debugger::ProcessMemoryAccess<CpuType::Nes, MemoryType::NesMapperRam, MemoryOperationType::Read>(uint32_t addr, uint8_t& value);
 template void Debugger::ProcessMemoryAccess<CpuType::Nes, MemoryType::NesMapperRam, MemoryOperationType::Write>(uint32_t addr, uint8_t& value);
@@ -1475,6 +1515,7 @@ template void Debugger::ProcessHaltedCpu<CpuType::Gba>();
 template void Debugger::ProcessHaltedCpu<CpuType::Ws>();
 template void Debugger::ProcessHaltedCpu<CpuType::MdZ80>();
 template void Debugger::ProcessHaltedCpu<CpuType::Lynx>();
+template void Debugger::ProcessHaltedCpu<CpuType::NdsArm9>();
 
 template void Debugger::ProcessInterrupt<CpuType::Snes>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 template void Debugger::ProcessInterrupt<CpuType::Sa1>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
@@ -1491,6 +1532,8 @@ template void Debugger::ProcessInterrupt<CpuType::M32xMaster>(uint32_t originalP
 template void Debugger::ProcessInterrupt<CpuType::M32xSlave>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 template void Debugger::ProcessInterrupt<CpuType::Atari>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 template void Debugger::ProcessInterrupt<CpuType::Lynx>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
+template void Debugger::ProcessInterrupt<CpuType::NdsArm9>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
+template void Debugger::ProcessInterrupt<CpuType::NdsArm7>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 
 template void Debugger::ProcessPpuRead<CpuType::Snes>(uint16_t addr, uint8_t& value, MemoryType memoryType, MemoryOperationType opType);
 template void Debugger::ProcessPpuRead<CpuType::Gameboy>(uint16_t addr, uint8_t& value, MemoryType memoryType, MemoryOperationType opType);

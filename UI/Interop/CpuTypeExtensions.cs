@@ -27,6 +27,8 @@ namespace Mesen.Interop
 				CpuType.M32xSlave => MemoryType.M32xSlaveMemory,
 				CpuType.Atari => MemoryType.AtariMemory,
 				CpuType.Lynx => MemoryType.LynxMemory,
+				CpuType.NdsArm9 => MemoryType.NdsArm9Memory,
+				CpuType.NdsArm7 => MemoryType.NdsArm7Memory,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -44,6 +46,7 @@ namespace Mesen.Interop
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => MemoryType.MdVideoRam,
 				CpuType.Atari => MemoryType.AtariPrgRom,
 				CpuType.Lynx => MemoryType.LynxWorkRam,
+				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsVideoRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -61,6 +64,7 @@ namespace Mesen.Interop
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => MemoryType.None,
 				CpuType.Atari => MemoryType.None,
 				CpuType.Lynx => MemoryType.None,
+				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsSpriteRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -86,6 +90,7 @@ namespace Mesen.Interop
 				CpuType.M32xMaster or CpuType.M32xSlave => MemoryType.M32xSdram,
 				CpuType.Atari => MemoryType.AtariPrgRom,
 				CpuType.Lynx => MemoryType.LynxPrgRom,
+				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsMainRam, //The programs are copied there
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -112,6 +117,7 @@ namespace Mesen.Interop
 				CpuType.M32xMaster or CpuType.M32xSlave => MemoryType.M32xSdram,
 				CpuType.Atari => MemoryType.AtariWorkRam,
 				CpuType.Lynx => MemoryType.LynxWorkRam,
+				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsMainRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -138,6 +144,7 @@ namespace Mesen.Interop
 				CpuType.M32xMaster or CpuType.M32xSlave => 8,
 				CpuType.Atari => 4,
 				CpuType.Lynx => 4,
+				CpuType.NdsArm9 or CpuType.NdsArm7 => 8,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -164,6 +171,7 @@ namespace Mesen.Interop
 				CpuType.M32xMaster or CpuType.M32xSlave => 2,
 				CpuType.Atari => 3,
 				CpuType.Lynx => 3,
+				CpuType.NdsArm9 or CpuType.NdsArm7 => 4,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -185,7 +193,7 @@ namespace Mesen.Interop
 		public static ByteCodeFormat GetByteCodeFormat(this CpuType type)
 		{
 			return type switch {
-				CpuType.St018 or CpuType.Gba => ByteCodeFormat.HexValue,
+				CpuType.St018 or CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 => ByteCodeFormat.HexValue,
 				_ => ByteCodeFormat.Bytes
 			};
 		}
@@ -213,6 +221,8 @@ namespace Mesen.Interop
 				CpuType.M32xSlave => DebuggerFlags.M32xSlaveDebuggerEnabled,
 				CpuType.Atari => DebuggerFlags.AtariDebuggerEnabled,
 				CpuType.Lynx => DebuggerFlags.LynxDebuggerEnabled,
+				CpuType.NdsArm9 => DebuggerFlags.NdsArm9DebuggerEnabled,
+				CpuType.NdsArm7 => DebuggerFlags.NdsArm7DebuggerEnabled,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -236,6 +246,7 @@ namespace Mesen.Interop
 				CpuType.MdM68k or CpuType.MdZ80 or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave => ConsoleType.Md,
 				CpuType.Atari => ConsoleType.Atari,
 				CpuType.Lynx => ConsoleType.Lynx,
+				CpuType.NdsArm9 or CpuType.NdsArm7 => ConsoleType.Nds,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -358,6 +369,11 @@ namespace Mesen.Interop
 				case MemoryType.M32xFrameBuffer:
 				case MemoryType.M32xPalette:
 					return cpuType == CpuType.M32xMaster || cpuType == CpuType.M32xSlave;
+
+				case MemoryType.NdsMainRam:
+				case MemoryType.NdsSharedWram:
+				case MemoryType.NdsVideoRam:
+					return cpuType == CpuType.NdsArm9 || cpuType == CpuType.NdsArm7;
 
 				default:
 					//All other types are specific to a single CPU type
