@@ -68,3 +68,7 @@ MelonDS/src/** -text
 # Beetle Saturn's files are exact copies, except for the changes of BeetleSaturn/patches
 BeetleSaturn/src/** -text
 BeetleSaturn/patches/** -text
+
+# Flycast's files are exact copies, except for the changes of Flycast/patches
+Flycast/src/** -text
+Flycast/patches/** -text

@@ -13,6 +13,7 @@
 #include "Core/Shared/CheatManager.h"
 #include "Core/Shared/DebuggerRequest.h"
 #include "Core/Netplay/GameClient.h"
+#include "Core/Dreamcast/DreamcastConsole.h"
 #include "Core/Saturn/SaturnConsole.h"
 #include "Utilities/ArchiveReader.h"
 #include "Utilities/FolderUtilities.h"
@@ -316,33 +317,43 @@ extern "C"
 		StringUtilities::CopyToBuffer(_emu->GetHash(hashType), outBuffer, maxLength);
 	}
 
-	DllExport void __stdcall GetSaturnDiscs(char* outBuffer, uint32_t maxLength)
+	//Saturn, Dreamcast: the discs of the game
+	DllExport void __stdcall GetDiscs(char* outBuffer, uint32_t maxLength)
 	{
-		string discs;
+		vector<string> discs;
 		shared_ptr<IConsole> console = _emu->GetConsole();
 		if(SaturnConsole* saturn = dynamic_cast<SaturnConsole*>(console.get())) {
-			for(string& disc : saturn->GetDiscList()) {
-				discs += disc + "\n";
-			}
+			discs = saturn->GetDiscList();
+		} else if(DreamcastConsole* dreamcast = dynamic_cast<DreamcastConsole*>(console.get())) {
+			discs = dreamcast->GetDiscList();
 		}
-		StringUtilities::CopyToBuffer(discs, outBuffer, maxLength);
+
+		string text;
+		for(string& disc : discs) {
+			text += disc + "\n";
+		}
+		StringUtilities::CopyToBuffer(text, outBuffer, maxLength);
 	}
 
-	DllExport void __stdcall GetSaturnCurrentDisc(char* outBuffer, uint32_t maxLength)
+	DllExport void __stdcall GetCurrentDisc(char* outBuffer, uint32_t maxLength)
 	{
 		string disc;
 		shared_ptr<IConsole> console = _emu->GetConsole();
 		if(SaturnConsole* saturn = dynamic_cast<SaturnConsole*>(console.get())) {
 			disc = saturn->GetCurrentDisc();
+		} else if(DreamcastConsole* dreamcast = dynamic_cast<DreamcastConsole*>(console.get())) {
+			disc = dreamcast->GetCurrentDisc();
 		}
 		StringUtilities::CopyToBuffer(disc, outBuffer, maxLength);
 	}
 
-	DllExport void __stdcall ChangeSaturnDisc(char* filename)
+	DllExport void __stdcall ChangeDisc(char* filename)
 	{
 		shared_ptr<IConsole> console = _emu->GetConsole();
 		if(SaturnConsole* saturn = dynamic_cast<SaturnConsole*>(console.get())) {
 			saturn->ChangeDisc(filename);
+		} else if(DreamcastConsole* dreamcast = dynamic_cast<DreamcastConsole*>(console.get())) {
+			dreamcast->ChangeDisc(filename);
 		}
 	}
 

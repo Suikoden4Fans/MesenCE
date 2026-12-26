@@ -124,6 +124,8 @@ namespace Mesen.Debugger.ViewModels
 					Config.MemoryType = MemoryType.NdsMainRam;
 				} else if(AvailableMemoryTypes.Contains(MemoryType.SaturnWorkRamHigh)) {
 					Config.MemoryType = MemoryType.SaturnWorkRamHigh;
+				} else if(AvailableMemoryTypes.Contains(MemoryType.DreamcastWorkRam)) {
+					Config.MemoryType = MemoryType.DreamcastWorkRam;
 				} else {
 					Config.MemoryType = (MemoryType)(AvailableMemoryTypes.FirstOrDefault() ?? MemoryType.SnesMemory);
 				}

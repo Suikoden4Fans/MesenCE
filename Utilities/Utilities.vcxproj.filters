@@ -152,6 +152,7 @@
     <ClInclude Include="AutoResetEvent.h" />
     <ClInclude Include="Base64.h" />
     <ClInclude Include="FastString.h" />
+    <ClInclude Include="DiscList.h" />
     <ClInclude Include="FolderUtilities.h" />
     <ClInclude Include="HexUtilities.h" />
     <ClInclude Include="ISerializable.h" />
@@ -331,6 +332,7 @@
     <ClCompile Include="ZipReader.cpp" />
     <ClCompile Include="ZipWriter.cpp" />
     <ClCompile Include="AutoResetEvent.cpp" />
+    <ClCompile Include="DiscList.cpp" />
     <ClCompile Include="FolderUtilities.cpp" />
     <ClCompile Include="HexUtilities.cpp" />
     <ClCompile Include="PlatformUtilities.cpp" />

@@ -28,6 +28,8 @@ enum class MemoryType
 	SaturnMasterMemory,
 	SaturnSlaveMemory,
 	SaturnM68kMemory,
+	DreamcastSh4Memory,
+	DreamcastArm7Memory,
 
 	SnesPrgRom,
 	SnesWorkRam,
@@ -168,6 +170,12 @@ enum class MemoryType
 	SaturnBackupRam,
 	SaturnCartRam,
 	SaturnBootRom,
+
+	DreamcastWorkRam,
+	DreamcastVideoRam,
+	DreamcastSoundRam,
+	DreamcastBootRom,
+	DreamcastFlash,
 
 	None
 };

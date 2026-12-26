@@ -224,6 +224,9 @@
     <ProjectReference Include="..\Core\Core.vcxproj">
       <Project>{78fef1a1-6df1-4cbb-a373-ae6fa7ce5ce0}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\Flycast\Flycast.vcxproj">
+      <Project>{3c5e8f1b-92d4-4a67-b0c8-6e1f7a2d9b35}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\Lua\Lua.vcxproj">
       <Project>{b609e0a0-5050-4871-91d6-e760633bcdd1}</Project>
     </ProjectReference>

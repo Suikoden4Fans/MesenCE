@@ -229,6 +229,15 @@
     <ClInclude Include="Saturn\SaturnControlManager.h" />
     <ClInclude Include="Saturn\SaturnDefaultVideoFilter.h" />
     <ClInclude Include="Saturn\SaturnTypes.h" />
+    <ClInclude Include="Dreamcast\Debugger\DreamcastDebugger.h" />
+    <ClInclude Include="Dreamcast\DreamcastConsole.h" />
+    <ClInclude Include="Dreamcast\DreamcastControlManager.h" />
+    <ClInclude Include="Dreamcast\DreamcastDefaultVideoFilter.h" />
+    <ClInclude Include="Dreamcast\DreamcastTypes.h" />
+    <ClInclude Include="Dreamcast\Input\DreamcastController.h" />
+    <ClInclude Include="Dreamcast\Input\DreamcastLightGun.h" />
+    <ClInclude Include="Dreamcast\Input\DreamcastMouse.h" />
+    <ClInclude Include="Dreamcast\Input\IDreamcastDevice.h" />
     <ClInclude Include="Shared\Processors\M65C02\M65C02Engine.h" />
     <ClInclude Include="Shared\Processors\M6502\M6502Engine.h" />
     <ClInclude Include="Shared\Audio\Sn76489.h" />
@@ -1171,6 +1180,10 @@
     <ClCompile Include="Saturn\Debugger\SaturnTraceLogger.cpp" />
     <ClCompile Include="Saturn\SaturnConsole.cpp" />
     <ClCompile Include="Saturn\SaturnControlManager.cpp" />
+    <ClCompile Include="Dreamcast\Debugger\DreamcastDebugger.cpp" />
+    <ClCompile Include="Dreamcast\DreamcastConsole.cpp" />
+    <ClCompile Include="Dreamcast\DreamcastControlManager.cpp" />
+    <ClCompile Include="Dreamcast\Input\DreamcastController.cpp" />
     <ClCompile Include="Debugger\ExpressionEvaluator.Atari.cpp" />
     <None Include="Shared\Processors\Z80\Z80Engine.inl" />
     <ClCompile Include="SMS\SmsFmAudio.cpp" />

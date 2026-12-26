@@ -3273,6 +3273,33 @@
     <ClInclude Include="Saturn\SaturnTypes.h">
       <Filter>Saturn</Filter>
     </ClInclude>
+    <ClInclude Include="Dreamcast\Debugger\DreamcastDebugger.h">
+      <Filter>Dreamcast\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Dreamcast\DreamcastConsole.h">
+      <Filter>Dreamcast</Filter>
+    </ClInclude>
+    <ClInclude Include="Dreamcast\DreamcastControlManager.h">
+      <Filter>Dreamcast</Filter>
+    </ClInclude>
+    <ClInclude Include="Dreamcast\DreamcastDefaultVideoFilter.h">
+      <Filter>Dreamcast</Filter>
+    </ClInclude>
+    <ClInclude Include="Dreamcast\DreamcastTypes.h">
+      <Filter>Dreamcast</Filter>
+    </ClInclude>
+    <ClInclude Include="Dreamcast\Input\DreamcastController.h">
+      <Filter>Dreamcast\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Dreamcast\Input\DreamcastLightGun.h">
+      <Filter>Dreamcast\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Dreamcast\Input\DreamcastMouse.h">
+      <Filter>Dreamcast\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Dreamcast\Input\IDreamcastDevice.h">
+      <Filter>Dreamcast\Input</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Shared\Video\RotateFilter.cpp">
@@ -3821,6 +3848,18 @@
     <ClCompile Include="Saturn\SaturnControlManager.cpp">
       <Filter>Saturn</Filter>
     </ClCompile>
+    <ClCompile Include="Dreamcast\Debugger\DreamcastDebugger.cpp">
+      <Filter>Dreamcast\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Dreamcast\DreamcastConsole.cpp">
+      <Filter>Dreamcast</Filter>
+    </ClCompile>
+    <ClCompile Include="Dreamcast\DreamcastControlManager.cpp">
+      <Filter>Dreamcast</Filter>
+    </ClCompile>
+    <ClCompile Include="Dreamcast\Input\DreamcastController.cpp">
+      <Filter>Dreamcast\Input</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="PCE">
@@ -3981,6 +4020,15 @@
     </Filter>
     <Filter Include="Shared\Processors\M65C02">
       <UniqueIdentifier>{2403e1a9-ee8a-5301-9b41-331f47bbb865}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Dreamcast">
+      <UniqueIdentifier>{26d9748c-e7b3-520b-a633-fc216a011b74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Dreamcast\Debugger">
+      <UniqueIdentifier>{e8734bec-0e70-57b7-baf9-d1c6130442e5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Dreamcast\Input">
+      <UniqueIdentifier>{84db7f54-0f10-53d9-a845-d242c8274c00}</UniqueIdentifier>
     </Filter>
     <Filter Include="Saturn">
       <UniqueIdentifier>{da910c7a-14e9-54fa-ae22-9b26972602bb}</UniqueIdentifier>

@@ -40,6 +40,7 @@ enum class RomFormat
 	Lynx,
 	Nds,
 	SaturnCdRom,
+	Dreamcast,
 };
 
 struct DipSwitchInfo

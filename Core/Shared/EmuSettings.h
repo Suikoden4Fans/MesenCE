@@ -38,6 +38,7 @@ private:
 	LynxConfig _lynx;
 	NdsConfig _nds;
 	SaturnConfig _saturn;
+	DreamcastConfig _dreamcast;
 
 	atomic<uint32_t> _flags;
 	atomic<uint64_t> _debuggerFlags;
@@ -125,6 +126,9 @@ public:
 
 	void SetSaturnConfig(SaturnConfig& config);
 	SaturnConfig& GetSaturnConfig();
+
+	void SetDreamcastConfig(DreamcastConfig& config);
+	DreamcastConfig& GetDreamcastConfig();
 
 	void SetGameConfig(GameConfig& config);
 	GameConfig& GetGameConfig();

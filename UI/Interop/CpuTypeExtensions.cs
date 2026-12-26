@@ -32,6 +32,8 @@ namespace Mesen.Interop
 				CpuType.SaturnMaster => MemoryType.SaturnMasterMemory,
 				CpuType.SaturnSlave => MemoryType.SaturnSlaveMemory,
 				CpuType.SaturnM68k => MemoryType.SaturnM68kMemory,
+				CpuType.DreamcastSh4 => MemoryType.DreamcastSh4Memory,
+				CpuType.DreamcastArm7 => MemoryType.DreamcastArm7Memory,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -51,6 +53,7 @@ namespace Mesen.Interop
 				CpuType.Lynx => MemoryType.LynxWorkRam,
 				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsVideoRam,
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => MemoryType.SaturnVdp2Ram,
+				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => MemoryType.DreamcastVideoRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -70,6 +73,7 @@ namespace Mesen.Interop
 				CpuType.Lynx => MemoryType.None,
 				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsSpriteRam,
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => MemoryType.None,
+				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => MemoryType.None,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -98,6 +102,8 @@ namespace Mesen.Interop
 				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsMainRam, //The programs are copied there
 				CpuType.SaturnMaster or CpuType.SaturnSlave => MemoryType.SaturnWorkRamHigh,
 				CpuType.SaturnM68k => MemoryType.SaturnSoundRam,
+				CpuType.DreamcastSh4 => MemoryType.DreamcastWorkRam,
+				CpuType.DreamcastArm7 => MemoryType.DreamcastSoundRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -127,6 +133,8 @@ namespace Mesen.Interop
 				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsMainRam,
 				CpuType.SaturnMaster or CpuType.SaturnSlave => MemoryType.SaturnWorkRamHigh,
 				CpuType.SaturnM68k => MemoryType.SaturnSoundRam,
+				CpuType.DreamcastSh4 => MemoryType.DreamcastWorkRam,
+				CpuType.DreamcastArm7 => MemoryType.DreamcastSoundRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -156,6 +164,8 @@ namespace Mesen.Interop
 				CpuType.NdsArm9 or CpuType.NdsArm7 => 8,
 				CpuType.SaturnMaster or CpuType.SaturnSlave => 8,
 				CpuType.SaturnM68k => 6,
+				CpuType.DreamcastSh4 => 8,
+				CpuType.DreamcastArm7 => 6,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -185,6 +195,8 @@ namespace Mesen.Interop
 				CpuType.NdsArm9 or CpuType.NdsArm7 => 4,
 				CpuType.SaturnMaster or CpuType.SaturnSlave => 2,
 				CpuType.SaturnM68k => 10,
+				CpuType.DreamcastSh4 => 2,
+				CpuType.DreamcastArm7 => 4,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -239,6 +251,8 @@ namespace Mesen.Interop
 				CpuType.SaturnMaster => DebuggerFlags.SaturnMasterDebuggerEnabled,
 				CpuType.SaturnSlave => DebuggerFlags.SaturnSlaveDebuggerEnabled,
 				CpuType.SaturnM68k => DebuggerFlags.SaturnM68kDebuggerEnabled,
+				CpuType.DreamcastSh4 => DebuggerFlags.DreamcastSh4DebuggerEnabled,
+				CpuType.DreamcastArm7 => DebuggerFlags.DreamcastArm7DebuggerEnabled,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -264,6 +278,7 @@ namespace Mesen.Interop
 				CpuType.Lynx => ConsoleType.Lynx,
 				CpuType.NdsArm9 or CpuType.NdsArm7 => ConsoleType.Nds,
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => ConsoleType.Saturn,
+				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => ConsoleType.Dreamcast,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -405,6 +420,15 @@ namespace Mesen.Interop
 
 				case MemoryType.SaturnSoundRam:
 					return cpuType == CpuType.SaturnMaster || cpuType == CpuType.SaturnSlave || cpuType == CpuType.SaturnM68k;
+
+				case MemoryType.DreamcastWorkRam:
+				case MemoryType.DreamcastVideoRam:
+				case MemoryType.DreamcastBootRom:
+				case MemoryType.DreamcastFlash:
+					return cpuType == CpuType.DreamcastSh4;
+
+				case MemoryType.DreamcastSoundRam:
+					return cpuType == CpuType.DreamcastSh4 || cpuType == CpuType.DreamcastArm7;
 
 				default:
 					//All other types are specific to a single CPU type

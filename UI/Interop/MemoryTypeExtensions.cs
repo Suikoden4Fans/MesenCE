@@ -209,6 +209,17 @@ namespace Mesen.Interop
 				case MemoryType.SaturnSoundRam:
 					return CpuType.SaturnM68k;
 
+				case MemoryType.DreamcastSh4Memory:
+				case MemoryType.DreamcastWorkRam:
+				case MemoryType.DreamcastVideoRam:
+				case MemoryType.DreamcastBootRom:
+				case MemoryType.DreamcastFlash:
+					return CpuType.DreamcastSh4;
+
+				case MemoryType.DreamcastArm7Memory:
+				case MemoryType.DreamcastSoundRam:
+					return CpuType.DreamcastArm7;
+
 				default:
 					throw new NotImplementedException("Unsupported cpu type");
 			}
@@ -261,6 +272,9 @@ namespace Mesen.Interop
 				case MemoryType.SaturnVdp1FrameBuffer:
 				case MemoryType.SaturnVdp2Ram:
 				case MemoryType.SaturnColorRam:
+					return true;
+
+				case MemoryType.DreamcastVideoRam:
 					return true;
 
 				default:
@@ -349,6 +363,8 @@ namespace Mesen.Interop
 				case MemoryType.SaturnMasterMemory:
 				case MemoryType.SaturnSlaveMemory:
 				case MemoryType.SaturnM68kMemory:
+				case MemoryType.DreamcastSh4Memory:
+				case MemoryType.DreamcastArm7Memory:
 					return true;
 			}
 			return false;
@@ -386,6 +402,7 @@ namespace Mesen.Interop
 				case MemoryType.NdsArm9BootRom:
 				case MemoryType.NdsArm7BootRom:
 				case MemoryType.SaturnBootRom:
+				case MemoryType.DreamcastBootRom:
 					return true;
 			}
 			return false;
@@ -506,6 +523,16 @@ namespace Mesen.Interop
 				case MemoryType.NdsArm7BootRom:
 					return true;
 
+				//Dreamcast
+				case MemoryType.DreamcastSh4Memory:
+				case MemoryType.DreamcastArm7Memory:
+				case MemoryType.DreamcastWorkRam:
+				case MemoryType.DreamcastVideoRam:
+				case MemoryType.DreamcastSoundRam:
+				case MemoryType.DreamcastBootRom:
+				case MemoryType.DreamcastFlash:
+					return true;
+
 				//Saturn
 				case MemoryType.SaturnMasterMemory:
 				case MemoryType.SaturnSlaveMemory:
@@ -553,6 +580,8 @@ namespace Mesen.Interop
 				case MemoryType.SaturnMasterMemory:
 				case MemoryType.SaturnSlaveMemory:
 				case MemoryType.SaturnM68kMemory:
+				case MemoryType.DreamcastSh4Memory:
+				case MemoryType.DreamcastArm7Memory:
 					return true;
 			}
 
@@ -618,17 +647,20 @@ namespace Mesen.Interop
 			);
 		}
 
-		/// <summary>The Saturn's memories are shown with their addresses in the console's memory map, like the other Saturn emulators do</summary>
+		/// <summary>
+		/// The memories of the Saturn and the Dreamcast are shown with their addresses in the console's memory map, like the other
+		/// emulators of these consoles do
+		/// </summary>
 		public static bool HasMemoryMapAddresses(this MemoryType memType)
 		{
-			return memType.ToCpuType().GetConsoleType() == ConsoleType.Saturn;
+			return memType.ToCpuType().GetConsoleType() is ConsoleType.Saturn or ConsoleType.Dreamcast;
 		}
 
 		/// <summary>
 		/// Returns the address of the first byte (see HasMemoryMapAddresses), or 0 when the addresses are the positions in the memory:
 		/// the other consoles, and the memories whose bytes don't follow each other in the memory map
 		/// </summary>
-		public static int GetBaseAddress(this MemoryType memType)
+		public static UInt32 GetBaseAddress(this MemoryType memType)
 		{
 			return memType switch {
 				MemoryType.SaturnWorkRamHigh => 0x06000000,
@@ -638,7 +670,15 @@ namespace Mesen.Interop
 				MemoryType.SaturnSoundRam => 0x05A00000,
 
 				//Not for the cartridges that contain saved games: they only use one byte of each pair of addresses
-				MemoryType.SaturnCartRam => DebugApi.GetMemorySize(memType) > 0x100000 ? 0x02400000 : 0,
+				MemoryType.SaturnCartRam => DebugApi.GetMemorySize(memType) > 0x100000 ? 0x02400000u : 0,
+
+				//The SH-4 can use the same memory with several addresses: these are the ones that most games use
+				MemoryType.DreamcastSh4Memory => 0x80000000,
+				MemoryType.DreamcastWorkRam => 0x8C000000,
+				MemoryType.DreamcastVideoRam => 0xA4000000,
+				MemoryType.DreamcastSoundRam => 0xA0800000,
+				MemoryType.DreamcastBootRom => 0xA0000000,
+				MemoryType.DreamcastFlash => 0xA0200000,
 				_ => 0
 			};
 		}
@@ -646,15 +686,20 @@ namespace Mesen.Interop
 		/// <summary>Returns the address shown to the user for this position in the memory (see GetBaseAddress)</summary>
 		public static string GetAddressText(this MemoryType memType, int position, string format = "X2")
 		{
-			int baseAddress = memType.GetBaseAddress();
+			UInt32 baseAddress = memType.GetBaseAddress();
 			bool isFullAddress = baseAddress > 0 || memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory;
-			return (baseAddress + position).ToString(isFullAddress ? "X8" : format);
+			return (baseAddress + (UInt32)position).ToString(isFullAddress ? "X8" : format);
 		}
 
 		/// <summary>Returns the position in the memory of an address typed by the user, which can also be the position (see GetBaseAddress)</summary>
 		public static UInt32 GetPosition(this MemoryType memType, UInt32 address)
 		{
-			UInt32 baseAddress = (UInt32)memType.GetBaseAddress();
+			UInt32 baseAddress = memType.GetBaseAddress();
+			if(baseAddress >= 0x80000000) {
+				//Dreamcast: the 3 upper bits only select how the memory is used (with the cache, etc.)
+				baseAddress &= 0x1FFFFFFF;
+				address &= 0x1FFFFFFF;
+			}
 			return address >= baseAddress ? address - baseAddress : address;
 		}
 
@@ -669,7 +714,7 @@ namespace Mesen.Interop
 			if(newPosition >= size && position < size) {
 				newPosition = position;
 			}
-			return (UInt32)memType.GetBaseAddress() + newPosition;
+			return memType.GetBaseAddress() + newPosition;
 		}
 
 		/// <summary>Number of digits of the addresses that the user types, or 0 to only show the necessary ones</summary>
@@ -728,8 +773,8 @@ namespace Mesen.Interop
 			};
 		}
 
-		//The processors of the DS and of the Saturn can use the same memory at other addresses: these values, which aren't
-		//addresses, say which memory is frozen (see GetFrozenRange in NdsDebugger and SaturnDebugger, in the core)
+		//The processors of these consoles can use the same memory at other addresses: these values, which aren't addresses, say
+		//which memory is frozen (see GetFrozenRange in NdsDebugger, SaturnDebugger and DreamcastDebugger, in the core)
 		private static uint GetFreezeId(this MemoryType memType)
 		{
 			return memType switch {
@@ -746,6 +791,10 @@ namespace Mesen.Interop
 				MemoryType.SaturnSoundRam => 0xD5000000,
 				MemoryType.SaturnBackupRam => 0xD6000000,
 				MemoryType.SaturnCartRam => 0xD7000000,
+				MemoryType.DreamcastWorkRam => 0xD0000000,
+				MemoryType.DreamcastVideoRam => 0xD1000000,
+				MemoryType.DreamcastSoundRam => 0xD2000000,
+				MemoryType.DreamcastFlash => 0xD3000000,
 				_ => 0
 			};
 		}
@@ -926,6 +975,14 @@ namespace Mesen.Interop
 				MemoryType.SaturnBackupRam => "BKUP",
 				MemoryType.SaturnCartRam => "CART",
 				MemoryType.SaturnBootRom => "BIOS",
+
+				MemoryType.DreamcastSh4Memory => "SH4",
+				MemoryType.DreamcastArm7Memory => "ARM7",
+				MemoryType.DreamcastWorkRam => "WRAM",
+				MemoryType.DreamcastVideoRam => "VRAM",
+				MemoryType.DreamcastSoundRam => "SRAM",
+				MemoryType.DreamcastBootRom => "BIOS",
+				MemoryType.DreamcastFlash => "FLASH",
 
 				MemoryType.None => "n/a",
 

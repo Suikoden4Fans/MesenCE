@@ -203,3 +203,6 @@ __pycache__/
 
 # melonDS's sources (this folder isn't a build folder)
 !MelonDS/src/debug/
+
+# Flycast's sources (this folder isn't a build folder)
+!Flycast/src/core/debug/

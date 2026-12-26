@@ -1,0 +1,663 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="PGO Optimize|x64">
+      <Configuration>PGO Optimize</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="PGO Profile|x64">
+      <Configuration>PGO Profile</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Interface\ChdReader.cpp" />
+    <ClCompile Include="Interface\DreamcastCore.cpp" />
+    <ClCompile Include="Interface\DreamcastHost.cpp" />
+    <ClCompile Include="Interface\DreamcastStubs.cpp" />
+    <ClCompile Include="Interface\DreamcastVideo.cpp" />
+    <ClCompile Include="src\core\cheats.cpp" />
+    <ClCompile Include="src\core\deps\chdpsr\cdipsr.cpp" />
+    <ClCompile Include="src\core\deps\libelf\src\elf.c" />
+    <ClCompile Include="src\core\deps\libelf\src\elf32.c" />
+    <ClCompile Include="src\core\deps\libelf\src\elf64.c" />
+    <ClCompile Include="src\core\deps\md5\md5.cpp" />
+    <ClCompile Include="src\core\deps\nowide\src\cstdio.cpp" />
+    <ClCompile Include="src\core\deps\xxHash\xxhash.c" />
+    <ClCompile Include="src\core\emulator.cpp" />
+    <ClCompile Include="src\core\hw\aica\aica.cpp" />
+    <ClCompile Include="src\core\hw\aica\aica_if.cpp" />
+    <ClCompile Include="src\core\hw\aica\aica_mem.cpp" />
+    <ClCompile Include="src\core\hw\aica\dsp.cpp" />
+    <ClCompile Include="src\core\hw\aica\dsp_interp.cpp" />
+    <ClCompile Include="src\core\hw\aica\dsp_x64.cpp" />
+    <ClCompile Include="src\core\hw\aica\sgc_if.cpp" />
+    <ClCompile Include="src\core\hw\arm7\arm7.cpp" />
+    <ClCompile Include="src\core\hw\arm7\arm7_rec.cpp" />
+    <ClCompile Include="src\core\hw\arm7\arm7_rec_x64.cpp" />
+    <ClCompile Include="src\core\hw\arm7\arm_mem.cpp" />
+    <ClCompile Include="src\core\hw\flashrom\at93cxx.cpp" />
+    <ClCompile Include="src\core\hw\flashrom\flashrom.cpp" />
+    <ClCompile Include="src\core\hw\flashrom\nvmem.cpp" />
+    <ClCompile Include="src\core\hw\flashrom\x76f100.cpp" />
+    <ClCompile Include="src\core\hw\gdrom\gdrom_response.cpp" />
+    <ClCompile Include="src\core\hw\gdrom\gdromv3.cpp" />
+    <ClCompile Include="src\core\hw\holly\holly_intc.cpp" />
+    <ClCompile Include="src\core\hw\holly\sb.cpp" />
+    <ClCompile Include="src\core\hw\holly\sb_mem.cpp" />
+    <ClCompile Include="src\core\hw\maple\maple_cfg.cpp" />
+    <ClCompile Include="src\core\hw\maple\maple_devs.cpp" />
+    <ClCompile Include="src\core\hw\maple\maple_helper.cpp" />
+    <ClCompile Include="src\core\hw\maple\maple_if.cpp" />
+    <ClCompile Include="src\core\hw\mem\addrspace.cpp" />
+    <ClCompile Include="src\core\hw\mem\mem_watch.cpp" />
+    <ClCompile Include="src\core\hw\modem\modem.cpp" />
+    <ClCompile Include="src\core\hw\modem\v42.cpp" />
+    <ClCompile Include="src\core\hw\modem\v42bis.cpp" />
+    <ClCompile Include="src\core\hw\pvr\elan.cpp" />
+    <ClCompile Include="src\core\hw\pvr\pvr.cpp" />
+    <ClCompile Include="src\core\hw\pvr\pvr_mem.cpp" />
+    <ClCompile Include="src\core\hw\pvr\pvr_regs.cpp" />
+    <ClCompile Include="src\core\hw\pvr\pvr_sb_regs.cpp" />
+    <ClCompile Include="src\core\hw\pvr\Renderer_if.cpp" />
+    <ClCompile Include="src\core\hw\pvr\spg.cpp" />
+    <ClCompile Include="src\core\hw\pvr\ta.cpp" />
+    <ClCompile Include="src\core\hw\pvr\ta_ctx.cpp" />
+    <ClCompile Include="src\core\hw\pvr\ta_util.cpp" />
+    <ClCompile Include="src\core\hw\pvr\ta_vtx.cpp" />
+    <ClCompile Include="src\core\hw\sh4\dyna\blockmanager.cpp" />
+    <ClCompile Include="src\core\hw\sh4\dyna\decoder.cpp" />
+    <ClCompile Include="src\core\hw\sh4\dyna\driver.cpp" />
+    <ClCompile Include="src\core\hw\sh4\dyna\shil.cpp" />
+    <ClCompile Include="src\core\hw\sh4\dyna\ssa.cpp" />
+    <ClCompile Include="src\core\hw\sh4\interpr\sh4_fpu.cpp" />
+    <ClCompile Include="src\core\hw\sh4\interpr\sh4_interpreter.cpp" />
+    <ClCompile Include="src\core\hw\sh4\interpr\sh4_opcodes.cpp" />
+    <ClCompile Include="src\core\hw\sh4\modules\bsc.cpp" />
+    <ClCompile Include="src\core\hw\sh4\modules\ccn.cpp" />
+    <ClCompile Include="src\core\hw\sh4\modules\cpg.cpp" />
+    <ClCompile Include="src\core\hw\sh4\modules\dmac.cpp" />
+    <ClCompile Include="src\core\hw\sh4\modules\fastmmu.cpp" />
+    <ClCompile Include="src\core\hw\sh4\modules\intc.cpp" />
+    <ClCompile Include="src\core\hw\sh4\modules\mmu.cpp" />
+    <ClCompile Include="src\core\hw\sh4\modules\rtc.cpp" />
+    <ClCompile Include="src\core\hw\sh4\modules\serial.cpp" />
+    <ClCompile Include="src\core\hw\sh4\modules\tmu.cpp" />
+    <ClCompile Include="src\core\hw\sh4\modules\ubc.cpp" />
+    <ClCompile Include="src\core\hw\sh4\sh4_core_regs.cpp" />
+    <ClCompile Include="src\core\hw\sh4\sh4_cycles.cpp" />
+    <ClCompile Include="src\core\hw\sh4\sh4_interrupts.cpp" />
+    <ClCompile Include="src\core\hw\sh4\sh4_mem.cpp" />
+    <ClCompile Include="src\core\hw\sh4\sh4_mmr.cpp" />
+    <ClCompile Include="src\core\hw\sh4\sh4_opcode_list.cpp" />
+    <ClCompile Include="src\core\hw\sh4\sh4_rom.cpp" />
+    <ClCompile Include="src\core\hw\sh4\sh4_sched.cpp" />
+    <ClCompile Include="src\core\hw\sh4\storeq.cpp" />
+    <ClCompile Include="src\core\imgread\cdi.cpp" />
+    <ClCompile Include="src\core\imgread\chd.cpp" />
+    <ClCompile Include="src\core\imgread\common.cpp" />
+    <ClCompile Include="src\core\imgread\cue.cpp" />
+    <ClCompile Include="src\core\imgread\gdi.cpp" />
+    <ClCompile Include="src\core\imgread\ImgReader.cpp" />
+    <ClCompile Include="src\core\imgread\isofs.cpp" />
+    <ClCompile Include="src\core\input\maplelink.cpp" />
+    <ClCompile Include="src\core\rec-x64\rec_x64.cpp" />
+    <ClCompile Include="src\core\reios\descrambl.cpp" />
+    <ClCompile Include="src\core\reios\gdrom_hle.cpp" />
+    <ClCompile Include="src\core\reios\reios.cpp" />
+    <ClCompile Include="src\core\reios\reios_elf.cpp" />
+    <ClCompile Include="src\core\rend\dx11\dx11_naomi2.cpp" />
+    <ClCompile Include="src\core\rend\dx11\dx11_overlay.cpp" />
+    <ClCompile Include="src\core\rend\dx11\dx11_renderer.cpp" />
+    <ClCompile Include="src\core\rend\dx11\dx11_renderstate.cpp" />
+    <ClCompile Include="src\core\rend\dx11\dx11_shaders.cpp" />
+    <ClCompile Include="src\core\rend\dx11\dx11_texture.cpp" />
+    <ClCompile Include="src\core\rend\dx11\dx11context.cpp" />
+    <ClCompile Include="src\core\rend\dx11\dx11context_lr.cpp" />
+    <ClCompile Include="src\core\rend\dx11\oit\dx11_oitrenderer.cpp" />
+    <ClCompile Include="src\core\rend\dx11\oit\dx11_oitshaders.cpp" />
+    <ClCompile Include="src\core\rend\norend\norend.cpp" />
+    <ClCompile Include="src\core\rend\osd.cpp" />
+    <ClCompile Include="src\core\rend\sorter.cpp" />
+    <ClCompile Include="src\core\rend\TexCache.cpp" />
+    <ClCompile Include="src\core\rend\texconv.cpp" />
+    <ClCompile Include="src\core\rend\transform_matrix.cpp" />
+    <ClCompile Include="src\core\serialize.cpp" />
+    <ClCompile Include="src\core\stdclass.cpp" />
+    <ClCompile Include="src\core\windows\unwind_info.cpp" />
+    <ClCompile Include="src\core\windows\win_vmem.cpp" />
+    <ClCompile Include="src\core\wsi\context.cpp" />
+    <ClCompile Include="src\shell\libretro\vmu_xhair.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Interface\BiosFont.inc" />
+    <ClInclude Include="Interface\compat\libchdr\chd.h" />
+    <ClInclude Include="Interface\compat\libretro.h" />
+    <ClInclude Include="Interface\compat\option_lr.h" />
+    <ClInclude Include="Interface\compat\ui\gui.h" />
+    <ClInclude Include="Interface\compat\windows\dirent.h" />
+    <ClInclude Include="Interface\compat\xbrz\xbrz.h" />
+    <ClInclude Include="Interface\compat\zlib.h" />
+    <ClInclude Include="Interface\DreamcastCore.h" />
+    <ClInclude Include="Interface\DreamcastHost.h" />
+    <ClInclude Include="Interface\DreamcastVideo.h" />
+    <ClInclude Include="src\core\achievements\achievements.h" />
+    <ClInclude Include="src\core\audio\audiostream.h" />
+    <ClInclude Include="src\core\build.h" />
+    <ClInclude Include="src\core\cfg\cfg.h" />
+    <ClInclude Include="src\core\cfg\ini.h" />
+    <ClInclude Include="src\core\cfg\option.h" />
+    <ClInclude Include="src\core\chd.h" />
+    <ClInclude Include="src\core\cheats.h" />
+    <ClInclude Include="src\core\debug\gdb_server.h" />
+    <ClInclude Include="src\core\deps\chdpsr\cdipsr.h" />
+    <ClInclude Include="src\core\deps\glm\glm\common.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\_fixes.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\_swizzle.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\_swizzle_func.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\_vectorize.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\compute_common.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\compute_vector_relational.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_common.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_common_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_exponential.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_exponential_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_geometric.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_geometric_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_integer.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_integer_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_matrix.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_matrix_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_packing.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_packing_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_trigonometric.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_trigonometric_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_vector_relational.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_vector_relational_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\qualifier.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\setup.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_float.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_half.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_half.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x2.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x3.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x4.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x2.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x3.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x4.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x2.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x3.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x4.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x4_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_quat.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_quat.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_quat_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec1.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec1.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec2.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec3.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec4.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec4_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\exponential.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_clip_space.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_clip_space.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x2_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x3_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x4_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x2_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x3_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x4_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x2_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x3_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x4_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x2_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x3_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x4_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x2_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x3_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x4_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x2_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x3_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x4_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_projection.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_projection.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_transform.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_transform.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_common.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_common.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_common_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_double.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_double_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_float.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_float_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_geometric.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_geometric.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_relational.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_relational.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_transform.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_transform.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_trigonometric.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_trigonometric.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\scalar_constants.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\scalar_constants.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool1.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool1_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool2_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool3_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool4_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double1.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double1_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double2_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double3_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double4_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float1.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float1_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float2_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float3_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float4_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int1.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int1_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int2_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int3_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int4_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_relational.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_relational.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint1.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint1_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint2_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint3_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint4_precision.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\fwd.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\geometric.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\glm.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\constants.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\constants.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\epsilon.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\epsilon.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\matrix_transform.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\matrix_transform.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\quaternion.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\quaternion.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\quaternion_simd.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\type_ptr.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\type_ptr.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\gtc\vec1.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\gtx\transform.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\gtx\transform.inl" />
+    <ClInclude Include="src\core\deps\glm\glm\integer.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\mat2x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\mat2x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\mat2x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\mat3x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\mat3x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\mat3x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\mat4x2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\mat4x3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\mat4x4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\matrix.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\packing.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\simd\common.h" />
+    <ClInclude Include="src\core\deps\glm\glm\simd\exponential.h" />
+    <ClInclude Include="src\core\deps\glm\glm\simd\geometric.h" />
+    <ClInclude Include="src\core\deps\glm\glm\simd\integer.h" />
+    <ClInclude Include="src\core\deps\glm\glm\simd\matrix.h" />
+    <ClInclude Include="src\core\deps\glm\glm\simd\neon.h" />
+    <ClInclude Include="src\core\deps\glm\glm\simd\platform.h" />
+    <ClInclude Include="src\core\deps\glm\glm\trigonometric.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\vec2.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\vec3.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\vec4.hpp" />
+    <ClInclude Include="src\core\deps\glm\glm\vector_relational.hpp" />
+    <ClInclude Include="src\core\deps\libelf\include\elf\elf.h" />
+    <ClInclude Include="src\core\deps\libelf\include\elf\elf32.h" />
+    <ClInclude Include="src\core\deps\libelf\include\elf\elf64.h" />
+    <ClInclude Include="src\core\deps\libelf\include\elf\exec_elf.h" />
+    <ClInclude Include="src\core\deps\md5\md5.h" />
+    <ClInclude Include="src\core\deps\nowide\include\nowide\config.hpp" />
+    <ClInclude Include="src\core\deps\nowide\include\nowide\convert.hpp" />
+    <ClInclude Include="src\core\deps\nowide\include\nowide\cstdio.hpp" />
+    <ClInclude Include="src\core\deps\nowide\include\nowide\cstdlib.hpp" />
+    <ClInclude Include="src\core\deps\nowide\include\nowide\detail\is_string_container.hpp" />
+    <ClInclude Include="src\core\deps\nowide\include\nowide\replacement.hpp" />
+    <ClInclude Include="src\core\deps\nowide\include\nowide\stackstring.hpp" />
+    <ClInclude Include="src\core\deps\nowide\include\nowide\utf\convert.hpp" />
+    <ClInclude Include="src\core\deps\nowide\include\nowide\utf\utf.hpp" />
+    <ClInclude Include="src\core\deps\xbyak\xbyak\xbyak.h" />
+    <ClInclude Include="src\core\deps\xbyak\xbyak\xbyak_mnemonic.h" />
+    <ClInclude Include="src\core\deps\xbyak\xbyak\xbyak_util.h" />
+    <ClInclude Include="src\core\deps\xxHash\xxhash.h" />
+    <ClInclude Include="src\core\emulator.h" />
+    <ClInclude Include="src\core\hw\aica\aica.h" />
+    <ClInclude Include="src\core\hw\aica\aica_if.h" />
+    <ClInclude Include="src\core\hw\aica\aica_mem.h" />
+    <ClInclude Include="src\core\hw\aica\dsp.h" />
+    <ClInclude Include="src\core\hw\aica\sgc_if.h" />
+    <ClInclude Include="src\core\hw\arm7\arm-new.h" />
+    <ClInclude Include="src\core\hw\arm7\arm7.h" />
+    <ClInclude Include="src\core\hw\arm7\arm7_rec.h" />
+    <ClInclude Include="src\core\hw\arm7\arm_mem.h" />
+    <ClInclude Include="src\core\hw\bba\bba.h" />
+    <ClInclude Include="src\core\hw\flashrom\at93cxx.h" />
+    <ClInclude Include="src\core\hw\flashrom\flashrom.h" />
+    <ClInclude Include="src\core\hw\flashrom\nvmem.h" />
+    <ClInclude Include="src\core\hw\flashrom\x76f100.h" />
+    <ClInclude Include="src\core\hw\gdrom\gdrom_if.h" />
+    <ClInclude Include="src\core\hw\gdrom\gdromv3.h" />
+    <ClInclude Include="src\core\hw\holly\holly_intc.h" />
+    <ClInclude Include="src\core\hw\holly\sb.h" />
+    <ClInclude Include="src\core\hw\holly\sb_mem.h" />
+    <ClInclude Include="src\core\hw\hwreg.h" />
+    <ClInclude Include="src\core\hw\maple\maple_cfg.h" />
+    <ClInclude Include="src\core\hw\maple\maple_devs.h" />
+    <ClInclude Include="src\core\hw\maple\maple_helper.h" />
+    <ClInclude Include="src\core\hw\maple\maple_if.h" />
+    <ClInclude Include="src\core\hw\mem\addrspace.h" />
+    <ClInclude Include="src\core\hw\mem\mem_watch.h" />
+    <ClInclude Include="src\core\hw\modem\internal.h" />
+    <ClInclude Include="src\core\hw\modem\modem.h" />
+    <ClInclude Include="src\core\hw\modem\modem_regs.h" />
+    <ClInclude Include="src\core\hw\modem\v42.h" />
+    <ClInclude Include="src\core\hw\modem\v42bis.h" />
+    <ClInclude Include="src\core\hw\naomi\atomiswave.h" />
+    <ClInclude Include="src\core\hw\naomi\card_reader.h" />
+    <ClInclude Include="src\core\hw\naomi\m4cartridge.h" />
+    <ClInclude Include="src\core\hw\naomi\naomi.h" />
+    <ClInclude Include="src\core\hw\naomi\naomi_cart.h" />
+    <ClInclude Include="src\core\hw\naomi\naomi_regs.h" />
+    <ClInclude Include="src\core\hw\naomi\systemsp.h" />
+    <ClInclude Include="src\core\hw\pvr\elan.h" />
+    <ClInclude Include="src\core\hw\pvr\elan_struct.h" />
+    <ClInclude Include="src\core\hw\pvr\pvr.h" />
+    <ClInclude Include="src\core\hw\pvr\pvr_mem.h" />
+    <ClInclude Include="src\core\hw\pvr\pvr_regs.h" />
+    <ClInclude Include="src\core\hw\pvr\pvr_sb_regs.h" />
+    <ClInclude Include="src\core\hw\pvr\Renderer_if.h" />
+    <ClInclude Include="src\core\hw\pvr\spg.h" />
+    <ClInclude Include="src\core\hw\pvr\ta.h" />
+    <ClInclude Include="src\core\hw\pvr\ta_const_df.h" />
+    <ClInclude Include="src\core\hw\pvr\ta_ctx.h" />
+    <ClInclude Include="src\core\hw\pvr\ta_structs.h" />
+    <ClInclude Include="src\core\hw\sh4\dyna\blockmanager.h" />
+    <ClInclude Include="src\core\hw\sh4\dyna\decoder.h" />
+    <ClInclude Include="src\core\hw\sh4\dyna\decoder_opcodes.h" />
+    <ClInclude Include="src\core\hw\sh4\dyna\ngen.h" />
+    <ClInclude Include="src\core\hw\sh4\dyna\shil.h" />
+    <ClInclude Include="src\core\hw\sh4\dyna\shil_canonical.h" />
+    <ClInclude Include="src\core\hw\sh4\dyna\ssa.h" />
+    <ClInclude Include="src\core\hw\sh4\dyna\ssa_regalloc.h" />
+    <ClInclude Include="src\core\hw\sh4\fsca-table.h" />
+    <ClInclude Include="src\core\hw\sh4\interpr\sh4_opcodes.h" />
+    <ClInclude Include="src\core\hw\sh4\modules\ccn.h" />
+    <ClInclude Include="src\core\hw\sh4\modules\dmac.h" />
+    <ClInclude Include="src\core\hw\sh4\modules\mmu.h" />
+    <ClInclude Include="src\core\hw\sh4\modules\modules.h" />
+    <ClInclude Include="src\core\hw\sh4\modules\wince.h" />
+    <ClInclude Include="src\core\hw\sh4\sh4_cache.h" />
+    <ClInclude Include="src\core\hw\sh4\sh4_core.h" />
+    <ClInclude Include="src\core\hw\sh4\sh4_cycles.h" />
+    <ClInclude Include="src\core\hw\sh4\sh4_if.h" />
+    <ClInclude Include="src\core\hw\sh4\sh4_interpreter.h" />
+    <ClInclude Include="src\core\hw\sh4\sh4_interrupts.h" />
+    <ClInclude Include="src\core\hw\sh4\sh4_mem.h" />
+    <ClInclude Include="src\core\hw\sh4\sh4_mmr.h" />
+    <ClInclude Include="src\core\hw\sh4\sh4_opcode_list.h" />
+    <ClInclude Include="src\core\hw\sh4\sh4_rom.h" />
+    <ClInclude Include="src\core\hw\sh4\sh4_sched.h" />
+    <ClInclude Include="src\core\imgread\common.h" />
+    <ClInclude Include="src\core\imgread\iso9660.h" />
+    <ClInclude Include="src\core\imgread\isofs.h" />
+    <ClInclude Include="src\core\input\gamepad.h" />
+    <ClInclude Include="src\core\input\gamepad_device.h" />
+    <ClInclude Include="src\core\input\maplelink.h" />
+    <ClInclude Include="src\core\input\mapping.h" />
+    <ClInclude Include="src\core\input\mouse.h" />
+    <ClInclude Include="src\core\log\Log.h" />
+    <ClInclude Include="src\core\network\ggpo.h" />
+    <ClInclude Include="src\core\network\ice.h" />
+    <ClInclude Include="src\core\network\net_handshake.h" />
+    <ClInclude Include="src\core\network\net_platform.h" />
+    <ClInclude Include="src\core\network\netservice.h" />
+    <ClInclude Include="src\core\oslib\directory.h" />
+    <ClInclude Include="src\core\oslib\host_context.h" />
+    <ClInclude Include="src\core\oslib\i18n.h" />
+    <ClInclude Include="src\core\oslib\oslib.h" />
+    <ClInclude Include="src\core\oslib\resources.h" />
+    <ClInclude Include="src\core\oslib\storage.h" />
+    <ClInclude Include="src\core\oslib\unwind_info.h" />
+    <ClInclude Include="src\core\oslib\virtmem.h" />
+    <ClInclude Include="src\core\profiler\dc_profiler.h" />
+    <ClInclude Include="src\core\profiler\fc_profiler.h" />
+    <ClInclude Include="src\core\rec-ARM\arm_unwind.h" />
+    <ClInclude Include="src\core\rec-x64\x64_regalloc.h" />
+    <ClInclude Include="src\core\rec-x64\xbyak_base.h" />
+    <ClInclude Include="src\core\reios\descrambl.h" />
+    <ClInclude Include="src\core\reios\gdrom_hle.h" />
+    <ClInclude Include="src\core\reios\reios.h" />
+    <ClInclude Include="src\core\reios\reios_elf.h" />
+    <ClInclude Include="src\core\rend\CustomTexture.h" />
+    <ClInclude Include="src\core\rend\dx11\dx11_naomi2.h" />
+    <ClInclude Include="src\core\rend\dx11\dx11_overlay.h" />
+    <ClInclude Include="src\core\rend\dx11\dx11_quad.h" />
+    <ClInclude Include="src\core\rend\dx11\dx11_renderer.h" />
+    <ClInclude Include="src\core\rend\dx11\dx11_renderstate.h" />
+    <ClInclude Include="src\core\rend\dx11\dx11_shaders.h" />
+    <ClInclude Include="src\core\rend\dx11\dx11_texture.h" />
+    <ClInclude Include="src\core\rend\dx11\dx11context.h" />
+    <ClInclude Include="src\core\rend\dx11\dx11context_lr.h" />
+    <ClInclude Include="src\core\rend\dx11\oit\dx11_oitbuffers.h" />
+    <ClInclude Include="src\core\rend\dx11\oit\dx11_oitshaders.h" />
+    <ClInclude Include="src\core\rend\osd.h" />
+    <ClInclude Include="src\core\rend\shader_util.h" />
+    <ClInclude Include="src\core\rend\sorter.h" />
+    <ClInclude Include="src\core\rend\TexCache.h" />
+    <ClInclude Include="src\core\rend\texconv.h" />
+    <ClInclude Include="src\core\rend\transform_matrix.h" />
+    <ClInclude Include="src\core\sdl\sdl.h" />
+    <ClInclude Include="src\core\serialize.h" />
+    <ClInclude Include="src\core\stdclass.h" />
+    <ClInclude Include="src\core\types.h" />
+    <ClInclude Include="src\core\windows\comptr.h" />
+    <ClInclude Include="src\core\windows\dynlink.h" />
+    <ClInclude Include="src\core\wsi\context.h" />
+    <ClInclude Include="src\core\wsi\gl_context.h" />
+    <ClInclude Include="src\core\wsi\libretro.h" />
+    <ClInclude Include="src\shell\libretro\vmu_xhair.h" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{3C5E8F1B-92D4-4A67-B0C8-6E1F7A2D9B35}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>Flycast</RootNamespace>
+    <!-- Compiles several files at the same time -->
+    <UseMultiToolTask>true</UseMultiToolTask>
+    <EnforceProcessCountAcrossBuilds>true</EnforceProcessCountAcrossBuilds>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <!-- The same compiler as the other two engines: it's the one that this project's checks use on Linux. The component is called "C++ Clang tools for Windows" in Visual Studio's installer. -->
+  <!-- Use the same version of Microsoft's C++ library as the other projects (v143): the newest one can need functions that they aren't linked with -->
+  <Import Project="$([MSBuild]::GetVsInstallRoot())\VC\Auxiliary\Build\Microsoft.VCToolsVersion.v143.default.props" Condition="Exists('$([MSBuild]::GetVsInstallRoot())\VC\Auxiliary\Build\Microsoft.VCToolsVersion.v143.default.props')" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Optimize|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Profile|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\$(Configuration)\</OutDir>
+    <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Optimize|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\PGO Profile\</OutDir>
+    <IntDir>obj\$(Platform)\PGO Profile\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Profile|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\$(Configuration)\</OutDir>
+    <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\$(Configuration)\</OutDir>
+    <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;_USE_MATH_DEFINES;LIBRETRO;HAVE_D3D11;XXH_NAMESPACE=Flycast_;Emulator=FlycastEmulator;CheatManager=FlycastCheatManager;Renderer=FlycastRenderer;Serializer=FlycastSerializer;Deserializer=FlycastDeserializer;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;Interface\compat\windows;Interface;src\core;src\core\deps;src\core\deps\glm;src\core\deps\libelf\include;src\core\deps\nowide\include;src\core\deps\xbyak;src\core\deps\xxHash;src\shell\libretro;..\BeetleSaturn\src\libretro-common\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <AdditionalOptions>/utf-8 /clang:-fno-strict-aliasing /clang:-ffp-contract=off %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='PGO Optimize|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;_USE_MATH_DEFINES;LIBRETRO;HAVE_D3D11;XXH_NAMESPACE=Flycast_;Emulator=FlycastEmulator;CheatManager=FlycastCheatManager;Renderer=FlycastRenderer;Serializer=FlycastSerializer;Deserializer=FlycastDeserializer;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;Interface\compat\windows;Interface;src\core;src\core\deps;src\core\deps\glm;src\core\deps\libelf\include;src\core\deps\nowide\include;src\core\deps\xbyak;src\core\deps\xxHash;src\shell\libretro;..\BeetleSaturn\src\libretro-common\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <AdditionalOptions>/utf-8 /clang:-fno-strict-aliasing /clang:-ffp-contract=off %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='PGO Profile|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;_USE_MATH_DEFINES;LIBRETRO;HAVE_D3D11;XXH_NAMESPACE=Flycast_;Emulator=FlycastEmulator;CheatManager=FlycastCheatManager;Renderer=FlycastRenderer;Serializer=FlycastSerializer;Deserializer=FlycastDeserializer;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;Interface\compat\windows;Interface;src\core;src\core\deps;src\core\deps\glm;src\core\deps\libelf\include;src\core\deps\nowide\include;src\core\deps\xbyak;src\core\deps\xxHash;src\shell\libretro;..\BeetleSaturn\src\libretro-common\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <AdditionalOptions>/utf-8 /clang:-fno-strict-aliasing /clang:-ffp-contract=off %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;_USE_MATH_DEFINES;LIBRETRO;HAVE_D3D11;XXH_NAMESPACE=Flycast_;Emulator=FlycastEmulator;CheatManager=FlycastCheatManager;Renderer=FlycastRenderer;Serializer=FlycastSerializer;Deserializer=FlycastDeserializer;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;Interface\compat\windows;Interface;src\core;src\core\deps;src\core\deps\glm;src\core\deps\libelf\include;src\core\deps\nowide\include;src\core\deps\xbyak;src\core\deps\xxHash;src\shell\libretro;..\BeetleSaturn\src\libretro-common\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <AdditionalOptions>/utf-8 /clang:-fno-strict-aliasing /clang:-ffp-contract=off %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

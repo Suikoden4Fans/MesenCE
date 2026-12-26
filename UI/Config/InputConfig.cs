@@ -447,6 +447,12 @@ namespace Mesen.Config
 		SaturnController,
 		SaturnLightGun,
 		SaturnMouse,
+
+		//Dreamcast
+		DreamcastController,
+		DreamcastArcadeStick,
+		DreamcastLightGun,
+		DreamcastMouse,
 	}
 
 	public static class ControllerTypeExtensions
@@ -485,6 +491,8 @@ namespace Mesen.Config
 				case ControllerType.LynxController:
 				case ControllerType.NdsController:
 				case ControllerType.SaturnController:
+				case ControllerType.DreamcastController:
+				case ControllerType.DreamcastArcadeStick:
 					return true;
 			}
 
@@ -520,6 +528,8 @@ namespace Mesen.Config
 				case ControllerType.LynxController:
 				case ControllerType.NdsController:
 				case ControllerType.SaturnController:
+				case ControllerType.DreamcastController:
+				case ControllerType.DreamcastArcadeStick:
 					return true;
 			}
 
@@ -588,6 +598,10 @@ namespace Mesen.Config
 				case ControllerType.SaturnController:
 				case ControllerType.SaturnLightGun:
 				case ControllerType.SaturnMouse:
+				case ControllerType.DreamcastController:
+				case ControllerType.DreamcastArcadeStick:
+				case ControllerType.DreamcastLightGun:
+				case ControllerType.DreamcastMouse:
 					return true;
 			}
 

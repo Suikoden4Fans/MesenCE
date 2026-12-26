@@ -689,6 +689,8 @@ namespace Mesen.Debugger.Utilities
 		Nds,
 		[IconFile("SaturnIcon")]
 		Saturn,
+		[IconFile("DreamcastIcon")]
+		Dreamcast,
 		[IconFile("PceIcon")]
 		PcEngine,
 		[IconFile("SmsIcon")]

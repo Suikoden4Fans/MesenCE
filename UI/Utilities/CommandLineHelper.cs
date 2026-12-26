@@ -208,6 +208,7 @@ public class CommandLineHelper
 		result["Atari Lynx"] = GetSwichesForObject("lynx.", typeof(LynxConfig));
 		result["Nintendo DS"] = GetSwichesForObject("nds.", typeof(NdsConfig));
 		result["Saturn"] = GetSwichesForObject("saturn.", typeof(SaturnConfig));
+		result["Dreamcast"] = GetSwichesForObject("dreamcast.", typeof(DreamcastConfig));
 
 		return result;
 	}

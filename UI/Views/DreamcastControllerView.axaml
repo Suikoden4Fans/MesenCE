@@ -1,0 +1,75 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="using:Mesen.ViewModels"
+	xmlns:l="using:Mesen.Localization"
+	xmlns:c="using:Mesen.Controls"
+	xmlns:cfg="using:Mesen.Config"
+	mc:Ignorable="d" d:DesignWidth="610" d:DesignHeight="380"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:Name="root"
+	x:DataType="vm:KeyMappingViewModel"
+	x:Class="Mesen.Views.DreamcastControllerView"
+>
+	<Design.DataContext>
+		<vm:KeyMappingViewModel />
+	</Design.DataContext>
+
+	<!-- The stick uses 4 keys that have no other use here (Core/Dreamcast/Input/DreamcastController.cpp): up=U, down=D, left=Select, right=GenericKey1. Arcade stick: L=Z, R=C -->
+	<Border BorderBrush="{StaticResource MesenGrayBorderColor}" BorderThickness="1" Padding="3" Width="610" Height="380" HorizontalAlignment="Left" VerticalAlignment="Top">
+		<Canvas>
+			<StackPanel Canvas.Left="50" Canvas.Top="0">
+				<c:KeyBindingButton KeyBinding="{Binding Mapping.L}" Width="100" Height="26" />
+				<TextBlock Text="{l:Translate lblDreamcastLeftTrigger}" TextAlignment="Center" />
+			</StackPanel>
+			<StackPanel Canvas.Right="95" Canvas.Top="0">
+				<c:KeyBindingButton KeyBinding="{Binding Mapping.R}" Width="100" Height="26" />
+				<TextBlock Text="{l:Translate lblDreamcastRightTrigger}" TextAlignment="Center" />
+			</StackPanel>
+
+			<Panel Canvas.Top="50" Canvas.Left="20">
+				<Ellipse Width="160" Height="150" Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="2" />
+				<Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*" Width="160" Height="150">
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.U}" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Width="76" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Select}" Grid.Row="1" Grid.Column="0" Width="76" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.GenericKey1}" Grid.Row="1" Grid.Column="1" Width="76" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.D}" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Width="76" Height="32" HorizontalAlignment="Center" />
+				</Grid>
+			</Panel>
+			<TextBlock Canvas.Left="185" Canvas.Top="116" Text="{l:Translate lblDreamcastStick}" />
+
+			<Panel Canvas.Top="215" Canvas.Left="20">
+				<Rectangle Width="160" Height="150" Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="2" />
+				<Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*" Width="160" Height="150">
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Up}" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Width="76" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Left}" Grid.Row="1" Grid.Column="0" Width="76" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Right}" Grid.Row="1" Grid.Column="1" Width="76" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Down}" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Width="76" Height="32" HorizontalAlignment="Center" />
+				</Grid>
+			</Panel>
+			<TextBlock Canvas.Left="185" Canvas.Top="281" Text="{l:Translate lblDreamcastDPad}" />
+
+			<Panel Canvas.Top="60" Canvas.Right="5" Width="290" Height="214">
+				<Rectangle Fill="{StaticResource MesenGrayBackgroundColor}" />
+				<StackPanel>
+					<StackPanel Orientation="Horizontal" Margin="0 5 0 5">
+						<c:ControllerButton Margin="50 0 0 0" Label="X" KeyBinding="{Binding Mapping.X}" TurboKeyBinding="{Binding Mapping.TurboX}" />
+						<c:ControllerButton Margin="35 0 0 0" Label="Y" KeyBinding="{Binding Mapping.Y}" TurboKeyBinding="{Binding Mapping.TurboY}" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<c:ControllerButton Margin="50 0 0 0" Label="A" KeyBinding="{Binding Mapping.A}" TurboKeyBinding="{Binding Mapping.TurboA}" />
+						<c:ControllerButton Margin="35 0 0 0" Label="B" KeyBinding="{Binding Mapping.B}" TurboKeyBinding="{Binding Mapping.TurboB}" />
+					</StackPanel>
+				</StackPanel>
+			</Panel>
+
+			<StackPanel Canvas.Right="110" Canvas.Bottom="15">
+				<c:KeyBindingButton KeyBinding="{Binding Mapping.Start}" Width="80" />
+				<TextBlock Text="Start" TextAlignment="Center" />
+			</StackPanel>
+		</Canvas>
+	</Border>
+</UserControl>

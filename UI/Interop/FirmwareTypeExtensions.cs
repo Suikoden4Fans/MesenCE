@@ -125,6 +125,9 @@ public static class FirmwareTypeExtensions
 			case FirmwareType.SaturnUsaEurope: return new("mpr-17933.bin") { new(0x80000) };
 			case FirmwareType.SaturnKof95: return new("mpr-18811-mx.ic1") { new(0x200000) };
 			case FirmwareType.SaturnUltraman: return new("mpr-19367-mx.ic1") { new(0x200000) };
+
+			//Same thing for the Dreamcast's
+			case FirmwareType.Dreamcast: return new("dc_boot.bin") { new(0x200000) };
 			case FirmwareType.Ymf288AdpcmRom: return new("ymf288_adpcm_rom.bin") { new(0x2000, "53AFD0FA9C62EDA3E2BE939E23F3ADF48A2AF8AD37BB1640261726C5D5ADEBA8") };
 		}
 

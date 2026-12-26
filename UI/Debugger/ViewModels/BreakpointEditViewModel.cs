@@ -58,7 +58,7 @@ namespace Mesen.Debugger.ViewModels
 				Breakpoint.MemoryType = (MemoryType)AvailableMemoryTypes[0];
 			}
 
-			UInt32 baseAddress = (UInt32)Breakpoint.MemoryType.GetBaseAddress();
+			UInt32 baseAddress = Breakpoint.MemoryType.GetBaseAddress();
 			StartAddress = baseAddress + Breakpoint.StartAddress;
 			EndAddress = baseAddress + Breakpoint.EndAddress;
 

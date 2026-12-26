@@ -100,6 +100,11 @@ extern "C"
 		_emu->GetSettings()->SetSaturnConfig(config);
 	}
 
+	DllExport void __stdcall SetDreamcastConfig(DreamcastConfig config)
+	{
+		_emu->GetSettings()->SetDreamcastConfig(config);
+	}
+
 	DllExport void __stdcall SetWsConfig(WsConfig config)
 	{
 		_emu->GetSettings()->SetWsConfig(config);

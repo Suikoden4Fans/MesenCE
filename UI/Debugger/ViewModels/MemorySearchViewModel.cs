@@ -37,7 +37,7 @@ public partial class MemorySearchViewModel : DisposableViewModel
 
 	public MemoryAddressList ListData { get; }
 
-	[ObservableProperty] public partial int SpecificAddress { get; set; } = 0;
+	[ObservableProperty] public partial UInt32 SpecificAddress { get; set; } = 0;
 	[ObservableProperty] public partial long SpecificValue { get; set; } = 0;
 
 	[ObservableProperty] public partial bool IsValueHex { get; set; }
@@ -45,7 +45,7 @@ public partial class MemorySearchViewModel : DisposableViewModel
 	[ObservableProperty] public partial string MinValue { get; set; } = "";
 	[ObservableProperty] public partial string MaxValue { get; set; } = "";
 
-	[ObservableProperty] public partial int MaxAddress { get; set; } = 0;
+	[ObservableProperty] public partial UInt32 MaxAddress { get; set; } = 0;
 	[ObservableProperty] public partial int AddressDigits { get; set; } = 0;
 
 	[ObservableProperty] public partial bool IsUndoEnabled { get; set; } = false;
@@ -68,8 +68,8 @@ public partial class MemorySearchViewModel : DisposableViewModel
 	private int[]? _sortedAddresses = null;
 	private int _searchId = 0;
 
-	//Address of the first byte of the memory (see MemoryTypeExtensions.GetBaseAddress)
-	private int _baseAddress = 0;
+	//Memory that contains the "specific address"
+	private MemoryType _addressMemoryType;
 
 	private byte[] _lastSearchSnapshot = Array.Empty<byte>();
 
@@ -344,7 +344,7 @@ public partial class MemorySearchViewModel : DisposableViewModel
 	/// <summary>Returns the position of the "specific address": the user can type the address or the position</summary>
 	private int GetSpecificPosition()
 	{
-		return SpecificAddress >= _baseAddress ? SpecificAddress - _baseAddress : SpecificAddress;
+		return (int)Math.Min(_addressMemoryType.GetPosition(SpecificAddress), int.MaxValue);
 	}
 
 	public string GetAddressText(int address)
@@ -405,10 +405,10 @@ public partial class MemorySearchViewModel : DisposableViewModel
 		//The new limit also changes the text box's value
 		int lastPosition = Math.Max(0, memoryState.Length - 1);
 		int specificPosition = Math.Min(GetSpecificPosition(), lastPosition);
-		_baseAddress = MemoryType.GetBaseAddress();
-		MaxAddress = _baseAddress + lastPosition;
+		_addressMemoryType = MemoryType;
+		MaxAddress = MemoryType.GetBaseAddress() + (UInt32)lastPosition;
 		AddressDigits = GetAddressText(lastPosition).Length;
-		SpecificAddress = _baseAddress + specificPosition;
+		SpecificAddress = MemoryType.GetBaseAddress() + (UInt32)specificPosition;
 
 		SetMemoryState(memoryState);
 		SetSearch(null, memoryState);

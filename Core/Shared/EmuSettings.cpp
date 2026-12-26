@@ -42,6 +42,7 @@ void EmuSettings::CopySettings(EmuSettings& src)
 	SetLynxConfig(src._lynx);
 	SetNdsConfig(src._nds);
 	SetSaturnConfig(src._saturn);
+	SetDreamcastConfig(src._dreamcast);
 
 	_shader = src._shader;
 }
@@ -205,6 +206,19 @@ void EmuSettings::Serialize(Serializer& s)
 			SV(_saturn.Cartridge);
 			SV(_saturn.CacheMode);
 			SV(_saturn.Language);
+			break;
+
+		case ConsoleType::Dreamcast:
+			SV(_dreamcast.Port1.Type);
+			SV(_dreamcast.Port2.Type);
+			SV(_dreamcast.Port3.Type);
+			SV(_dreamcast.Port4.Type);
+			SV(_dreamcast.Region);
+			SV(_dreamcast.TvStandard);
+			SV(_dreamcast.Language);
+			SV(_dreamcast.Cable);
+			SV(_dreamcast.Bios);
+			SV(_dreamcast.Vibration);
 			break;
 
 		default:
@@ -452,6 +466,16 @@ SaturnConfig& EmuSettings::GetSaturnConfig()
 	return _saturn;
 }
 
+void EmuSettings::SetDreamcastConfig(DreamcastConfig& config)
+{
+	_dreamcast = config;
+}
+
+DreamcastConfig& EmuSettings::GetDreamcastConfig()
+{
+	return _dreamcast;
+}
+
 void EmuSettings::SetGameConfig(GameConfig& config)
 {
 	_game = config;
@@ -624,6 +648,7 @@ OverscanDimensions EmuSettings::GetOverscan()
 		case ConsoleType::Md:
 		case ConsoleType::Nds:
 		case ConsoleType::Saturn:
+		case ConsoleType::Dreamcast:
 			break;
 	}
 
@@ -664,6 +689,10 @@ double EmuSettings::GetAspectRatio(ConsoleRegion region, FrameInfo baseFrameSize
 		//320 or 352 pixels (or twice as many) in the same part of each line. High resolution pictures also have twice as many lines.
 		ntscPixelRatio = 6.0 / 7.0 * 352 / (baseFrameSize.Width > 352 ? baseFrameSize.Width / 2 : baseFrameSize.Width);
 		palPixelRatio = 28.0 / 27.0 * 352 / (baseFrameSize.Width > 352 ? baseFrameSize.Width / 2 : baseFrameSize.Width);
+	} else if(_emu->GetConsoleType() == ConsoleType::Dreamcast) {
+		//The picture always fills the screen, whatever its number of pixels is
+		ntscPixelRatio = (_dreamcast.Widescreen ? 16.0 / 9.0 : 4.0 / 3.0) / screenAspectRatio;
+		palPixelRatio = ntscPixelRatio;
 	}
 
 	switch(_video.AspectRatio) {

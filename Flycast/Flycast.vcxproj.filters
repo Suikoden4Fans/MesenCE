@@ -1,0 +1,1698 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Interface">
+      <UniqueIdentifier>{05991274-8260-56f2-bf4e-058f4876793b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat">
+      <UniqueIdentifier>{7fddb4e1-e822-5d46-bf08-b717c6051a00}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\libchdr">
+      <UniqueIdentifier>{45383be9-2a0b-5e99-acef-8907d1b9be8a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\ui">
+      <UniqueIdentifier>{4aa2c0a2-4c56-51b5-bbd8-934198b21bfe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\windows">
+      <UniqueIdentifier>{f45862fb-c8bc-515b-bd81-c307369bcc01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\xbrz">
+      <UniqueIdentifier>{6e5f655b-81c2-5e3e-af8e-12daf5fe837b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{6d5a8081-b77a-5e86-94e0-aacb1a2b92c4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core">
+      <UniqueIdentifier>{9b733ec9-9e7a-54b3-a015-46b7560990a1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\achievements">
+      <UniqueIdentifier>{be4109c8-9a32-55b8-a1ec-ff05af379638}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\audio">
+      <UniqueIdentifier>{69685699-3733-5ea5-ba07-2f05b4962d9a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\cfg">
+      <UniqueIdentifier>{7276f69f-0e75-551e-b442-04963ff0538b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\debug">
+      <UniqueIdentifier>{26c40f56-32e7-5c9c-b722-9cfc91035071}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps">
+      <UniqueIdentifier>{d14209c2-2d0f-5777-838e-9cbeb21039e2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\chdpsr">
+      <UniqueIdentifier>{36817e7e-917c-5a5d-9eeb-485aa9594c11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\glm">
+      <UniqueIdentifier>{a64c1449-8f02-5195-87bc-058da702b508}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\glm\glm">
+      <UniqueIdentifier>{5e5042bf-192a-5ed5-97a5-1ec61d92200f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\glm\glm\detail">
+      <UniqueIdentifier>{ad066216-e458-5a69-abad-6cea5a3340d1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\glm\glm\ext">
+      <UniqueIdentifier>{6ac76374-efb2-5037-ab12-39118fd290d1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\glm\glm\gtc">
+      <UniqueIdentifier>{38f267e0-729a-58da-80c2-95ac551aed84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\glm\glm\gtx">
+      <UniqueIdentifier>{c5ade4a7-5a41-512e-9dea-79f82a3eeca7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\glm\glm\simd">
+      <UniqueIdentifier>{a5bfae3a-6251-5cfa-b21b-8dd29227cd9a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\libelf">
+      <UniqueIdentifier>{779f6a3d-9cd9-5c23-aa25-98056c34a7df}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\libelf\include">
+      <UniqueIdentifier>{728eafe5-3687-5530-a2af-9d7a39f86757}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\libelf\include\elf">
+      <UniqueIdentifier>{1d24ba66-d7f9-502b-9cf5-6de007da8bc6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\libelf\src">
+      <UniqueIdentifier>{fcda353c-9e17-532a-bc09-d789320a7f50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\md5">
+      <UniqueIdentifier>{5e1a0766-2ac1-57c6-9e8b-7ea847755138}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\nowide">
+      <UniqueIdentifier>{52b8b922-aa72-55e9-a075-c0f9d1723ed8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\nowide\include">
+      <UniqueIdentifier>{038ef5ce-e294-5f84-acb9-2ea9b13e7063}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\nowide\include\nowide">
+      <UniqueIdentifier>{832008cf-a70a-5f38-80a5-3505107a42da}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\nowide\include\nowide\detail">
+      <UniqueIdentifier>{e43eae9f-cd33-58bd-b45c-f715e0a4c637}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\nowide\include\nowide\utf">
+      <UniqueIdentifier>{de3949ca-987d-52aa-97f9-a346d0ff2a3e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\nowide\src">
+      <UniqueIdentifier>{ca8761c9-04dd-56d2-b7c9-6f99ebd4d469}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\xbyak">
+      <UniqueIdentifier>{bbda7f80-d431-5fba-8074-a8ddce59ff20}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\xbyak\xbyak">
+      <UniqueIdentifier>{84ea5085-4509-5394-8584-5f294807c00b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\deps\xxHash">
+      <UniqueIdentifier>{9b1d51f9-8022-5eef-9369-964213ce9ed4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw">
+      <UniqueIdentifier>{1bd40194-c120-5663-a837-ab7bdc4a4427}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\aica">
+      <UniqueIdentifier>{00b4a2c3-eb7b-55cc-9d70-2a699fbe260c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\arm7">
+      <UniqueIdentifier>{42d908d8-fc3e-56a0-9e16-985c54f3b986}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\bba">
+      <UniqueIdentifier>{dafb0b68-25e4-59c3-8d29-19b2a01a2f2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\flashrom">
+      <UniqueIdentifier>{c335512f-313c-5110-aaf9-a72fa3a524b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\gdrom">
+      <UniqueIdentifier>{9baf68d9-448c-59dd-93ea-a27cd7db0113}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\holly">
+      <UniqueIdentifier>{e3387b94-da9d-54a0-81b8-fd7666817f1a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\maple">
+      <UniqueIdentifier>{8e012bd4-4068-5efa-bd6e-fe2dc71623b7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\mem">
+      <UniqueIdentifier>{a098be95-2094-551c-a99d-cf6baeccc585}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\modem">
+      <UniqueIdentifier>{e427fd3d-8c4c-5375-bc5c-bcb3c2752c2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\naomi">
+      <UniqueIdentifier>{65a9a078-de34-522d-9f07-0dd2f6d890ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\pvr">
+      <UniqueIdentifier>{2c8b2ed1-5e6d-5494-9468-5e452504fa7d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\sh4">
+      <UniqueIdentifier>{7b36e988-af2c-5d07-ac39-4348568bf6d2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\sh4\dyna">
+      <UniqueIdentifier>{a0c855f3-8fd9-5254-b96c-853f3c117232}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\sh4\interpr">
+      <UniqueIdentifier>{7f38f54c-0184-5a08-a728-6509214239d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\hw\sh4\modules">
+      <UniqueIdentifier>{4c6e9b95-e6b8-56fc-bd7d-bcf91603564b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\imgread">
+      <UniqueIdentifier>{98ebe649-f4a6-5f07-871b-c0ef21972999}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\input">
+      <UniqueIdentifier>{5caef6ec-b4b8-5ad8-a895-ee2e4ee4ecdd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\log">
+      <UniqueIdentifier>{3d03c65a-6738-5fdc-8bf0-3234f472e672}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\network">
+      <UniqueIdentifier>{5bec14fb-b6f6-54df-8953-3fd0b4110a7b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\oslib">
+      <UniqueIdentifier>{928b97c4-5318-50f3-96a5-e7ada64da189}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\profiler">
+      <UniqueIdentifier>{eaf12d79-d7bf-50fd-a312-bd28676fd3f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\rec-ARM">
+      <UniqueIdentifier>{656ad545-60d2-5c35-8a04-781a7673f982}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\rec-x64">
+      <UniqueIdentifier>{146085c1-12ba-5977-ab7b-d809f0c57a77}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\reios">
+      <UniqueIdentifier>{dd06dcd4-a976-5933-8bcc-a6a98bc1271c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\rend">
+      <UniqueIdentifier>{da07695f-1732-5655-80f6-6d36f0dc0b9e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\rend\dx11">
+      <UniqueIdentifier>{eb252e4f-b3d6-5931-aea9-88602e8576da}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\rend\dx11\oit">
+      <UniqueIdentifier>{47d1fca6-c260-5a06-89b2-9f4475c4835b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\rend\norend">
+      <UniqueIdentifier>{58fee7bb-736b-5a08-8322-00fae0642b6a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\sdl">
+      <UniqueIdentifier>{a0663a10-30cb-586c-8376-f83628c37e73}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\windows">
+      <UniqueIdentifier>{c1a47515-ec79-525c-a7e9-d5d5830d060a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\wsi">
+      <UniqueIdentifier>{1e08bc35-7013-596d-94db-2b9250b4ff18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shell">
+      <UniqueIdentifier>{99367377-c8e2-572d-a081-99eb9bacbfae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shell\libretro">
+      <UniqueIdentifier>{2f5d9724-f22a-59ca-a92c-da67a2082ef1}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Interface\ChdReader.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\DreamcastCore.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\DreamcastHost.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\DreamcastStubs.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\DreamcastVideo.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\cheats.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\deps\chdpsr\cdipsr.cpp">
+      <Filter>src\core\deps\chdpsr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\deps\libelf\src\elf.c">
+      <Filter>src\core\deps\libelf\src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\deps\libelf\src\elf32.c">
+      <Filter>src\core\deps\libelf\src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\deps\libelf\src\elf64.c">
+      <Filter>src\core\deps\libelf\src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\deps\md5\md5.cpp">
+      <Filter>src\core\deps\md5</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\deps\nowide\src\cstdio.cpp">
+      <Filter>src\core\deps\nowide\src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\deps\xxHash\xxhash.c">
+      <Filter>src\core\deps\xxHash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\emulator.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\aica\aica.cpp">
+      <Filter>src\core\hw\aica</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\aica\aica_if.cpp">
+      <Filter>src\core\hw\aica</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\aica\aica_mem.cpp">
+      <Filter>src\core\hw\aica</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\aica\dsp.cpp">
+      <Filter>src\core\hw\aica</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\aica\dsp_interp.cpp">
+      <Filter>src\core\hw\aica</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\aica\dsp_x64.cpp">
+      <Filter>src\core\hw\aica</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\aica\sgc_if.cpp">
+      <Filter>src\core\hw\aica</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\arm7\arm7.cpp">
+      <Filter>src\core\hw\arm7</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\arm7\arm7_rec.cpp">
+      <Filter>src\core\hw\arm7</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\arm7\arm7_rec_x64.cpp">
+      <Filter>src\core\hw\arm7</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\arm7\arm_mem.cpp">
+      <Filter>src\core\hw\arm7</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\flashrom\at93cxx.cpp">
+      <Filter>src\core\hw\flashrom</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\flashrom\flashrom.cpp">
+      <Filter>src\core\hw\flashrom</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\flashrom\nvmem.cpp">
+      <Filter>src\core\hw\flashrom</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\flashrom\x76f100.cpp">
+      <Filter>src\core\hw\flashrom</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\gdrom\gdrom_response.cpp">
+      <Filter>src\core\hw\gdrom</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\gdrom\gdromv3.cpp">
+      <Filter>src\core\hw\gdrom</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\holly\holly_intc.cpp">
+      <Filter>src\core\hw\holly</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\holly\sb.cpp">
+      <Filter>src\core\hw\holly</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\holly\sb_mem.cpp">
+      <Filter>src\core\hw\holly</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\maple\maple_cfg.cpp">
+      <Filter>src\core\hw\maple</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\maple\maple_devs.cpp">
+      <Filter>src\core\hw\maple</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\maple\maple_helper.cpp">
+      <Filter>src\core\hw\maple</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\maple\maple_if.cpp">
+      <Filter>src\core\hw\maple</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\mem\addrspace.cpp">
+      <Filter>src\core\hw\mem</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\mem\mem_watch.cpp">
+      <Filter>src\core\hw\mem</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\modem\modem.cpp">
+      <Filter>src\core\hw\modem</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\modem\v42.cpp">
+      <Filter>src\core\hw\modem</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\modem\v42bis.cpp">
+      <Filter>src\core\hw\modem</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\pvr\elan.cpp">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\pvr\pvr.cpp">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\pvr\pvr_mem.cpp">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\pvr\pvr_regs.cpp">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\pvr\pvr_sb_regs.cpp">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\pvr\Renderer_if.cpp">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\pvr\spg.cpp">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\pvr\ta.cpp">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\pvr\ta_ctx.cpp">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\pvr\ta_util.cpp">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\pvr\ta_vtx.cpp">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\dyna\blockmanager.cpp">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\dyna\decoder.cpp">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\dyna\driver.cpp">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\dyna\shil.cpp">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\dyna\ssa.cpp">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\interpr\sh4_fpu.cpp">
+      <Filter>src\core\hw\sh4\interpr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\interpr\sh4_interpreter.cpp">
+      <Filter>src\core\hw\sh4\interpr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\interpr\sh4_opcodes.cpp">
+      <Filter>src\core\hw\sh4\interpr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\modules\bsc.cpp">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\modules\ccn.cpp">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\modules\cpg.cpp">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\modules\dmac.cpp">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\modules\fastmmu.cpp">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\modules\intc.cpp">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\modules\mmu.cpp">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\modules\rtc.cpp">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\modules\serial.cpp">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\modules\tmu.cpp">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\modules\ubc.cpp">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\sh4_core_regs.cpp">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\sh4_cycles.cpp">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\sh4_interrupts.cpp">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\sh4_mem.cpp">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\sh4_mmr.cpp">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\sh4_opcode_list.cpp">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\sh4_rom.cpp">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\sh4_sched.cpp">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\hw\sh4\storeq.cpp">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\imgread\cdi.cpp">
+      <Filter>src\core\imgread</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\imgread\chd.cpp">
+      <Filter>src\core\imgread</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\imgread\common.cpp">
+      <Filter>src\core\imgread</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\imgread\cue.cpp">
+      <Filter>src\core\imgread</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\imgread\gdi.cpp">
+      <Filter>src\core\imgread</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\imgread\ImgReader.cpp">
+      <Filter>src\core\imgread</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\imgread\isofs.cpp">
+      <Filter>src\core\imgread</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\input\maplelink.cpp">
+      <Filter>src\core\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rec-x64\rec_x64.cpp">
+      <Filter>src\core\rec-x64</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\reios\descrambl.cpp">
+      <Filter>src\core\reios</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\reios\gdrom_hle.cpp">
+      <Filter>src\core\reios</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\reios\reios.cpp">
+      <Filter>src\core\reios</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\reios\reios_elf.cpp">
+      <Filter>src\core\reios</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\dx11\dx11_naomi2.cpp">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\dx11\dx11_overlay.cpp">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\dx11\dx11_renderer.cpp">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\dx11\dx11_renderstate.cpp">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\dx11\dx11_shaders.cpp">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\dx11\dx11_texture.cpp">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\dx11\dx11context.cpp">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\dx11\dx11context_lr.cpp">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\dx11\oit\dx11_oitrenderer.cpp">
+      <Filter>src\core\rend\dx11\oit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\dx11\oit\dx11_oitshaders.cpp">
+      <Filter>src\core\rend\dx11\oit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\norend\norend.cpp">
+      <Filter>src\core\rend\norend</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\osd.cpp">
+      <Filter>src\core\rend</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\sorter.cpp">
+      <Filter>src\core\rend</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\TexCache.cpp">
+      <Filter>src\core\rend</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\texconv.cpp">
+      <Filter>src\core\rend</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\rend\transform_matrix.cpp">
+      <Filter>src\core\rend</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\serialize.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\stdclass.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\windows\unwind_info.cpp">
+      <Filter>src\core\windows</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\windows\win_vmem.cpp">
+      <Filter>src\core\windows</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\wsi\context.cpp">
+      <Filter>src\core\wsi</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shell\libretro\vmu_xhair.cpp">
+      <Filter>src\shell\libretro</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Interface\BiosFont.inc">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\libchdr\chd.h">
+      <Filter>Interface\compat\libchdr</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\libretro.h">
+      <Filter>Interface\compat</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\option_lr.h">
+      <Filter>Interface\compat</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\ui\gui.h">
+      <Filter>Interface\compat\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\windows\dirent.h">
+      <Filter>Interface\compat\windows</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\xbrz\xbrz.h">
+      <Filter>Interface\compat\xbrz</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\zlib.h">
+      <Filter>Interface\compat</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\DreamcastCore.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\DreamcastHost.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\DreamcastVideo.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\achievements\achievements.h">
+      <Filter>src\core\achievements</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\audio\audiostream.h">
+      <Filter>src\core\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\build.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\cfg\cfg.h">
+      <Filter>src\core\cfg</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\cfg\ini.h">
+      <Filter>src\core\cfg</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\cfg\option.h">
+      <Filter>src\core\cfg</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\chd.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\cheats.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\debug\gdb_server.h">
+      <Filter>src\core\debug</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\chdpsr\cdipsr.h">
+      <Filter>src\core\deps\chdpsr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\common.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\_fixes.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\_swizzle.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\_swizzle_func.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\_vectorize.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\compute_common.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\compute_vector_relational.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_common.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_common_simd.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_exponential.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_exponential_simd.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_geometric.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_geometric_simd.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_integer.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_integer_simd.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_matrix.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_matrix_simd.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_packing.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_packing_simd.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_trigonometric.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_trigonometric_simd.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_vector_relational.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\func_vector_relational_simd.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\qualifier.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\setup.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_float.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_half.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_half.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x2.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x2.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x3.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x3.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x4.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat2x4.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x2.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x2.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x3.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x3.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x4.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat3x4.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x2.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x2.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x3.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x3.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x4.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x4.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_mat4x4_simd.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_quat.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_quat.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_quat_simd.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec1.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec1.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec2.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec2.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec3.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec3.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec4.hpp">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec4.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\detail\type_vec4_simd.inl">
+      <Filter>src\core\deps\glm\glm\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\exponential.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_clip_space.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_clip_space.inl">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x2.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x2_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x3.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x3_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x4.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double2x4_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x2.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x2_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x3.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x3_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x4.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double3x4_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x2.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x2_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x3.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x3_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x4.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_double4x4_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x2.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x2_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x3.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x3_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x4.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float2x4_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x2.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x2_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x3.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x3_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x4.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float3x4_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x2.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x2_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x3.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x3_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x4.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_float4x4_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_projection.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_projection.inl">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_transform.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\matrix_transform.inl">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_common.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_common.inl">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_common_simd.inl">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_double.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_double_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_float.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_float_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_geometric.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_geometric.inl">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_relational.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_relational.inl">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_transform.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_transform.inl">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_trigonometric.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\quaternion_trigonometric.inl">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\scalar_constants.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\scalar_constants.inl">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool1.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool1_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool2.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool2_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool3.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool3_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool4.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_bool4_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double1.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double1_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double2.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double2_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double3.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double3_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double4.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_double4_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float1.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float1_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float2.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float2_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float3.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float3_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float4.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_float4_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int1.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int1_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int2.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int2_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int3.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int3_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int4.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_int4_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_relational.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_relational.inl">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint1.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint1_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint2.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint2_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint3.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint3_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint4.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\ext\vector_uint4_precision.hpp">
+      <Filter>src\core\deps\glm\glm\ext</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\fwd.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\geometric.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\glm.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\constants.hpp">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\constants.inl">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\epsilon.hpp">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\epsilon.inl">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\matrix_transform.hpp">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\matrix_transform.inl">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\quaternion.hpp">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\quaternion.inl">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\quaternion_simd.inl">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\type_ptr.hpp">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\type_ptr.inl">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtc\vec1.hpp">
+      <Filter>src\core\deps\glm\glm\gtc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtx\transform.hpp">
+      <Filter>src\core\deps\glm\glm\gtx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\gtx\transform.inl">
+      <Filter>src\core\deps\glm\glm\gtx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\integer.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\mat2x2.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\mat2x3.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\mat2x4.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\mat3x2.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\mat3x3.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\mat3x4.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\mat4x2.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\mat4x3.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\mat4x4.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\matrix.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\packing.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\simd\common.h">
+      <Filter>src\core\deps\glm\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\simd\exponential.h">
+      <Filter>src\core\deps\glm\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\simd\geometric.h">
+      <Filter>src\core\deps\glm\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\simd\integer.h">
+      <Filter>src\core\deps\glm\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\simd\matrix.h">
+      <Filter>src\core\deps\glm\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\simd\neon.h">
+      <Filter>src\core\deps\glm\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\simd\platform.h">
+      <Filter>src\core\deps\glm\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\trigonometric.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\vec2.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\vec3.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\vec4.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\glm\glm\vector_relational.hpp">
+      <Filter>src\core\deps\glm\glm</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\libelf\include\elf\elf.h">
+      <Filter>src\core\deps\libelf\include\elf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\libelf\include\elf\elf32.h">
+      <Filter>src\core\deps\libelf\include\elf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\libelf\include\elf\elf64.h">
+      <Filter>src\core\deps\libelf\include\elf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\libelf\include\elf\exec_elf.h">
+      <Filter>src\core\deps\libelf\include\elf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\md5\md5.h">
+      <Filter>src\core\deps\md5</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\nowide\include\nowide\config.hpp">
+      <Filter>src\core\deps\nowide\include\nowide</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\nowide\include\nowide\convert.hpp">
+      <Filter>src\core\deps\nowide\include\nowide</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\nowide\include\nowide\cstdio.hpp">
+      <Filter>src\core\deps\nowide\include\nowide</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\nowide\include\nowide\cstdlib.hpp">
+      <Filter>src\core\deps\nowide\include\nowide</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\nowide\include\nowide\detail\is_string_container.hpp">
+      <Filter>src\core\deps\nowide\include\nowide\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\nowide\include\nowide\replacement.hpp">
+      <Filter>src\core\deps\nowide\include\nowide</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\nowide\include\nowide\stackstring.hpp">
+      <Filter>src\core\deps\nowide\include\nowide</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\nowide\include\nowide\utf\convert.hpp">
+      <Filter>src\core\deps\nowide\include\nowide\utf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\nowide\include\nowide\utf\utf.hpp">
+      <Filter>src\core\deps\nowide\include\nowide\utf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\xbyak\xbyak\xbyak.h">
+      <Filter>src\core\deps\xbyak\xbyak</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\xbyak\xbyak\xbyak_mnemonic.h">
+      <Filter>src\core\deps\xbyak\xbyak</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\xbyak\xbyak\xbyak_util.h">
+      <Filter>src\core\deps\xbyak\xbyak</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\deps\xxHash\xxhash.h">
+      <Filter>src\core\deps\xxHash</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\emulator.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\aica\aica.h">
+      <Filter>src\core\hw\aica</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\aica\aica_if.h">
+      <Filter>src\core\hw\aica</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\aica\aica_mem.h">
+      <Filter>src\core\hw\aica</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\aica\dsp.h">
+      <Filter>src\core\hw\aica</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\aica\sgc_if.h">
+      <Filter>src\core\hw\aica</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\arm7\arm-new.h">
+      <Filter>src\core\hw\arm7</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\arm7\arm7.h">
+      <Filter>src\core\hw\arm7</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\arm7\arm7_rec.h">
+      <Filter>src\core\hw\arm7</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\arm7\arm_mem.h">
+      <Filter>src\core\hw\arm7</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\bba\bba.h">
+      <Filter>src\core\hw\bba</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\flashrom\at93cxx.h">
+      <Filter>src\core\hw\flashrom</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\flashrom\flashrom.h">
+      <Filter>src\core\hw\flashrom</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\flashrom\nvmem.h">
+      <Filter>src\core\hw\flashrom</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\flashrom\x76f100.h">
+      <Filter>src\core\hw\flashrom</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\gdrom\gdrom_if.h">
+      <Filter>src\core\hw\gdrom</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\gdrom\gdromv3.h">
+      <Filter>src\core\hw\gdrom</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\holly\holly_intc.h">
+      <Filter>src\core\hw\holly</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\holly\sb.h">
+      <Filter>src\core\hw\holly</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\holly\sb_mem.h">
+      <Filter>src\core\hw\holly</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\hwreg.h">
+      <Filter>src\core\hw</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\maple\maple_cfg.h">
+      <Filter>src\core\hw\maple</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\maple\maple_devs.h">
+      <Filter>src\core\hw\maple</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\maple\maple_helper.h">
+      <Filter>src\core\hw\maple</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\maple\maple_if.h">
+      <Filter>src\core\hw\maple</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\mem\addrspace.h">
+      <Filter>src\core\hw\mem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\mem\mem_watch.h">
+      <Filter>src\core\hw\mem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\modem\internal.h">
+      <Filter>src\core\hw\modem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\modem\modem.h">
+      <Filter>src\core\hw\modem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\modem\modem_regs.h">
+      <Filter>src\core\hw\modem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\modem\v42.h">
+      <Filter>src\core\hw\modem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\modem\v42bis.h">
+      <Filter>src\core\hw\modem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\naomi\atomiswave.h">
+      <Filter>src\core\hw\naomi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\naomi\card_reader.h">
+      <Filter>src\core\hw\naomi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\naomi\m4cartridge.h">
+      <Filter>src\core\hw\naomi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\naomi\naomi.h">
+      <Filter>src\core\hw\naomi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\naomi\naomi_cart.h">
+      <Filter>src\core\hw\naomi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\naomi\naomi_regs.h">
+      <Filter>src\core\hw\naomi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\naomi\systemsp.h">
+      <Filter>src\core\hw\naomi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\elan.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\elan_struct.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\pvr.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\pvr_mem.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\pvr_regs.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\pvr_sb_regs.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\Renderer_if.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\spg.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\ta.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\ta_const_df.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\ta_ctx.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\pvr\ta_structs.h">
+      <Filter>src\core\hw\pvr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\dyna\blockmanager.h">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\dyna\decoder.h">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\dyna\decoder_opcodes.h">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\dyna\ngen.h">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\dyna\shil.h">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\dyna\shil_canonical.h">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\dyna\ssa.h">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\dyna\ssa_regalloc.h">
+      <Filter>src\core\hw\sh4\dyna</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\fsca-table.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\interpr\sh4_opcodes.h">
+      <Filter>src\core\hw\sh4\interpr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\modules\ccn.h">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\modules\dmac.h">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\modules\mmu.h">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\modules\modules.h">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\modules\wince.h">
+      <Filter>src\core\hw\sh4\modules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\sh4_cache.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\sh4_core.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\sh4_cycles.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\sh4_if.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\sh4_interpreter.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\sh4_interrupts.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\sh4_mem.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\sh4_mmr.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\sh4_opcode_list.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\sh4_rom.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\hw\sh4\sh4_sched.h">
+      <Filter>src\core\hw\sh4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\imgread\common.h">
+      <Filter>src\core\imgread</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\imgread\iso9660.h">
+      <Filter>src\core\imgread</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\imgread\isofs.h">
+      <Filter>src\core\imgread</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\input\gamepad.h">
+      <Filter>src\core\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\input\gamepad_device.h">
+      <Filter>src\core\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\input\maplelink.h">
+      <Filter>src\core\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\input\mapping.h">
+      <Filter>src\core\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\input\mouse.h">
+      <Filter>src\core\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\log\Log.h">
+      <Filter>src\core\log</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\network\ggpo.h">
+      <Filter>src\core\network</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\network\ice.h">
+      <Filter>src\core\network</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\network\net_handshake.h">
+      <Filter>src\core\network</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\network\net_platform.h">
+      <Filter>src\core\network</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\network\netservice.h">
+      <Filter>src\core\network</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\oslib\directory.h">
+      <Filter>src\core\oslib</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\oslib\host_context.h">
+      <Filter>src\core\oslib</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\oslib\i18n.h">
+      <Filter>src\core\oslib</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\oslib\oslib.h">
+      <Filter>src\core\oslib</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\oslib\resources.h">
+      <Filter>src\core\oslib</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\oslib\storage.h">
+      <Filter>src\core\oslib</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\oslib\unwind_info.h">
+      <Filter>src\core\oslib</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\oslib\virtmem.h">
+      <Filter>src\core\oslib</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\profiler\dc_profiler.h">
+      <Filter>src\core\profiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\profiler\fc_profiler.h">
+      <Filter>src\core\profiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rec-ARM\arm_unwind.h">
+      <Filter>src\core\rec-ARM</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rec-x64\x64_regalloc.h">
+      <Filter>src\core\rec-x64</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rec-x64\xbyak_base.h">
+      <Filter>src\core\rec-x64</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\reios\descrambl.h">
+      <Filter>src\core\reios</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\reios\gdrom_hle.h">
+      <Filter>src\core\reios</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\reios\reios.h">
+      <Filter>src\core\reios</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\reios\reios_elf.h">
+      <Filter>src\core\reios</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\CustomTexture.h">
+      <Filter>src\core\rend</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\dx11\dx11_naomi2.h">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\dx11\dx11_overlay.h">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\dx11\dx11_quad.h">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\dx11\dx11_renderer.h">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\dx11\dx11_renderstate.h">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\dx11\dx11_shaders.h">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\dx11\dx11_texture.h">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\dx11\dx11context.h">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\dx11\dx11context_lr.h">
+      <Filter>src\core\rend\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\dx11\oit\dx11_oitbuffers.h">
+      <Filter>src\core\rend\dx11\oit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\dx11\oit\dx11_oitshaders.h">
+      <Filter>src\core\rend\dx11\oit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\osd.h">
+      <Filter>src\core\rend</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\shader_util.h">
+      <Filter>src\core\rend</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\sorter.h">
+      <Filter>src\core\rend</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\TexCache.h">
+      <Filter>src\core\rend</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\texconv.h">
+      <Filter>src\core\rend</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\rend\transform_matrix.h">
+      <Filter>src\core\rend</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\sdl\sdl.h">
+      <Filter>src\core\sdl</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\serialize.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\stdclass.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\types.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\windows\comptr.h">
+      <Filter>src\core\windows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\windows\dynlink.h">
+      <Filter>src\core\windows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\wsi\context.h">
+      <Filter>src\core\wsi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\wsi\gl_context.h">
+      <Filter>src\core\wsi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\wsi\libretro.h">
+      <Filter>src\core\wsi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shell\libretro\vmu_xhair.h">
+      <Filter>src\shell\libretro</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

@@ -807,6 +807,39 @@
 			<Control ID="chkBlendFrames">Enable frame blending</Control>
 		</Form>
 
+		<Form ID="DreamcastConfigView">
+			<Control ID="tpgGeneral">General</Control>
+			<Control ID="lblDreamcastRegion">Region:</Control>
+			<Control ID="lblDreamcastLanguage">Console language:</Control>
+			<Control ID="lblDreamcastCable">Video cable:</Control>
+			<Control ID="lblDreamcastTvStandard">TV standard:</Control>
+			<Control ID="lblDreamcastPowerCycleNote">These changes take effect at the next power cycle (Game → Power Cycle).</Control>
+			<Control ID="grpDreamcastBios">BIOS</Control>
+			<Control ID="lblDreamcastBiosNote">Most games don't need the BIOS of the console. If a game doesn't start, select your BIOS file (dc_boot.bin, 2 MB). The name of your file doesn't matter, and it can be inside a zip file.</Control>
+			<Control ID="lblDreamcastBios">BIOS to use:</Control>
+			<Control ID="lblDreamcastBiosFile">BIOS file:</Control>
+
+			<Control ID="tpgInput">Input</Control>
+			<Control ID="grpControllers">Controllers</Control>
+			<Control ID="lblController1">Port A:</Control>
+			<Control ID="lblController2">Port B:</Control>
+			<Control ID="lblController3">Port C:</Control>
+			<Control ID="lblController4">Port D:</Control>
+			<Control ID="chkDreamcastVibration">Vibration pack (vibrates your gamepad)</Control>
+			<Control ID="chkDreamcastShowMemoryCardScreen">Show the screen of the memory card (VMU)</Control>
+			<Control ID="lblDreamcastInputNote">Each controller has a memory card for the saved games. On the keyboard, the same keys move the stick and the D-pad: choose other keys for one of them if a game uses them for different things. Light gun: the mouse aims. To reload, shoot outside of the picture or use the "Reload" button.</Control>
+
+			<Control ID="tpgVideo">Video</Control>
+			<Control ID="lblDreamcastOverrides">Dreamcast - Global Config Overrides</Control>
+			<Control ID="lblMiscSettings">Miscellaneous Settings</Control>
+			<Control ID="lblDreamcastResolution">Resolution:</Control>
+			<Control ID="lblDreamcastTextureFiltering">Textures:</Control>
+			<Control ID="lblDreamcastAnisotropicFiltering">Anisotropic filtering:</Control>
+			<Control ID="chkDreamcastWidescreen">Widescreen: shows more of the 3D scenes (16:9, doesn't work with every game)</Control>
+			<Control ID="chkDreamcastAccurateTransparency">Accurate transparency (slower, needs a good graphics card)</Control>
+			<Control ID="chkDreamcastAccuratePicture">Complete emulation of the picture memory (slower, for the few games with a missing picture)</Control>
+		</Form>
+
 		<Form ID="NdsConfigView">
 			<Control ID="tpgInput">Input</Control>
 			<Control ID="lblController">Keys of the console:</Control>
@@ -824,6 +857,13 @@
 			<Control ID="lblLanguage">Language: </Control>
 			<Control ID="lblFavoriteColor">Favorite color: </Control>
 			<Control ID="lblBirthday">Birthday (month / day): </Control>
+		</Form>
+
+		<Form ID="DreamcastControllerView">
+			<Control ID="lblDreamcastLeftTrigger">L (arcade stick: Z)</Control>
+			<Control ID="lblDreamcastRightTrigger">R (arcade stick: C)</Control>
+			<Control ID="lblDreamcastStick">Stick</Control>
+			<Control ID="lblDreamcastDPad">D-pad</Control>
 		</Form>
 
 		<Form ID="NdsControllerView">
@@ -904,6 +944,7 @@
 			<Control ID="tabGba">GBA</Control>
 			<Control ID="tabNds">DS</Control>
 			<Control ID="tabSaturn">Saturn</Control>
+			<Control ID="tabDreamcast">Dreamcast</Control>
 			<Control ID="tabPcEngine">PC Engine</Control>
 			<Control ID="tabSms">SMS</Control>
 			<Control ID="tabWs">WonderSwan</Control>
@@ -1286,6 +1327,7 @@
 			<Control ID="lblGba">GBA</Control>
 			<Control ID="lblNds">DS</Control>
 			<Control ID="lblSaturn">Saturn</Control>
+			<Control ID="lblDreamcast">Dreamcast</Control>
 			<Control ID="lblPcEngine">PC Engine</Control>
 			<Control ID="lblSms">SMS</Control>
 			<Control ID="lblWs">WonderSwan</Control>
@@ -2300,6 +2342,10 @@ E
 			<Value ID="SaturnController">Control Pad (Saturn)</Value>
 			<Value ID="SaturnLightGun">Light Gun (Saturn)</Value>
 			<Value ID="SaturnMouse">Mouse (Saturn)</Value>
+			<Value ID="DreamcastController">Controller (Dreamcast)</Value>
+			<Value ID="DreamcastArcadeStick">Arcade Stick (Dreamcast)</Value>
+			<Value ID="DreamcastLightGun">Light Gun (Dreamcast)</Value>
+			<Value ID="DreamcastMouse">Mouse (Dreamcast)</Value>
 			<Value ID="ColecoVisionController">ColecoVision Controller</Value>
 		</Enum>
 		<Enum ID="NesJissenMahjongButtons">
@@ -2373,6 +2419,21 @@ E
 			<Value ID="Cubic">Cubic</Value>
 			<Value ID="Sinc">Sinc</Value>
 			<Value ID="None">None</Value>
+		</Enum>
+		<Enum ID="DreamcastMouseButtons">
+			<Value ID="Left">Left button</Value>
+			<Value ID="Right">Right button</Value>
+			<Value ID="Middle">Middle button</Value>
+		</Enum>
+		<Enum ID="DreamcastLightGunButtons">
+			<Value ID="Trigger">Trigger</Value>
+			<Value ID="Reload">Reload</Value>
+			<Value ID="B">B button</Value>
+			<Value ID="Start">Start</Value>
+			<Value ID="Up">Up</Value>
+			<Value ID="Down">Down</Value>
+			<Value ID="Left">Left</Value>
+			<Value ID="Right">Right</Value>
 		</Enum>
 		<Enum ID="SaturnMouseButtons">
 			<Value ID="Left">Left button</Value>
@@ -2928,6 +2989,7 @@ E
 			<Value ID="LynxCustom">Atari Lynx - Custom (AAAA:VV or AAAA:VV:CC)</Value>
 			<Value ID="NdsActionReplay">Nintendo DS - Action Replay (XXXXXXXX YYYYYYYY)</Value>
 			<Value ID="SaturnActionReplay">Saturn - Action Replay (XXXXXXXX YYYY)</Value>
+			<Value ID="DreamcastCode">Dreamcast - CodeBreaker, decoded (XXXXXXXX YYYYYYYY)</Value>
 		</Enum>
 		<Enum ID="VideoLayer">
 			<Value ID="Bg1">BG layer 1</Value>
@@ -2986,6 +3048,57 @@ E
 			<Value ID="Default">Auto</Value>
 			<Value ID="Arm">ARM</Value>
 			<Value ID="Thumb">Thumb</Value>
+		</Enum>
+
+		<Enum ID="DreamcastRegion">
+			<Value ID="Auto">Auto</Value>
+			<Value ID="Japan">Japan</Value>
+			<Value ID="America">North America</Value>
+			<Value ID="Europe">Europe</Value>
+		</Enum>
+		<Enum ID="DreamcastTvStandard">
+			<Value ID="Auto">Auto (depends on the region)</Value>
+			<Value ID="Ntsc">NTSC (60 Hz)</Value>
+			<Value ID="Pal">PAL (50 Hz)</Value>
+			<Value ID="PalM">PAL-M (Brazil)</Value>
+			<Value ID="PalN">PAL-N (Argentina)</Value>
+		</Enum>
+		<Enum ID="DreamcastLanguage">
+			<Value ID="English">English</Value>
+			<Value ID="German">German</Value>
+			<Value ID="French">French</Value>
+			<Value ID="Spanish">Spanish</Value>
+			<Value ID="Italian">Italian</Value>
+			<Value ID="Japanese">Japanese</Value>
+		</Enum>
+		<Enum ID="DreamcastCable">
+			<Value ID="Composite">TV (composite)</Value>
+			<Value ID="Rgb">TV (RGB)</Value>
+			<Value ID="Vga">Monitor (VGA, not for every game)</Value>
+		</Enum>
+		<Enum ID="DreamcastBios">
+			<Value ID="Auto">The console's if the file is there</Value>
+			<Value ID="BuiltIn">Built-in (no file needed)</Value>
+			<Value ID="Console">The console's</Value>
+		</Enum>
+		<Enum ID="DreamcastResolution">
+			<Value ID="Native">640x480 (Dreamcast)</Value>
+			<Value ID="X2">1280x960 (x2)</Value>
+			<Value ID="X3">1920x1440 (x3)</Value>
+			<Value ID="X4">2560x1920 (x4)</Value>
+			<Value ID="X6">3840x2880 (x6)</Value>
+		</Enum>
+		<Enum ID="DreamcastTextureFilter">
+			<Value ID="Default">Like the game</Value>
+			<Value ID="Nearest">Sharp (pixels)</Value>
+			<Value ID="Linear">Smooth</Value>
+		</Enum>
+		<Enum ID="DreamcastAnisotropicFilter">
+			<Value ID="Disabled">Disabled</Value>
+			<Value ID="X2">2x</Value>
+			<Value ID="X4">4x</Value>
+			<Value ID="X8">8x</Value>
+			<Value ID="X16">16x</Value>
 		</Enum>
 
 		<Enum ID="SaturnRegion">
@@ -3258,6 +3371,7 @@ E
 			<Value ID="SaturnUsaEurope">Sega Saturn BIOS (North America, Europe)</Value>
 			<Value ID="SaturnKof95">King of Fighters '95 - cartridge (Saturn)</Value>
 			<Value ID="SaturnUltraman">Ultraman - cartridge (Saturn)</Value>
+			<Value ID="Dreamcast">Sega Dreamcast BIOS</Value>
 		</Enum>
 
 		<Enum ID="CpuType">
@@ -3286,6 +3400,8 @@ E
 			<Value ID="SaturnMaster">Saturn SH-2 (master)</Value>
 			<Value ID="SaturnSlave">Saturn SH-2 (slave)</Value>
 			<Value ID="SaturnM68k">Saturn 68000 (sound)</Value>
+			<Value ID="DreamcastSh4">Dreamcast SH-4</Value>
+			<Value ID="DreamcastArm7">Dreamcast ARM7 (sound)</Value>
 		</Enum>
 		
 		<Enum ID="MemoryType">
@@ -3446,6 +3562,13 @@ E
 			<Value ID="SaturnBackupRam">Backup RAM</Value>
 			<Value ID="SaturnCartRam">Cartridge RAM</Value>
 			<Value ID="SaturnBootRom">BIOS</Value>
+			<Value ID="DreamcastSh4Memory">SH-4 Memory</Value>
+			<Value ID="DreamcastArm7Memory">ARM7 Memory (sound)</Value>
+			<Value ID="DreamcastWorkRam">Work RAM</Value>
+			<Value ID="DreamcastVideoRam">Video RAM</Value>
+			<Value ID="DreamcastSoundRam">Sound RAM</Value>
+			<Value ID="DreamcastBootRom">BIOS</Value>
+			<Value ID="DreamcastFlash">Flash Memory (settings)</Value>
 			<Value ID="M32xSdram">32X SDRAM</Value>
 			<Value ID="M32xFrameBuffer">32X Frame Buffer</Value>
 			<Value ID="M32xPalette">32X Palette</Value>
@@ -4193,6 +4316,7 @@ E
 			<Value ID="Gba">GBA</Value>
 			<Value ID="Nds">DS</Value>
 			<Value ID="Saturn">Saturn</Value>
+			<Value ID="Dreamcast">Dreamcast</Value>
 			<Value ID="PcEngine">PC Engine</Value>
 			<Value ID="Sms">SMS</Value>
 			<Value ID="Ws">WonderSwan</Value>

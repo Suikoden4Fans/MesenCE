@@ -162,6 +162,21 @@ ifeq ($(DEBUG),0)
 	SATURNFLAGS += -O2
 endif
 
+#Dreamcast: Flycast's files (Flycast/src), with their own options. CHD files are read with Beetle Saturn's libretro-common.
+DREAMCASTSRC := $(filter-out Flycast/src/core/rend/dx11/% Flycast/src/core/windows/% Flycast/src/fonts/%,$(shell find Flycast -name '*.cpp' -o -name '*.c'))
+DREAMCASTOBJ := $(addsuffix .o,$(basename $(DREAMCASTSRC)))
+#Flycast and MesenCE have different classes with the same names: the linker must not mix their functions
+DREAMCASTNAMES := -DEmulator=FlycastEmulator -DCheatManager=FlycastCheatManager -DRenderer=FlycastRenderer -DSerializer=FlycastSerializer -DDeserializer=FlycastDeserializer
+DREAMCASTDEFINES := -DLIBRETRO -DHAVE_OPENGL -DUSE_OPENGL -DNDEBUG -DXXH_NAMESPACE=Flycast_ $(DREAMCASTNAMES)
+ifeq ($(filter %-x64,$(MESENPLATFORM)),)
+	# The recompilers for other processors aren't a part of this project (slow, not tested)
+	DREAMCASTDEFINES += -DTARGET_NO_REC
+endif
+DREAMCASTFLAGS := -fPIC -w -fno-strict-aliasing -ffp-contract=off $(DREAMCASTDEFINES) $(filter-out -Werror -Wno-% -O3,$(MESENFLAGS)) -I Flycast/Interface/compat -I Flycast/Interface -I Flycast/src/core -I Flycast/src/core/deps -I Flycast/src/core/deps/glm -I Flycast/src/core/deps/libelf/include -I Flycast/src/core/deps/nowide/include -I Flycast/src/core/deps/xbyak -I Flycast/src/core/deps/xxHash -I Flycast/src/shell/libretro -I BeetleSaturn/src/libretro-common/include
+ifeq ($(DEBUG),0)
+	DREAMCASTFLAGS += -O2
+endif
+
 UTILSRC := $(shell find Utilities -name '*.cpp' -o -name '*.c')
 UTILOBJ := $(addsuffix .o,$(basename $(UTILSRC)))
 
@@ -246,6 +261,12 @@ BeetleSaturn/Interface/M68k.o: $(wildcard BeetleSaturn/src/mednafen/hw_cpu/m68k/
 BeetleSaturn/%.o: BeetleSaturn/%.cpp
 	$(CXX) --std=c++17 $(SATURNFLAGS) -c $< -o $@
 
+Flycast/%.o: Flycast/%.c
+	$(CC) $(DREAMCASTFLAGS) -c $< -o $@
+
+Flycast/%.o: Flycast/%.cpp
+	$(CXX) --std=c++17 $(DREAMCASTFLAGS) -c $< -o $@
+
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 	
@@ -255,10 +276,10 @@ BeetleSaturn/%.o: BeetleSaturn/%.cpp
 %.o: %.mm
 	$(CXX) $(OBJCXXFLAGS) -c $< -o $@
 
-InteropDLL/$(OBJFOLDER)/$(SHAREDLIB): $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(SDLOBJ) $(LIBEVDEVOBJ) $(LINUXOBJ) $(DLLOBJ) $(MACOSOBJ)
+InteropDLL/$(OBJFOLDER)/$(SHAREDLIB): $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(SDLOBJ) $(LIBEVDEVOBJ) $(LINUXOBJ) $(DLLOBJ) $(MACOSOBJ)
 	mkdir -p bin
 	mkdir -p InteropDLL/$(OBJFOLDER)
-	$(CXX) $(CXXFLAGS) $(LINKOPTIONS) $(LINKCHECKUNRESOLVED) -shared -o $(SHAREDLIB) $(DLLOBJ) $(SEVENZIPOBJ) $(LUAOBJ) $(LINUXOBJ) $(MACOSOBJ) $(LIBEVDEVOBJ) $(UTILOBJ) $(SDLOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) -pthread $(FSLIB) $(LIBEVDEVLIB)
+	$(CXX) $(CXXFLAGS) $(LINKOPTIONS) $(LINKCHECKUNRESOLVED) -shared -o $(SHAREDLIB) $(DLLOBJ) $(SEVENZIPOBJ) $(LUAOBJ) $(LINUXOBJ) $(MACOSOBJ) $(LIBEVDEVOBJ) $(UTILOBJ) $(SDLOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) -pthread $(FSLIB) $(LIBEVDEVLIB)
 	cp $(SHAREDLIB) bin/pgohelperlib.so
 	mv $(SHAREDLIB) InteropDLL/$(OBJFOLDER)
 
@@ -272,6 +293,7 @@ clean:
 	rm -r -f $(COREOBJ)
 	rm -r -f $(MELONDSOBJ)
 	rm -r -f $(SATURNOBJ)
+	rm -r -f $(DREAMCASTOBJ)
 	rm -r -f $(UTILOBJ)
 	rm -r -f $(LINUXOBJ) $(LIBEVDEVOBJ)
 	rm -r -f $(SDLOBJ)
@@ -285,6 +307,6 @@ clean:
 # SevenZip - no InteropDLL, SDL, X11 or MacOS objects - so it runs without a UI or display.
 HEADLESS_GIT_COMMIT := $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
 HEADLESS_GIT_DIRTY := $(shell git diff --quiet HEAD -- 2>/dev/null && echo 0 || echo 1)
-headless: $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ)
+headless: $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ)
 	mkdir -p bin
-	$(CXX) $(CXXFLAGS) -DMESEN_GIT_COMMIT=\"$(HEADLESS_GIT_COMMIT)\" -DMESEN_GIT_DIRTY=$(HEADLESS_GIT_DIRTY) -o bin/mesen-headless tools/headless-runner/main.cpp $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) -pthread $(FSLIB)
+	$(CXX) $(CXXFLAGS) -DMESEN_GIT_COMMIT=\"$(HEADLESS_GIT_COMMIT)\" -DMESEN_GIT_DIRTY=$(HEADLESS_GIT_DIRTY) -o bin/mesen-headless tools/headless-runner/main.cpp $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) -pthread $(FSLIB)

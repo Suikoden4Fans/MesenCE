@@ -217,6 +217,7 @@
     <ClInclude Include="Md5.h" />
     <ClInclude Include="FastString.h" />
     <ClInclude Include="kissfft.h" />
+    <ClInclude Include="DiscList.h" />
     <ClInclude Include="FolderUtilities.h" />
     <ClInclude Include="HexUtilities.h" />
     <ClInclude Include="HQX\common.h" />
@@ -324,6 +325,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='PGO Optimize|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="CRC32.cpp" />
+    <ClCompile Include="DiscList.cpp" />
     <ClCompile Include="FolderUtilities.cpp" />
     <ClCompile Include="HexUtilities.cpp" />
     <ClCompile Include="HQX\hq2x.cpp">

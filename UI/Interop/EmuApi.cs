@@ -113,7 +113,7 @@ namespace Mesen.Interop
 		public static Bitmap? GetSaveStatePreview(string saveStatePath)
 		{
 			if(File.Exists(saveStatePath)) {
-				byte[] buffer = new byte[704 * 576 * 4];
+				byte[] buffer = new byte[1024 * 576 * 4];
 				Int32 size = EmuApi.GetSaveStatePreviewWrapper(saveStatePath, buffer);
 				if(size > 0) {
 					Array.Resize(ref buffer, size);
@@ -129,12 +129,12 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern void SetCheats([In] InteropCheatCode[] cheats, UInt32 cheatCount);
 		[DllImport(DllPath)] public static extern void ClearCheats();
 
-		//Files of the discs of a Saturn game, and the one that is in the drive
-		[DllImport(DllPath, EntryPoint = "GetSaturnDiscs")] private static extern void GetSaturnDiscsWrapper(IntPtr outFileList, Int32 maxLength);
-		public static string[] GetSaturnDiscs() { return Utf8Utilities.CallStringApi(GetSaturnDiscsWrapper, 100000).Split('\n', StringSplitOptions.RemoveEmptyEntries); }
-		[DllImport(DllPath, EntryPoint = "GetSaturnCurrentDisc")] private static extern void GetSaturnCurrentDiscWrapper(IntPtr outFile, Int32 maxLength);
-		public static string GetSaturnCurrentDisc() { return Utf8Utilities.CallStringApi(GetSaturnCurrentDiscWrapper, 100000); }
-		[DllImport(DllPath)] public static extern void ChangeSaturnDisc([MarshalAs(UnmanagedType.LPUTF8Str)] string filename);
+		//Files of the discs of a Saturn or Dreamcast game, and the one that is in the drive
+		[DllImport(DllPath, EntryPoint = "GetDiscs")] private static extern void GetDiscsWrapper(IntPtr outFileList, Int32 maxLength);
+		public static string[] GetDiscs() { return Utf8Utilities.CallStringApi(GetDiscsWrapper, 100000).Split('\n', StringSplitOptions.RemoveEmptyEntries); }
+		[DllImport(DllPath, EntryPoint = "GetCurrentDisc")] private static extern void GetCurrentDiscWrapper(IntPtr outFile, Int32 maxLength);
+		public static string GetCurrentDisc() { return Utf8Utilities.CallStringApi(GetCurrentDiscWrapper, 100000); }
+		[DllImport(DllPath)] public static extern void ChangeDisc([MarshalAs(UnmanagedType.LPUTF8Str)] string filename);
 
 		[DllImport(DllPath)] public static extern void InputBarcode(UInt64 barcode, UInt32 digitCount);
 		[DllImport(DllPath)] public static extern void ProcessTapeRecorderAction(TapeRecorderAction action, [MarshalAs(UnmanagedType.LPUTF8Str)] string filename = "");
@@ -198,7 +198,8 @@ namespace Mesen.Interop
 
 		Nds,
 
-		SaturnCdRom
+		SaturnCdRom,
+		Dreamcast
 	}
 
 	public enum ConsoleType
@@ -215,6 +216,7 @@ namespace Mesen.Interop
 		Lynx = 9,
 		Nds = 10,
 		Saturn = 11,
+		Dreamcast = 12,
 	}
 
 	public enum ByteCodeFormat
@@ -315,7 +317,8 @@ namespace Mesen.Interop
 		SaturnJapan,
 		SaturnUsaEurope,
 		SaturnKof95,
-		SaturnUltraman
+		SaturnUltraman,
+		Dreamcast
 	}
 
 	public struct MissingFirmwareMessage
@@ -377,7 +380,8 @@ namespace Mesen.Interop
 		AtariCustom,
 		LynxCustom,
 		NdsActionReplay,
-		SaturnActionReplay
+		SaturnActionReplay,
+		DreamcastCode
 	}
 
 	public static class CheatTypeExtensions
@@ -395,6 +399,7 @@ namespace Mesen.Interop
 				CheatType.LynxCustom => CpuType.Lynx,
 				CheatType.NdsActionReplay => CpuType.NdsArm9,
 				CheatType.SaturnActionReplay => CpuType.SaturnMaster,
+				CheatType.DreamcastCode => CpuType.DreamcastSh4,
 				_ => throw new NotImplementedException("unsupported cheat type")
 			};
 		}
@@ -411,7 +416,7 @@ namespace Mesen.Interop
 		{
 			Type = type;
 
-			if(type == CheatType.NdsActionReplay || type == CheatType.SaturnActionReplay) {
+			if(type == CheatType.NdsActionReplay || type == CheatType.SaturnActionReplay || type == CheatType.DreamcastCode) {
 				//Usually written as two groups of digits
 				code = code.Replace(" ", "");
 			}

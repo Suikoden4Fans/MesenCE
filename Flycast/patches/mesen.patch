@@ -1,0 +1,52 @@
+--- a/core/hw/aica/aica_if.cpp
++++ b/core/hw/aica/aica_if.cpp
+@@ -20,6 +20,7 @@
+ #include "dsp.h"
+ #include "sgc_if.h"
+ #include "aica.h"
++#include "DreamcastHost.h" // MesenCE
+ 
+ #include <ctime>
+ 
+@@ -41,17 +42,9 @@
+ 		// 1/1/70 00:00:00
+ 		return (20 * 365 + 5) * 24 * 60 * 60;
+ 
+-	// The Dreamcast Epoch time is 1/1/50 00:00 but without support for time zone or DST.
+-	// We compute the TZ/DST current time offset and add it to the result
+-	// as if we were in the UTC time zone (as well as the DC Epoch)
+-	time_t rawtime = time(NULL);
+-	struct tm localtm, gmtm;
+-	localtm = *localtime(&rawtime);
+-	gmtm = *gmtime(&rawtime);
+-	gmtm.tm_isdst = -1;
+-	time_t time_offset = mktime(&localtm) - mktime(&gmtm);
+ 	// 1/1/50 to 1/1/70 is 20 years and 5 leap days
+-	return (20 * 365 + 5) * 24 * 60 * 60 + rawtime + time_offset;
++	// MesenCE: the time is selected by the rest of the emulator (local time), movies need to be reproducible
++	return (20 * 365 + 5) * 24 * 60 * 60 + DreamcastHost::GetClockSeconds();
+ }
+ 
+ template<typename T>
+--- a/core/hw/maple/maple_devs.cpp
++++ b/core/hw/maple/maple_devs.cpp
+@@ -10,6 +10,7 @@
+ #include "hw/aica/sgc_if.h"
+ #include "cfg/option.h"
+ #include "input/maplelink.h"
++#include "DreamcastHost.h" // MesenCE
+ #include <zlib.h>
+ #include <cerrno>
+ #include <ctime>
+@@ -641,9 +642,8 @@
+ 					{
+ 						w32(MFID_3_Clock);
+ 
+-						time_t now;
+-						time(&now);
+-						tm* timenow=localtime(&now);
++						time_t now = DreamcastHost::GetClockSeconds(); // MesenCE: movies need to be reproducible
++						tm* timenow=gmtime(&now);
+ 
+ 						u8* timebuf=dma_buffer_out;
+ 

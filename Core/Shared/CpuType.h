@@ -27,7 +27,9 @@ enum class CpuType : uint8_t
 	NdsArm7, //ARM7TDMI
 	SaturnMaster, //Main SH-2
 	SaturnSlave, //Second SH-2
-	SaturnM68k //Sound CPU
+	SaturnM68k, //Sound CPU
+	DreamcastSh4, //Main CPU
+	DreamcastArm7 //Sound CPU (ARM7DI)
 };
 
 class CpuTypeUtilities
@@ -35,6 +37,6 @@ class CpuTypeUtilities
 public:
 	static constexpr int GetCpuTypeCount()
 	{
-		return (int)CpuType::SaturnM68k + 1;
+		return (int)CpuType::DreamcastArm7 + 1;
 	}
 };

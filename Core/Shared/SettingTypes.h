@@ -305,7 +305,13 @@ enum class ControllerType
 	//Saturn
 	SaturnController,
 	SaturnLightGun,
-	SaturnMouse
+	SaturnMouse,
+
+	//Dreamcast
+	DreamcastController,
+	DreamcastArcadeStick,
+	DreamcastLightGun,
+	DreamcastMouse
 };
 
 struct KeyMapping
@@ -434,7 +440,8 @@ enum class ConsoleType
 	Atari = 8,
 	Lynx = 9,
 	Nds = 10,
-	Saturn = 11
+	Saturn = 11,
+	Dreamcast = 12
 };
 
 enum class GameboyModel
@@ -1109,6 +1116,102 @@ struct SaturnConfig
 	bool BlendFrames = false;
 };
 
+//Same values as DreamcastRegion in Flycast/Interface/DreamcastCore.h
+enum class DreamcastConfigRegion
+{
+	Japan = 0,
+	America = 1,
+	Europe = 2,
+	Auto = 3
+};
+
+//Same values as DreamcastBroadcast in Flycast/Interface/DreamcastCore.h
+enum class DreamcastConfigTvStandard
+{
+	Ntsc = 0,
+	Pal = 1,
+	PalM = 2,
+	PalN = 3,
+	Auto = 4
+};
+
+//Same values as DreamcastLanguage in Flycast/Interface/DreamcastCore.h
+enum class DreamcastConfigLanguage
+{
+	Japanese = 0,
+	English = 1,
+	German = 2,
+	French = 3,
+	Spanish = 4,
+	Italian = 5
+};
+
+//Same values as DreamcastCable in Flycast/Interface/DreamcastCore.h
+enum class DreamcastConfigCable
+{
+	Vga = 0,
+	Rgb = 1,
+	Composite = 2
+};
+
+//Same values as DreamcastBios in Flycast/Interface/DreamcastCore.h
+enum class DreamcastConfigBios
+{
+	Auto = 0,
+	BuiltIn = 1,
+	Console = 2
+};
+
+//Number of pixels for each pixel of the console (in both directions)
+enum class DreamcastConfigResolution
+{
+	Native = 1, //640x480
+	X2 = 2,
+	X3 = 3,
+	X4 = 4,
+	X6 = 6
+};
+
+enum class DreamcastConfigTextureFilter
+{
+	Default = 0,
+	Nearest = 1,
+	Linear = 2
+};
+
+enum class DreamcastConfigAnisotropicFilter
+{
+	Disabled = 1,
+	X2 = 2,
+	X4 = 4,
+	X8 = 8,
+	X16 = 16
+};
+
+struct DreamcastConfig
+{
+	ControllerConfig Port1;
+	ControllerConfig Port2;
+	ControllerConfig Port3;
+	ControllerConfig Port4;
+
+	DreamcastConfigRegion Region = DreamcastConfigRegion::Auto;
+	DreamcastConfigTvStandard TvStandard = DreamcastConfigTvStandard::Auto;
+	DreamcastConfigLanguage Language = DreamcastConfigLanguage::English;
+	DreamcastConfigCable Cable = DreamcastConfigCable::Composite;
+	DreamcastConfigBios Bios = DreamcastConfigBios::Auto;
+
+	DreamcastConfigResolution Resolution = DreamcastConfigResolution::Native;
+	DreamcastConfigTextureFilter TextureFiltering = DreamcastConfigTextureFilter::Default;
+	DreamcastConfigAnisotropicFilter AnisotropicFiltering = DreamcastConfigAnisotropicFilter::Disabled;
+
+	bool AccurateTransparency = false;
+	bool AccuratePicture = false;
+	bool Widescreen = false;
+	bool ShowMemoryCardScreen = false;
+	bool Vibration = true;
+};
+
 struct AudioPlayerConfig
 {
 	uint32_t Volume = 100;
@@ -1452,5 +1555,6 @@ enum class DebuggerFlags
 	SaturnMasterDebuggerEnabled = (1 << 23),
 	SaturnSlaveDebuggerEnabled = (1 << 24),
 	SaturnM68kDebuggerEnabled = (1 << 25),
-	SaturnProcessorToolsEnabled = (1 << 26), //Another window needs to know each instruction (profiler, etc.)
+	DreamcastSh4DebuggerEnabled = (1 << 26),
+	DreamcastArm7DebuggerEnabled = (1 << 27),
 };

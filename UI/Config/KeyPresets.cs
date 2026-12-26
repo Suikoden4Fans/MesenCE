@@ -98,6 +98,19 @@ namespace Mesen.Config
 				m.D = InputApi.GetKeyCode("P");
 				m.Select = 0;
 				m.Start = InputApi.GetKeyCode("M");
+			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
+				//The keys of the D-pad also move the stick (KeyMapping U, D, Select and GenericKey1)
+				m.A = InputApi.GetKeyCode("J");
+				m.B = InputApi.GetKeyCode("K");
+				m.X = InputApi.GetKeyCode("U");
+				m.Y = InputApi.GetKeyCode("I");
+				m.L = InputApi.GetKeyCode("Q");
+				m.R = InputApi.GetKeyCode("E");
+				m.U = InputApi.GetKeyCode("W");
+				m.D = InputApi.GetKeyCode("S");
+				m.Select = InputApi.GetKeyCode("A");
+				m.GenericKey1 = InputApi.GetKeyCode("D");
+				m.Start = InputApi.GetKeyCode("M");
 			} else if(type == ControllerType.AtariJoystick) {
 				m.B = 0;
 				m.TurboA = InputApi.GetKeyCode("J");
@@ -205,6 +218,18 @@ namespace Mesen.Config
 				m.D = InputApi.GetKeyCode("3");
 				m.Select = 0;
 				m.Start = InputApi.GetKeyCode("F");
+			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
+				m.A = InputApi.GetKeyCode("A");
+				m.B = InputApi.GetKeyCode("S");
+				m.X = InputApi.GetKeyCode("Q");
+				m.Y = InputApi.GetKeyCode("W");
+				m.L = InputApi.GetKeyCode("1");
+				m.R = InputApi.GetKeyCode("3");
+				m.U = InputApi.GetKeyCode("Up Arrow");
+				m.D = InputApi.GetKeyCode("Down Arrow");
+				m.Select = InputApi.GetKeyCode("Left Arrow");
+				m.GenericKey1 = InputApi.GetKeyCode("Right Arrow");
+				m.Start = InputApi.GetKeyCode("F");
 			} else if(type == ControllerType.AtariJoystick) {
 				m.B = 0;
 				m.TurboA = InputApi.GetKeyCode("A");
@@ -287,6 +312,18 @@ namespace Mesen.Config
 				m.U = InputApi.GetKeyCode(prefix + "L2");
 				m.D = InputApi.GetKeyCode(prefix + "R2");
 				m.Select = 0;
+			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
+				//The left stick is KeyMapping U, D, Select and GenericKey1
+				m.A = InputApi.GetKeyCode(prefix + "A");
+				m.B = InputApi.GetKeyCode(prefix + "B");
+				m.X = InputApi.GetKeyCode(prefix + "X");
+				m.Y = InputApi.GetKeyCode(prefix + "Y");
+				m.L = InputApi.GetKeyCode(prefix + "L2");
+				m.R = InputApi.GetKeyCode(prefix + "R2");
+				m.U = InputApi.GetKeyCode(prefix + "LT Up");
+				m.D = InputApi.GetKeyCode(prefix + "LT Down");
+				m.Select = InputApi.GetKeyCode(prefix + "LT Left");
+				m.GenericKey1 = InputApi.GetKeyCode(prefix + "LT Right");
 			} else if(type == ControllerType.AtariJoystick) {
 				m.A = InputApi.GetKeyCode(prefix + "A");
 				m.B = 0;
@@ -371,6 +408,17 @@ namespace Mesen.Config
 				m.U = InputApi.GetKeyCode(prefix + "But7");
 				m.D = InputApi.GetKeyCode(prefix + "But8");
 				m.Select = 0;
+			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
+				m.A = InputApi.GetKeyCode(prefix + "But2");
+				m.B = InputApi.GetKeyCode(prefix + "But3");
+				m.X = InputApi.GetKeyCode(prefix + "But1");
+				m.Y = InputApi.GetKeyCode(prefix + "But4");
+				m.L = InputApi.GetKeyCode(prefix + "But7");
+				m.R = InputApi.GetKeyCode(prefix + "But8");
+				m.U = InputApi.GetKeyCode(prefix + "Y+");
+				m.D = InputApi.GetKeyCode(prefix + "Y-");
+				m.Select = InputApi.GetKeyCode(prefix + "X-");
+				m.GenericKey1 = InputApi.GetKeyCode(prefix + "X+");
 			} else if(type == ControllerType.AtariJoystick) {
 				m.A = InputApi.GetKeyCode(prefix + "But2");
 				m.B = 0;

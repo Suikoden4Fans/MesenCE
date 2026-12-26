@@ -32,6 +32,7 @@ optional<InternalCheatCode> CheatManager::TryConvertCode(CheatCode code)
 		case CheatType::LynxCustom: return ConvertFromLynxCustomCode(code.Code);
 		case CheatType::NdsActionReplay: return ConvertFromNdsActionReplay(code.Code);
 		case CheatType::SaturnActionReplay: return ConvertFromSaturnActionReplay(code.Code);
+		case CheatType::DreamcastCode: return ConvertFromDreamcastCode(code.Code);
 		case CheatType::MdGameGenie:
 		case CheatType::MdProActionReplay: {
 			vector<InternalCheatCode> codes = TryConvertCodes(code);
@@ -537,6 +538,26 @@ optional<InternalCheatCode> CheatManager::ConvertFromSaturnActionReplay(string c
 	cheat.Type = CheatType::SaturnActionReplay;
 	cheat.Cpu = CpuType::SaturnMaster;
 	cheat.Address = HexUtilities::FromHex(code.substr(1, 7));
+	cheat.IsRamCode = true;
+	return cheat;
+}
+
+//One line of a code: 16 digits, like the decoded codes of the CodeBreaker and the GameShark. DreamcastConsole gives them all to the
+//emulation core.
+//00aaaaaa 000000vv, 01aaaaaa 0000vvvv, 02aaaaaa vvvvvvvv: 1, 2 or 4 bytes in the work RAM
+//0Daaaaaa 000cvvvv: only use the next line when the 2 bytes are equal (c=0), different (1), less (2) or greater (3)
+//8Caaaaaa vvvvvvvv: an address like in the memory viewer. The value has the size that it needs (1, 2 or 4 bytes).
+optional<InternalCheatCode> CheatManager::ConvertFromDreamcastCode(string code)
+{
+	static regex _validator = regex("^(0[012D]|[08A]C)[a-f0-9]{14}$", std::regex_constants::icase);
+	if(!std::regex_match(code, _validator)) {
+		return std::nullopt;
+	}
+
+	InternalCheatCode cheat = {};
+	cheat.Type = CheatType::DreamcastCode;
+	cheat.Cpu = CpuType::DreamcastSh4;
+	cheat.Address = 0x0C000000 | HexUtilities::FromHex(code.substr(2, 6));
 	cheat.IsRamCode = true;
 	return cheat;
 }

@@ -1,0 +1,119 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="using:Mesen.ViewModels"
+	xmlns:c="using:Mesen.Controls"
+	xmlns:v="using:Mesen.Views"
+	xmlns:l="using:Mesen.Localization"
+	mc:Ignorable="d" d:DesignWidth="450" d:DesignHeight="350"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:DataType="vm:DreamcastConfigViewModel"
+	x:Class="Mesen.Views.DreamcastConfigView"
+>
+	<Design.DataContext>
+		<vm:DreamcastConfigViewModel />
+	</Design.DataContext>
+
+	<TabControl TabStripPlacement="Top" SelectedIndex="{Binding SelectedTab}">
+		<TabItem Header="{l:Translate tpgGeneral}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Disabled" Padding="0 0 2 0">
+				<StackPanel>
+					<Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
+						<TextBlock Text="{l:Translate lblDreamcastRegion}" />
+						<c:EnumComboBox SelectedItem="{Binding Config.Region}" Grid.Column="1" MinWidth="260" />
+						<TextBlock Grid.Row="1" Text="{l:Translate lblDreamcastLanguage}" />
+						<c:EnumComboBox SelectedItem="{Binding Config.Language}" Grid.Row="1" Grid.Column="1" MinWidth="260" />
+						<TextBlock Grid.Row="2" Text="{l:Translate lblDreamcastCable}" />
+						<c:EnumComboBox SelectedItem="{Binding Config.Cable}" Grid.Row="2" Grid.Column="1" MinWidth="260" />
+						<TextBlock Grid.Row="3" Text="{l:Translate lblDreamcastTvStandard}" />
+						<c:EnumComboBox SelectedItem="{Binding Config.TvStandard}" Grid.Row="3" Grid.Column="1" MinWidth="260" />
+					</Grid>
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblDreamcastPowerCycleNote}" />
+
+					<c:OptionSection Header="{l:Translate grpDreamcastBios}">
+						<TextBlock TextWrapping="Wrap" Text="{l:Translate lblDreamcastBiosNote}" />
+						<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="0 5 0 0">
+							<TextBlock Text="{l:Translate lblDreamcastBios}" />
+							<c:EnumComboBox SelectedItem="{Binding Config.Bios}" Grid.Column="1" MinWidth="260" HorizontalAlignment="Left" />
+							<TextBlock Grid.Row="1" Text="{l:Translate lblDreamcastBiosFile}" />
+							<c:FirmwareSelect Grid.Row="1" Grid.Column="1" FirmwareType="Dreamcast" />
+						</Grid>
+					</c:OptionSection>
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+
+		<TabItem Header="{l:Translate tpgInput}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Disabled" Padding="0 0 2 0">
+				<StackPanel>
+					<c:OptionSection Header="{l:Translate grpControllers}" Margin="0">
+						<Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" HorizontalAlignment="Left">
+							<TextBlock Grid.Row="0" Grid.Column="0" Text="{l:Translate lblController1}" />
+							<c:InputComboBox
+								Grid.Row="0" Grid.Column="1"
+								Port="0"
+								Config="{Binding Config.Port1}"
+								ControllerType="{Binding Config.Port1.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+
+							<TextBlock Grid.Row="1" Grid.Column="0" Text="{l:Translate lblController2}" />
+							<c:InputComboBox
+								Grid.Row="1" Grid.Column="1"
+								Port="1"
+								Config="{Binding Config.Port2}"
+								ControllerType="{Binding Config.Port2.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+
+							<TextBlock Grid.Row="2" Grid.Column="0" Text="{l:Translate lblController3}" />
+							<c:InputComboBox
+								Grid.Row="2" Grid.Column="1"
+								Port="2"
+								Config="{Binding Config.Port3}"
+								ControllerType="{Binding Config.Port3.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+
+							<TextBlock Grid.Row="3" Grid.Column="0" Text="{l:Translate lblController4}" />
+							<c:InputComboBox
+								Grid.Row="3" Grid.Column="1"
+								Port="3"
+								Config="{Binding Config.Port4}"
+								ControllerType="{Binding Config.Port4.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+						</Grid>
+						<CheckBox IsChecked="{Binding Config.Vibration}" Content="{l:Translate chkDreamcastVibration}" />
+						<CheckBox IsChecked="{Binding Config.ShowMemoryCardScreen}" Content="{l:Translate chkDreamcastShowMemoryCardScreen}" />
+					</c:OptionSection>
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblDreamcastInputNote}" />
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+
+		<TabItem Header="{l:Translate tpgVideo}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" Padding="0 0 2 0">
+				<StackPanel>
+					<v:VideoConfigOverrideView DataContext="{Binding Config.ConfigOverrides}" Header="{l:Translate lblDreamcastOverrides}" />
+					<c:OptionSection Header="{l:Translate lblMiscSettings}">
+						<Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto">
+							<TextBlock Text="{l:Translate lblDreamcastResolution}" />
+							<c:EnumComboBox SelectedItem="{Binding Config.Resolution}" Grid.Column="1" MinWidth="260" />
+							<TextBlock Grid.Row="1" Text="{l:Translate lblDreamcastTextureFiltering}" />
+							<c:EnumComboBox SelectedItem="{Binding Config.TextureFiltering}" Grid.Row="1" Grid.Column="1" MinWidth="260" />
+							<TextBlock Grid.Row="2" Text="{l:Translate lblDreamcastAnisotropicFiltering}" />
+							<c:EnumComboBox SelectedItem="{Binding Config.AnisotropicFiltering}" Grid.Row="2" Grid.Column="1" MinWidth="260" />
+						</Grid>
+						<CheckBox IsChecked="{Binding Config.Widescreen}" Content="{l:Translate chkDreamcastWidescreen}" />
+						<CheckBox IsChecked="{Binding Config.AccurateTransparency}" Content="{l:Translate chkDreamcastAccurateTransparency}" />
+						<CheckBox IsChecked="{Binding Config.AccuratePicture}" Content="{l:Translate chkDreamcastAccuratePicture}" />
+					</c:OptionSection>
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+	</TabControl>
+</UserControl>

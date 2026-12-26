@@ -26,7 +26,8 @@ enum class CheatType : uint8_t
 	AtariCustom,
 	LynxCustom,
 	NdsActionReplay,
-	SaturnActionReplay
+	SaturnActionReplay,
+	DreamcastCode
 };
 
 struct InternalCheatCode
@@ -83,6 +84,7 @@ private:
 	optional<InternalCheatCode> ConvertFromLynxCustomCode(string code);
 	optional<InternalCheatCode> ConvertFromNdsActionReplay(string code);
 	optional<InternalCheatCode> ConvertFromSaturnActionReplay(string code);
+	optional<InternalCheatCode> ConvertFromDreamcastCode(string code);
 
 	vector<InternalCheatCode> ConvertFromMdGameGenie(string code);
 	vector<InternalCheatCode> ConvertFromMdProActionReplay(string code);
@@ -101,6 +103,7 @@ private:
 			case CpuType::Lynx: return 8;
 			case CpuType::NdsArm9: return 16;
 			case CpuType::SaturnMaster: return 16;
+			case CpuType::DreamcastSh4: return 16;
 			default: throw std::runtime_error("unsupported cpu type");
 		}
 	}

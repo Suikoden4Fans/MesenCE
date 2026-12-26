@@ -50,6 +50,9 @@
 		<DataTemplate DataType="{x:Type vm:SaturnConfigViewModel}">
 			<v:SaturnConfigView />
 		</DataTemplate>
+		<DataTemplate DataType="{x:Type vm:DreamcastConfigViewModel}">
+			<v:DreamcastConfigView />
+		</DataTemplate>
 		<DataTemplate DataType="{x:Type vm:PceConfigViewModel}">
 			<v:PceConfigView />
 		</DataTemplate>
@@ -174,6 +177,14 @@
 					<StackPanel Orientation="Horizontal">
 						<Image Source="/Assets/SaturnIcon.png" Margin="0 0 10 0" />
 						<TextBlock VerticalAlignment="Center" Text="{l:Translate tabSaturn}" />
+					</StackPanel>
+				</TabItem.Header>
+			</TabItem>
+			<TabItem Content="{Binding Dreamcast}">
+				<TabItem.Header>
+					<StackPanel Orientation="Horizontal">
+						<Image Source="/Assets/DreamcastIcon.png" Margin="0 0 10 0" />
+						<TextBlock VerticalAlignment="Center" Text="{l:Translate tabDreamcast}" />
 					</StackPanel>
 				</TabItem.Header>
 			</TabItem>

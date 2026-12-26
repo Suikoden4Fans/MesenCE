@@ -45,7 +45,8 @@ enum class FirmwareType
 	SaturnJapan,
 	SaturnUsaEurope,
 	SaturnKof95,
-	SaturnUltraman
+	SaturnUltraman,
+	Dreamcast
 };
 
 struct MissingFirmwareMessage
@@ -413,6 +414,26 @@ public:
 
 		MessageManager::DisplayMessage("Error", "Could not find the Sega Saturn BIOS (" + filename + ")");
 		return false;
+	}
+
+	//Dreamcast BIOS (2 MiB): most games don't need it. path: empty when the file isn't there.
+	static bool FindDreamcastBios(Emulator* emu, string& path, bool isRequired)
+	{
+		constexpr const char* filename = "dc_boot.bin";
+		vector<uint8_t> bios;
+		uint32_t size = 0x200000;
+		bool isFound = AttemptLoadFirmware(bios, filename, size);
+		if(!isFound && isRequired) {
+			MissingFirmwareMessage msg(filename, FirmwareType::Dreamcast, size);
+			emu->GetNotificationManager()->SendNotification(ConsoleNotificationType::MissingFirmware, &msg);
+			isFound = AttemptLoadFirmware(bios, filename, size);
+			if(!isFound) {
+				MessageManager::DisplayMessage("Error", string("Could not find the Dreamcast BIOS (") + filename + ")");
+				return false;
+			}
+		}
+		path = isFound ? FolderUtilities::CombinePath(FolderUtilities::GetFirmwareFolder(), filename) : "";
+		return true;
 	}
 
 	//Two games have a part of their data in a cartridge (2 MiB)

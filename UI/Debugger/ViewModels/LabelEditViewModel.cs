@@ -51,7 +51,7 @@ namespace Mesen.Debugger.ViewModels
 				Label.MemoryType = (MemoryType)AvailableMemoryTypes[0];
 			}
 
-			Address = (UInt32)Label.MemoryType.GetBaseAddress() + Label.Address;
+			Address = Label.MemoryType.GetBaseAddress() + Label.Address;
 			AddDisposable(this.ObserveProp(nameof(Address), () => {
 				Label.Address = Label.MemoryType.GetPosition(Address);
 			}));

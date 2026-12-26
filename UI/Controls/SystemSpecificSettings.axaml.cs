@@ -65,6 +65,11 @@ namespace Mesen.Controls
 			NavigateTo(ConfigWindowTab.Saturn);
 		}
 
+		private void OnClickDreamcast(object sender, RoutedEventArgs e)
+		{
+			NavigateTo(ConfigWindowTab.Dreamcast);
+		}
+
 		private void OnClickPcEngine(object sender, RoutedEventArgs e)
 		{
 			NavigateTo(ConfigWindowTab.PcEngine);

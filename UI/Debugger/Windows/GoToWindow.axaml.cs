@@ -74,20 +74,27 @@ namespace Mesen.Debugger.Windows
 
 			if(int.TryParse(textValue, out int numericValue)) {
 				//numeric-only value, interpret as hex string (otherwise EvaluateExpression will parse it as a decimal string)
-				if(!long.TryParse(textValue, NumberStyles.HexNumber, null, out long parsedValue) || parsedValue < 0 || parsedValue > _maximum) {
-					return -1;
-				}
-				return (int)parsedValue;
+				return ParseAddress(textValue);
 			}
 
 			long value = DebugApi.EvaluateExpression(textValue, _cpuType, out EvalResultType resultType, false);
-			if(resultType != EvalResultType.Numeric || value < 0 || value > _maximum) {
-				if(!long.TryParse(textValue, NumberStyles.HexNumber, null, out long parsedValue) || parsedValue < 0 || parsedValue > _maximum) {
-					return -1;
-				}
-				return (int)parsedValue;
+			int address = resultType == EvalResultType.Numeric ? GetPosition(value) : -1;
+			return address >= 0 ? address : ParseAddress(textValue);
+		}
+
+		private int ParseAddress(string text)
+		{
+			return long.TryParse(text, NumberStyles.HexNumber, null, out long value) ? GetPosition(value) : -1;
+		}
+
+		//Returns -1 for an invalid address
+		private int GetPosition(long address)
+		{
+			if(address < 0 || address > UInt32.MaxValue) {
+				return -1;
 			}
-			return (int)value;
+			UInt32 position = _memType.GetPosition((UInt32)address);
+			return position <= _maximum ? (int)position : -1;
 		}
 
 		[DependsOn(nameof(Address))]

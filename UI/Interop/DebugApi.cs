@@ -127,6 +127,7 @@ namespace Mesen.Interop
 				CpuType.Lynx => GetPpuState<LynxMikeyState>(cpuType),
 				CpuType.NdsArm9 or CpuType.NdsArm7 => GetPpuState<NdsPpuState>(cpuType),
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => GetPpuState<SaturnPpuState>(cpuType),
+				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => GetPpuState<DreamcastPpuState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -154,6 +155,7 @@ namespace Mesen.Interop
 				CpuType.Lynx => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.NdsArm9 or CpuType.NdsArm7 => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
+				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -587,6 +589,8 @@ namespace Mesen.Interop
 				CpuType.NdsArm9 or CpuType.NdsArm7 => state is GbaCpuState,
 				CpuType.SaturnMaster or CpuType.SaturnSlave => state is M32xSh2State,
 				CpuType.SaturnM68k => state is MdM68kState,
+				CpuType.DreamcastSh4 => state is DreamcastSh4State,
+				CpuType.DreamcastArm7 => state is DreamcastArm7State,
 				_ => false
 			};
 		}
@@ -606,6 +610,7 @@ namespace Mesen.Interop
 				ConsoleType.Lynx => state is LynxMikeyState,
 				ConsoleType.Nds => state is NdsPpuState,
 				ConsoleType.Saturn => state is SaturnPpuState,
+				ConsoleType.Dreamcast => state is DreamcastPpuState,
 				_ => false
 			};
 		}
@@ -647,6 +652,8 @@ namespace Mesen.Interop
 		SaturnMasterMemory,
 		SaturnSlaveMemory,
 		SaturnM68kMemory,
+		DreamcastSh4Memory,
+		DreamcastArm7Memory,
 
 		SnesPrgRom,
 		SnesWorkRam,
@@ -787,6 +794,12 @@ namespace Mesen.Interop
 		SaturnBackupRam,
 		SaturnCartRam,
 		SaturnBootRom,
+
+		DreamcastWorkRam,
+		DreamcastVideoRam,
+		DreamcastSoundRam,
+		DreamcastBootRom,
+		DreamcastFlash,
 
 		None,
 	}
@@ -1736,7 +1749,9 @@ namespace Mesen.Interop
 		NdsArm7,
 		SaturnMaster,
 		SaturnSlave,
-		SaturnM68k
+		SaturnM68k,
+		DreamcastSh4,
+		DreamcastArm7
 	}
 
 	public enum StepType
