@@ -18,6 +18,11 @@ struct DisassemblerSource
 {
 	vector<DisassemblyInfo> Cache;
 	uint32_t Size = 0;
+
+	//Set when most of the code is in RAM: it can change without InvalidateCache() (e.g. save states), compare it with the memory
+	const uint8_t* Content = nullptr;
+
+	bool IsOutdated(uint32_t address);
 };
 
 class Disassembler
@@ -35,6 +40,7 @@ private:
 
 	void InitSource(MemoryType type);
 	DisassemblerSource& GetSource(MemoryType type);
+	DisassemblyInfo GetCachedInstruction(AddressInfo& info);
 
 	void GetLineData(DisassemblyResult& result, CpuType type, MemoryType memType, CodeLineData& data);
 	int32_t GetMatchingRow(vector<DisassemblyResult>& rows, uint32_t address, bool returnFirstRow);
@@ -52,7 +58,7 @@ public:
 	{
 		DisassemblyInfo disassemblyInfo;
 		if(info.Address >= 0) {
-			disassemblyInfo = GetSource(info.Type).Cache[info.Address];
+			disassemblyInfo = GetCachedInstruction(info);
 		}
 
 		if(!disassemblyInfo.IsInitialized()) {

@@ -9,6 +9,14 @@
 #include "AREngine.h"
 #include "NdsCore.h"
 
+//The moment when a save state was made
+enum class NdsStatePosition : uint32_t
+{
+	BetweenFrames,
+	BeforeArm9Instruction,
+	BeforeArm7Instruction
+};
+
 //Given to melonDS as its "userdata": the functions in NdsPlatform.cpp receive it
 struct NdsPlatformContext
 {
@@ -40,9 +48,21 @@ private:
 	bool _filterReads = false;
 	bool _filterWrites = false;
 
-	bool _hookInstructions = false;
+	bool _hookInstructions[2] = {};
 	bool _hookAccesses = false;
 	bool _hookModeChanged = false;
+
+	//melonDS's functions can't continue a frame after the debugger loads another state: they are left with this exception
+	struct FrameAborted
+	{
+	};
+
+	bool _frameRunning = false;
+	bool _abortFrame = false;
+	NdsStatePosition _position = NdsStatePosition::BetweenFrames;
+
+	//The first instruction after loading a state was already given to the host when the state was saved
+	NdsStatePosition _skippedInstruction = NdsStatePosition::BetweenFrames;
 
 	//One byte for each byte of memory (1 = frozen)
 	std::vector<uint8_t> _frozen[(int)NdsMemoryId::Count];
@@ -54,6 +74,10 @@ private:
 	static constexpr u32 MainRamMask = 0x3FFFFF;
 
 	__attribute__((always_inline)) static bool IsMainRam(u32 addr) { return (addr & 0xFF000000) == 0x02000000; }
+
+	//The DS's BIOS can't be read by its own functions after $1204 when it's before that address. The division function of the
+	//replacement BIOS is on both sides: it would never end.
+	bool IsOwnBiosAccess(u32 addr) { return addr < 0x4000 && ARM7.R[15] < 0x4000; }
 
 	//Accesses that aren't made by the instructions of the processor
 	bool IsDmaAccess(int cpu)
@@ -73,6 +97,9 @@ private:
 		} else if constexpr(sizeof(T) == 2) {
 			return cpu ? NDS::ARM7Read16(addr) : NDS::ARM9Read16(addr);
 		} else {
+			if(cpu && IsOwnBiosAccess(addr)) {
+				return *(u32*)&ARM7BIOS[addr & 0x3FFC];
+			}
 			return cpu ? NDS::ARM7Read32(addr) : NDS::ARM9Read32(addr);
 		}
 	}
@@ -99,7 +126,7 @@ private:
 
 		melonDS::ARM& arm = cpu ? (melonDS::ARM&)ARM7 : (melonDS::ARM&)ARM9;
 		bool isDma = IsDmaAccess(cpu);
-		if(!isDma && sizeof(T) > 1 && (addr == arm.R[15] || addr == arm.R[15] - sizeof(T))) {
+		if(!isDma && sizeof(T) > 1 && arm.R[15] - addr <= 4) {
 			//The processor loads its next instructions
 			return result;
 		}
@@ -150,11 +177,15 @@ private:
 		_hookModeChanged = true;
 	}
 
+	static NdsStatePosition GetPosition(NdsCpuId cpu) { return cpu == NdsCpuId::Arm7 ? NdsStatePosition::BeforeArm7Instruction : NdsStatePosition::BeforeArm9Instruction; }
+	bool IsSecondHalf(NdsCpuId cpu, uint32_t addr, uint32_t opCode);
+	void ProcessInstructionHook(int cpu);
+
 	void ApplyHookMode()
 	{
 		//melonDS calls the functions in NdsGdbStub.cpp before each instruction only in this mode, it's slower
 		_hookModeChanged = false;
-		if(_hookInstructions || !_frozenTcm.empty()) {
+		if(_hookInstructions[0] || _hookInstructions[1] || !_frozenTcm.empty()) {
 			SetGdbArgs(melonDS::GDBArgs());
 		} else {
 			SetGdbArgs(std::nullopt);
@@ -253,8 +284,10 @@ public:
 			return FilteredRead<u32>(1, addr);
 		} else if((addr & 0xFF800000) == 0x03800000) {
 			return *(u32*)&ARM7WRAM[addr & 0xFFFC];
+		} else if(IsMainRam(addr)) {
+			return *(u32*)&MainRAM[addr & (MainRamMask & ~3)];
 		}
-		return IsMainRam(addr) ? *(u32*)&MainRAM[addr & (MainRamMask & ~3)] : NDS::ARM7Read32(addr);
+		return IsOwnBiosAccess(addr) ? *(u32*)&ARM7BIOS[addr & 0x3FFC] : NDS::ARM7Read32(addr);
 	}
 
 	void ARM7Write8(u32 addr, u8 val) override
@@ -296,17 +329,25 @@ public:
 		for(FrozenTcmByte& entry : _frozenTcm) {
 			*entry.Target = entry.Value;
 		}
-		if(_hookInstructions) {
-			_host->ProcessInstruction((NdsCpuId)cpu);
+		if(_hookInstructions[cpu]) {
+			ProcessInstructionHook(cpu);
 		}
 	}
 
-	void StartFrame()
+	//Returns false when a state was loaded before the frame was complete
+	bool RunFrame();
+	bool IsFrameAborted() { return _abortFrame; }
+
+	melonDS::ARM& GetCpu(NdsCpuId cpu) { return cpu == NdsCpuId::Arm7 ? (melonDS::ARM&)ARM7 : (melonDS::ARM&)ARM9; }
+	NdsInstruction GetNextInstruction(NdsCpuId cpu);
+
+	bool WasInstructionProcessed(NdsCpuId cpu)
 	{
-		if(_hookModeChanged) {
-			ApplyHookMode();
-		}
+		NdsStatePosition position = GetPosition(cpu);
+		return _skippedInstruction == position || (_frameRunning && _position == position);
 	}
+
+	uint64_t GetCpuClock(NdsCpuId cpu) { return cpu == NdsCpuId::Arm7 ? ARM7Timestamp : ARM9Timestamp; }
 
 	uint64_t GetCurrentClock()
 	{
@@ -317,7 +358,10 @@ public:
 	NdsAddress GetAbsoluteAddress(int cpu, uint32_t addr);
 	int64_t GetRelativeAddress(int cpu, NdsAddress address);
 
-	void SetHooks(bool instructions, bool accesses);
+	//Value of a 32-bit register, without the effects that reading it has for the console. Returns false when it can't be read.
+	bool PeekRegister(int cpu, uint32_t addr, uint32_t& value);
+
+	void SetHooks(bool arm9Instructions, bool arm7Instructions, bool accesses);
 	void SetFrozen(NdsMemoryId id, uint32_t offset, uint32_t count, bool frozen);
 	void GetFrozen(NdsMemoryId id, uint32_t offset, uint32_t count, bool* out);
 	void DebugWrite(NdsMemoryId id, uint32_t offset, uint8_t value);
@@ -325,9 +369,10 @@ public:
 	//The values of the frozen bytes in the TCMs changed (save state loaded)
 	void RefreshFrozenTcm();
 
-	bool LoadState(uint8_t* data, uint32_t size);
+	NdsStatePosition GetStatePosition() { return _position; }
+	bool LoadState(uint8_t* data, uint32_t size, NdsStatePosition position);
 
-	//After loading a state: draws again what melonDS has already drawn for the next frame when a frame ends (the 3D
-	//picture and the sprites of the first line). It isn't in the state: the first picture would be wrong.
-	void DrawStartOfFrame(bool useRenderThread);
+	//After loading a state: draws again what melonDS has already drawn for the next lines (the 3D picture and the sprites
+	//of the next line). It isn't in the state: the first picture would be wrong.
+	void DrawNextLines(bool useRenderThread);
 };

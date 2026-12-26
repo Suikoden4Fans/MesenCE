@@ -19,6 +19,7 @@ PROGRAMS = {
 	"polygons": ("polygons9", "idle7", 0x03800000, b"####", 0x200),
 	"tiles": ("tiles9", "idle7", 0x03800000, b"####", 0x200),
 	"save": ("save9", "idle7", 0x03800000, b"XMST", 0x8000),
+	"debug": ("debug9", "debug7", 0x03800000, b"####", 0x200),
 }
 
 LINKER_SCRIPT = """SECTIONS {
@@ -39,7 +40,10 @@ def compile_program(source, cpu, address, start, folder):
 	with open(base + ".ld", "w") as f:
 		f.write(LINKER_SCRIPT % hex(address))
 	flags = ["-mcpu=" + cpu, "-marm", "-O2", "-ffreestanding", "-nostdlib", "-fno-builtin", "-Wall", "-Wno-array-bounds", "-Wno-misleading-indentation"]
-	subprocess.run(["arm-none-eabi-gcc", *flags, "-T", base + ".ld", os.path.join(SRC, start), os.path.join(SRC, source + ".c"), "-lgcc", "-o", base + ".elf"], check=True)
+	path = os.path.join(SRC, source + ".c")
+	if not os.path.exists(path):
+		path = os.path.join(SRC, source + ".s")
+	subprocess.run(["arm-none-eabi-gcc", *flags, "-T", base + ".ld", os.path.join(SRC, start), path, "-lgcc", "-o", base + ".elf"], check=True)
 	subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", base + ".elf", base + ".bin"], check=True)
 	with open(base + ".bin", "rb") as f:
 		return f.read()

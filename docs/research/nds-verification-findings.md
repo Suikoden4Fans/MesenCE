@@ -9,14 +9,15 @@ memory viewer, frozen memory, speed), and for what melonDS expects from the prog
 `mise run test:nds`:
 
 1. The files in `MelonDS/src` are the same as melonDS's (`MelonDS/vendor.py check`).
-2. Five programs written for this (`tests/NDS`) run for 60 frames with random input. The checksums of each picture, of 8
+2. Six programs written for this (`tests/NDS`) run for 60 frames with random input. The checksums of each picture, of 8
    memories after each frame and of the sound must be the recorded ones: normally, with the 3D pictures drawn by another
-   thread, with the debugger, and with garbage in newly allocated memory (N1).
+   thread, with the memory viewer, with the debugger, and with garbage in newly allocated memory (N1).
 3. `nds-check features`: the 12 buttons, touch positions (keys, mouse, both screen layouts), microphone, lid, Action Replay
-   codes, frozen bytes, memory viewer, saved data, files that can't be used, save states, and a game that runs in its own
-   thread while another thread pauses it, changes memory, saves, loads and rewinds. The same checks also ran with
-   AddressSanitizer.
-4. `savestate-roundtrip`: a state loaded in a new console gives the same complete state in each of the next frames.
+   codes, frozen bytes, memory viewer, saved data, files that can't be used, save states, the debugger (below), and a game that
+   runs in its own thread while another thread pauses it, changes memory, saves, loads and rewinds. The same checks also ran
+   with AddressSanitizer.
+4. `nds-check disassembly`: the text of 807 instructions (`tests/NDS/disassembly.txt`).
+5. `savestate-roundtrip`: a state loaded in a new console gives the same complete state in each of the next frames.
 
 The Windows build gives the same checksums as the Linux one (Clang on both; compared on 25 December 2026).
 
@@ -75,11 +76,51 @@ test program didn't use interrupts, and its cheats did nothing. `idle7.c` uses t
 - **Cause:** `WasapiSoundManager::InitializeAudio` went on with a null device after `GetDefaultAudioEndpoint` had failed.
 - **Fix:** it returns, and the emulator runs without sound.
 
+### N7. The ARM7's division function never ended with the replacement BIOS
+
+- **Reproduction:** the ARM7 program of `debug.nds` calls `SWI 9` (division): it stays in the BIOS for ever, and its loop
+  counter stays at 0.
+- **Cause:** like the DS, melonDS lets the ARM7 read the BIOS below `$1204` only from code that is itself below this address. In
+  the replacement BIOS, the division function is on both sides, and reads its own constants.
+- **Fix (in this project's code):** `NdsEngine::IsOwnBiosAccess`: the BIOS can read itself. Games still can't read it.
+- **Test:** `nds-check` (programs and debugger) with `debug.nds`.
+
+## The debugger
+
+melonDS can call a function before each instruction, for its connection with GDB. This project gives it an own version of these
+functions (`NdsGdbStub.cpp`), without changing melonDS's files. They are only used while a window needs them (debugger, trace
+logger, profiler, scripts with memory callbacks), for each processor. When both processors are always busy, a frame takes 5 ms
+normally, 10 ms with the memory viewer, 15 ms with the ARM9's debugger and 32 ms with both debuggers (2-core virtual machine).
+
+What is checked, and against what:
+
+- **Which memory an instruction uses** (`nds-check features ... instructions`): the engine doesn't tell when the ARM9 uses its
+  own memory (ITCM and DTCM), so this is predicted from the instruction, before it runs. 4 x 200,000 random instructions (ARM and
+  Thumb, both processors) run on the engine's processors: address, size, direction and number of the accesses must be the
+  predicted ones, and jumps must be the ones that the disassembler reports.
+- **Disassembler** (`NdsDisUtils`, ARMv5TE): compared once with GNU objdump on 173,127 ARM and 79,392 Thumb instructions with
+  random opcodes. Only opcodes that ARM leaves undefined and the names' style are different. 807 of them are checked by `test:nds`.
+- **Everything that the windows use** (`nds-check features ... debugger`, on `debug.nds`, which runs in its own thread like in the
+  application): steps into, over and out of ARM and Thumb functions, calls through registers, software interrupts and
+  interrupts, also between the two halves of a Thumb call; the call stack; breakpoints on instructions and on accesses to the
+  main RAM, the DTCM and registers, with conditions; steps by frame and by line; changed registers and next instructions, also
+  from ARM to Thumb; step back; the trace; the disassembly, also after the code in the RAM has changed; a Lua script with
+  callbacks for instructions and accesses of both processors.
+- **The values of the registers** (`$04000000`) are read without the effects that reading has for the console: the programs of
+  `nds-check` give the same pictures, RAM and sound when all the registers are read after each frame. Registers that games can
+  only write, the 3D engine's status and the FIFOs are shown as 0.
+- **Save states in the middle of a frame:** with the debugger, a state is saved between two instructions, not only at the end of a
+  frame. After loading it, both processors must run the same 180 instructions, and the memories must be the same after 3 frames.
+
 ## Judgment calls
 
 - melonDS's replacement BIOS is always used, with settings for language, name, color and birthday, so that no files of a real
   console are needed. A few programs that need the real BIOS don't work.
 - Only the interpreter is used, not the JIT compiler: the memory viewer and the debugger must see every access.
+- The debugger shows the two halves of a Thumb `BL`/`BLX` as one instruction.
+- The ARM9's BIOS is shown at `$0FFF0000` (`$FFFF0000` on the console): the debugger's tools use addresses of up to 28 bits.
+- The memory viewer only colors the code that a processor runs while a window that needs its instructions is open.
+- "Step back" keeps the states of the last 8 instructions (they are big): longer series of steps back take more time.
 - The access colors of the memory viewer cost time: a game runs at 50 to 80 % of its maximum speed while a debugger window is open.
 - The state contains 4 of the 16 MB of melonDS's main RAM: the rest only exists on the DSi.
 - The save file is written 60 frames after the game's last write to its save memory, not only when the game is closed.
@@ -91,5 +132,7 @@ test program didn't use interrupts, and its cheats did nothing. `idle7.c` uses t
 
 ## Not done
 
-- The complete debugger (breakpoints, step, disassembly, trace) for both processors.
+- The windows for tiles, tile maps, sprites, colors, events and registers.
+- An assembler (the GBA doesn't have one either).
+- Lua scripts can't change the value of an access to the ARM9's own memory (ITCM, DTCM) in a callback.
 - Wi-Fi, DSi, GBA cartridges in the second slot, the real BIOS and firmware.

@@ -28,6 +28,8 @@
 #include "Shared/BaseControlDevice.h"
 #include "Shared/Video/VideoDecoder.h"
 #include "NDS/NdsConsole.h"
+#include "Debugger/DisassemblyInfo.h"
+#include "Debugger/Breakpoint.h"
 #undef private
 #undef protected
 #include "NDS/Input/NdsController.h"
@@ -54,6 +56,8 @@
 #include "Utilities/VirtualFile.h"
 
 namespace fs = std::filesystem;
+
+#include "instructions.h"
 
 static constexpr uint32_t FrameCount = 60;
 
@@ -126,12 +130,14 @@ public:
 
 	uint8_t* GetMemory(MemoryType type) { return (uint8_t*)Emu.GetMemory(type).Memory; }
 	uint32_t Read32(uint32_t offset) { return *(uint32_t*)(GetMemory(MemoryType::NdsMainRam) + offset); }
+	void Write32(uint32_t offset, uint32_t value) { *(uint32_t*)(GetMemory(MemoryType::NdsMainRam) + offset) = value; }
 
-	Debugger* InitDebugger()
+	//The debugger is only called before the instructions of the processors whose windows are open
+	Debugger* InitDebugger(bool openArm9Window = true, bool openArm7Window = true)
 	{
 		Emu.InitDebugger();
-		Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::NdsArm9DebuggerEnabled, true);
-		Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::NdsArm7DebuggerEnabled, true);
+		Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::NdsArm9DebuggerEnabled, openArm9Window);
+		Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::NdsArm7DebuggerEnabled, openArm7Window);
 		return Emu.InternalGetDebugger();
 	}
 
@@ -207,7 +213,15 @@ struct ProgramResult
 	}
 };
 
-static bool RunProgram(fs::path path, ProgramResult& result, bool threaded3D, bool useDebugger)
+enum class DebuggerWindows
+{
+	None,
+	MemoryViewer,
+	Arm9Debugger,
+	BothDebuggers
+};
+
+static bool RunProgram(fs::path path, ProgramResult& result, bool threaded3D = false, DebuggerWindows windows = DebuggerWindows::None)
 {
 	//The programs start without saved data
 	fs::remove_all(FolderUtilities::GetSaveFolder());
@@ -218,8 +232,8 @@ static bool RunProgram(fs::path path, ProgramResult& result, bool threaded3D, bo
 	}
 	result.Rom = GetChecksum(ReadFile(path));
 
-	if(useDebugger) {
-		test.InitDebugger();
+	if(windows != DebuggerWindows::None) {
+		test.InitDebugger(windows >= DebuggerWindows::Arm9Debugger, windows == DebuggerWindows::BothDebuggers);
 	}
 
 	TestInput input;
@@ -238,6 +252,16 @@ static bool RunProgram(fs::path path, ProgramResult& result, bool threaded3D, bo
 
 		test.Console->RunFrame();
 
+		if(windows != DebuggerWindows::None) {
+			//The memory viewer also shows the registers: reading them must not change anything for the program
+			for(uint32_t addr = 0x04000000; addr < 0x04001080; addr++) {
+				test.Console->DebugRead(addr, CpuType::NdsArm9);
+				test.Console->DebugRead(addr | 0x100000, CpuType::NdsArm9);
+				test.Console->DebugRead(addr, CpuType::NdsArm7);
+				test.Console->DebugRead(addr | 0x100000, CpuType::NdsArm7);
+			}
+		}
+
 		vector<uint32_t> picture = test.GetPicture();
 		pictures.push_back(GetChecksum(picture));
 		for(MemoryType type : { MemoryType::NdsMainRam, MemoryType::NdsSharedWram, MemoryType::NdsArm7Wram, MemoryType::NdsItcm, MemoryType::NdsDtcm, MemoryType::NdsVideoRam, MemoryType::NdsPaletteRam, MemoryType::NdsSpriteRam }) {
@@ -253,7 +277,7 @@ static bool RunProgram(fs::path path, ProgramResult& result, bool threaded3D, bo
 
 	test.Emu.GetSoundMixer()->UnregisterAudioProvider(&sound);
 	test.Emu.UnregisterInputProvider(&input);
-	if(useDebugger) {
+	if(windows != DebuggerWindows::None) {
 		test.Emu.StopDebugger();
 	}
 	return true;
@@ -274,7 +298,7 @@ static int CheckPrograms(string folder, string listFile, bool record)
 		out << "# Program (tests/NDS/src), then the checksums (CRC32) of the file and of the pictures, the RAM and the sound of " << FrameCount << " frames\n";
 		for(const fs::path& path : files) {
 			ProgramResult result;
-			if(!RunProgram(path, result, false, false)) {
+			if(!RunProgram(path, result)) {
 				std::cerr << "could not load " << path << "\n";
 				return 1;
 			}
@@ -288,9 +312,15 @@ static int CheckPrograms(string folder, string listFile, bool record)
 	{
 		const char* Name;
 		bool Threaded3D;
-		bool UseDebugger;
+		DebuggerWindows Windows;
 	};
-	static constexpr Mode modes[] = { { "", false, false }, { " (3D pictures drawn by another thread)", true, false }, { " (with the debugger)", false, true } };
+	static constexpr Mode modes[] = {
+		{ "", false, DebuggerWindows::None },
+		{ " (3D pictures drawn by another thread)", true, DebuggerWindows::None },
+		{ " (with the memory viewer)", true, DebuggerWindows::MemoryViewer },
+		{ " (with the ARM9's debugger)", true, DebuggerWindows::Arm9Debugger },
+		{ " (with both debuggers)", true, DebuggerWindows::BothDebuggers }
+	};
 
 	int count = 0;
 	int failures = 0;
@@ -305,7 +335,7 @@ static int CheckPrograms(string folder, string listFile, bool record)
 		for(const Mode& mode : modes) {
 			ProgramResult result;
 			count++;
-			if(!RunProgram(fs::path(folder) / name, result, mode.Threaded3D, mode.UseDebugger)) {
+			if(!RunProgram(fs::path(folder) / name, result, mode.Threaded3D, mode.Windows)) {
 				std::cout << "FAIL " << name << mode.Name << ": not loaded\n";
 				failures++;
 			} else if(result.ToString() != line.substr(separator)) {
@@ -335,6 +365,8 @@ public:
 	void ResetKeyState() override {}
 	void SetDisabled(bool disabled) override {}
 };
+
+#include "debugger.h"
 
 class FeatureChecks final
 {
@@ -842,6 +874,25 @@ private:
 		return false;
 	}
 
+	void CheckInstructions()
+	{
+		InstructionChecker checker;
+		if(!checker.Init(ReadFile(_folder / "tiles.nds"))) {
+			Check("tiles.nds", false);
+			return;
+		}
+		Check("debugger: ARM9, 200000 random ARM instructions", checker.Run(NdsCpuId::Arm9, false, 200000) == 0);
+		Check("debugger: ARM9, 200000 random Thumb instructions", checker.Run(NdsCpuId::Arm9, true, 200000) == 0);
+		Check("debugger: ARM7, 200000 random ARM instructions", checker.Run(NdsCpuId::Arm7, false, 200000) == 0);
+		Check("debugger: ARM7, 200000 random Thumb instructions", checker.Run(NdsCpuId::Arm7, true, 200000) == 0);
+	}
+
+	void CheckDebugger()
+	{
+		DebuggerChecker checker([this](string name, bool passed) { Check(name, passed); });
+		checker.Run(_folder / "debug.nds");
+	}
+
 	void CheckRunningGame()
 	{
 		//Like the application: the game runs in its own thread, and the windows are used by another one
@@ -967,11 +1018,57 @@ public:
 		run("files", &FeatureChecks::CheckSavedData);
 		run("files", &FeatureChecks::CheckFiles);
 		run("states", &FeatureChecks::CheckSaveStates);
+		run("instructions", &FeatureChecks::CheckInstructions);
+		run("debugger", &FeatureChecks::CheckDebugger);
 		run("thread", &FeatureChecks::CheckRunningGame);
 		KeyManager::RegisterKeyManager(nullptr);
 		return _failures == 0 ? 0 : 1;
 	}
 };
+
+//Compares the text of the instructions in a list. --record: writes the current text in the list
+static int CheckDisassembly(string listFile, bool record)
+{
+	vector<string> lines;
+	{
+		std::ifstream list(listFile);
+		string line;
+		while(std::getline(list, line)) {
+			lines.push_back(line);
+		}
+	}
+
+	int count = 0;
+	int failures = 0;
+	for(string& line : lines) {
+		if(line.empty() || line[0] == '#') {
+			continue;
+		}
+
+		string mode;
+		uint32_t address, opCode;
+		std::istringstream stream(line);
+		stream >> mode >> std::hex >> address >> opCode;
+		string start = line.substr(0, (size_t)stream.tellg() + 1);
+		string text = start + InstructionChecker::Disassemble(opCode, mode == "T", address, CpuType::NdsArm9);
+		count++;
+		if(record) {
+			line = text;
+		} else if(text != line) {
+			std::cout << "FAIL " << text << ", expected " << line.substr(start.size()) << "\n";
+			failures++;
+		}
+	}
+
+	if(record) {
+		std::ofstream list(listFile);
+		for(string& line : lines) {
+			list << line << "\n";
+		}
+	}
+	std::cout << (count - failures) << "/" << count << (record ? " instructions recorded\n" : " instructions: text as expected\n");
+	return count > 0 && failures == 0 ? 0 : 1;
+}
 
 int main(int argc, char** argv)
 {
@@ -986,8 +1083,10 @@ int main(int argc, char** argv)
 		result = CheckPrograms(args[1], args[2], args.size() > 3 && args[3] == "--record");
 	} else if(args.size() >= 2 && args[0] == "features") {
 		result = FeatureChecks(args[1]).Run(vector<string>(args.begin() + 2, args.end()));
+	} else if(args.size() >= 2 && args[0] == "disassembly") {
+		result = CheckDisassembly(args[1], args.size() > 2 && args[2] == "--record");
 	} else {
-		std::cerr << "usage: nds-check programs DIR EXPECTED [--record] | nds-check features DIR [PART...]\n";
+		std::cerr << "usage: nds-check programs DIR EXPECTED [--record] | nds-check features DIR [PART...] | nds-check disassembly LIST [--record]\n";
 	}
 	fs::remove_all(home);
 	return result;

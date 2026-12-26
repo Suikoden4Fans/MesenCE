@@ -31,10 +31,12 @@ the test that keeps it fixed.
 ### New: Nintendo DS
 
 - The core of melonDS (exact copies of its files, in `MelonDS/`): both screens, touch screen with the mouse, sound, saves;
-  Action Replay cheats, save states, rewind, movies, memory viewer with freeze and unfreeze, memory search. No BIOS needed.
-- Checked with programs written for it, on Linux and Windows. Three problems of the engine that games would have shown are
-  avoided (white screens in the second game, states loaded just after the start, wrong first picture after loading):
-  [nds-verification-findings.md](docs/research/nds-verification-findings.md).
+  Action Replay cheats, save states, rewind, movies, Lua, memory viewer with freeze and unfreeze, memory search. No BIOS needed.
+- The debugger for both processors (ARM9 and ARM7): breakpoints, steps, step back, disassembly, call stack, trace logger,
+  profiler and watch.
+- Checked with programs written for it, on Linux and Windows. Four problems of the engine that games would have shown are
+  avoided (white screens in the second game, states loaded just after the start, wrong first picture after loading, the ARM7's
+  division function): [nds-verification-findings.md](docs/research/nds-verification-findings.md).
 
 ### New
 
@@ -45,6 +47,10 @@ the test that keeps it fixed.
 ### Fixed
 
 - Windows: MesenCE no longer crashes at the start on a PC without a sound device.
+- Mega Drive: the debugger windows of the Z80, of the Sega CD's 68000 and of the 32X's processors open (their pictures were
+  missing), and the trace logger shows the registers of all these processors
+  ([md-verification-findings.md](docs/research/md-verification-findings.md), C19).
+- The help of the script window lists the processors and memories of all the consoles.
 
 ## 2.2.1-fork.1 (2026-11-24)
 

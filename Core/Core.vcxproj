@@ -212,6 +212,7 @@
     <ClInclude Include="Lynx\LynxSuzy.h" />
     <ClInclude Include="Lynx\LynxTypes.h" />
     <ClInclude Include="NDS\Debugger\NdsDebugger.h" />
+    <ClInclude Include="NDS\Debugger\NdsDisUtils.h" />
     <ClInclude Include="NDS\Debugger\NdsTraceLogger.h" />
     <ClInclude Include="NDS\Input\NdsController.h" />
     <ClInclude Include="NDS\NdsConsole.h" />
@@ -1151,6 +1152,7 @@
     <ClCompile Include="Lynx\LynxSuzy.cpp" />
     <ClCompile Include="Debugger\ExpressionEvaluator.Nds.cpp" />
     <ClCompile Include="NDS\Debugger\NdsDebugger.cpp" />
+    <ClCompile Include="NDS\Debugger\NdsDisUtils.cpp" />
     <ClCompile Include="NDS\Debugger\NdsTraceLogger.cpp" />
     <ClCompile Include="NDS\NdsConsole.cpp" />
     <ClCompile Include="NDS\NdsControlManager.cpp" />

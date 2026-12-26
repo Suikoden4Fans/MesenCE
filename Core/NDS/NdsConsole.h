@@ -7,6 +7,7 @@
 
 class Emulator;
 class NdsControlManager;
+class NdsDebugger;
 
 //Nintendo DS. The console itself is emulated by melonDS (MelonDS folder)
 class NdsConsole final : public IConsole, public INdsCoreHost
@@ -24,6 +25,10 @@ private:
 	vector<int16_t> _audioBuffer;
 	vector<uint8_t> _stateData;
 
+	//The instructions that the ARM9 and the ARM7 are going to run (only up to date when the debugger needs them)
+	NdsInstruction _instructions[2] = {};
+	bool _instructionHooks[2] = {};
+
 	bool _threaded3D = false;
 	bool _powerOffMessageShown = false;
 	uint32_t _saveDelay = 0;
@@ -33,12 +38,17 @@ private:
 	void InitUserSettings(NdsUserSettings& settings);
 	void RegisterMemory(NdsMemoryId id, MemoryType type);
 
+	bool NeedInstructionHooks(CpuType cpuType);
 	void UpdateSettings();
 	void UpdateFrameBuffer();
 	void UpdateCheats();
+	void ProcessDebuggerEndOfFrame();
+	NdsDebugger* GetDebugger(NdsCpuId cpu);
 
 public:
 	static constexpr uint32_t ScanlineCount = 263;
+	static constexpr uint32_t ClocksPerDot = 6;
+	static constexpr uint32_t ClocksPerLine = NdsCore::ClocksPerFrame / ScanlineCount;
 
 	static vector<string> GetSupportedExtensions() { return { ".nds", ".srl", ".dsi", ".ids" }; }
 	static vector<string> GetSupportedSignatures() { return {}; }
@@ -52,6 +62,10 @@ public:
 	static MemoryType GetMemoryType(NdsMemoryId id);
 	static NdsMemoryId GetMemoryId(MemoryType type);
 	static NdsCpuId GetCpuId(CpuType type) { return type == CpuType::NdsArm7 ? NdsCpuId::Arm7 : NdsCpuId::Arm9; }
+
+	//The ARM9's BIOS is at $FFFF0000. The debugger's tools only support 28-bit addresses: it is shown at $0FFF0000, which is unused.
+	static uint32_t ToDebuggerAddress(uint32_t addr) { return addr >= 0xFFFF0000 ? (addr & 0x0FFFFFFF) : addr; }
+	static uint32_t FromDebuggerAddress(uint32_t addr) { return (addr & 0xFFFF0000) == 0x0FFF0000 ? (addr | 0xF0000000) : addr; }
 
 	LoadRomResult LoadRom(VirtualFile& romFile) override;
 
@@ -84,6 +98,14 @@ public:
 	void DebugWrite(MemoryType type, uint32_t offset, uint8_t value);
 
 	NdsCpuState GetCpuState(CpuType cpuType);
+	void SetCpuState(CpuType cpuType, NdsCpuState& state);
+	void SetProgramCounter(CpuType cpuType, uint32_t addr, bool thumb);
+	const NdsInstruction& GetInstruction(CpuType cpuType) { return _instructions[(int)GetCpuId(cpuType)]; }
+	void UpdateInstructions();
+
+	//Number of clocks since the start of the line
+	uint32_t GetLineClock() { return (uint32_t)(_core->GetClock() % ClocksPerLine); }
+
 	NdsState GetState();
 	void GetConsoleState(BaseState& state, ConsoleType consoleType) override;
 
@@ -92,7 +114,8 @@ public:
 	void Serialize(Serializer& s) override;
 
 	//Called by the engine
-	void ProcessInstruction(NdsCpuId cpu) override;
+	void ProcessInstruction(NdsCpuId cpu, const NdsInstruction& instruction) override;
+	void ProcessInterrupt(NdsCpuId cpu, uint32_t returnAddress, uint32_t address) override;
 	void ProcessRead(NdsCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size, bool isDma) override;
 	void ProcessWrite(NdsCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size, bool isDma) override;
 	void ProcessLogMessage(const char* message) override;

@@ -100,8 +100,9 @@ struct NdsUserSettings
 
 struct NdsRegisters
 {
-	uint32_t R[16]; //R15: address of the next instruction
+	uint32_t R[16]; //Of the current mode. R15: address of the next instruction
 	uint32_t Cpsr;
+	uint32_t UserR8ToR14[7]; //The other registers with the same numbers, in each mode
 	uint32_t FiqR8ToR14[7];
 	uint32_t FiqSpsr;
 	uint32_t SvcR13R14[2];
@@ -112,8 +113,16 @@ struct NdsRegisters
 	uint32_t IrqSpsr;
 	uint32_t UndR13R14[2];
 	uint32_t UndSpsr;
-	uint32_t OpCode; //The next instruction
 	bool Halted;
+};
+
+//The next instruction of a processor
+struct NdsInstruction
+{
+	uint32_t Address;
+	uint32_t OpCode; //Thumb: 16 bits, or the 2 halves of a BL/BLX instruction (the first half is in the lower 16 bits)
+	bool Thumb;
+	bool SecondHalf; //The first half of this BL/BLX instruction was already run
 };
 
 //What the engine calls. The functions of the debugger are only called after SetHooks()
@@ -122,8 +131,11 @@ class INdsCoreHost
 public:
 	virtual ~INdsCoreHost() = default;
 
-	//Before each instruction
-	virtual void ProcessInstruction(NdsCpuId cpu) = 0;
+	//Before each instruction. A state can be loaded there: the frame that was running is then replaced by the state's.
+	virtual void ProcessInstruction(NdsCpuId cpu, const NdsInstruction& instruction) = 0;
+
+	//Before the first instruction of an interrupt
+	virtual void ProcessInterrupt(NdsCpuId cpu, uint32_t returnAddress, uint32_t address) = 0;
 
 	//Accesses made by the processors, except to the ARM9's TCMs. isDma: by a DMA channel or the sound circuit.
 	//The value can be changed.
@@ -159,7 +171,13 @@ public:
 	void SetThreaded3D(bool enabled);
 
 	void SetInput(const NdsInput& input);
-	void RunFrame();
+
+	//Returns false when the debugger loaded a state (or changed the mode of a processor) while the frame was running: call it
+	//again to run the rest of the frame
+	bool RunFrame();
+
+	//True until RunFrame() returns, after loading a state while the frame was running
+	bool IsFrameAborted();
 
 	//False when the game has turned the console off
 	bool IsPoweredOn();
@@ -180,6 +198,9 @@ public:
 	uint64_t GetClock();
 	uint32_t GetScanline();
 
+	//The processor's own time: each instruction takes at least 1 clock (ARM9: 2 for each bus clock)
+	uint64_t GetCpuClock(NdsCpuId cpu);
+
 	uint8_t* GetMemory(NdsMemoryId id, uint32_t& size);
 
 	//Writes like the memory viewer: no register is touched, and the picture is updated
@@ -191,13 +212,26 @@ public:
 	//Address at which a processor sees some memory, or -1
 	int64_t GetRelativeAddress(NdsCpuId cpu, NdsAddress address);
 
-	NdsRegisters GetRegisters(NdsCpuId cpu);
+	//Byte of a register ($04000000), without the effects that reading it has for the console. 0 when it can't be read.
+	uint8_t PeekRegister(NdsCpuId cpu, uint32_t addr);
 
-	//Address and value of the instruction that will be run next
-	void GetNextInstruction(NdsCpuId cpu, uint32_t& pc, uint32_t& opCode, bool& thumb);
+	NdsRegisters GetRegisters(NdsCpuId cpu);
+	const uint32_t* GetRegisterValues(NdsCpuId cpu); //R0 to R14
+	uint32_t GetRegister(NdsCpuId cpu, int index) { return GetRegisterValues(cpu)[index]; }
+	uint32_t GetCpsr(NdsCpuId cpu);
+	bool IsHalted(NdsCpuId cpu);
+
+	//Changes R0 to R15 and the CPSR
+	void SetRegisters(NdsCpuId cpu, const NdsRegisters& regs);
+	void SetProgramCounter(NdsCpuId cpu, uint32_t addr, bool thumb);
+
+	NdsInstruction GetNextInstruction(NdsCpuId cpu);
+
+	//True when the host was already called for the next instruction of this processor
+	bool WasInstructionProcessed(NdsCpuId cpu);
 
 	//The debugger's functions are called for the instructions and/or for the memory accesses
-	void SetHooks(bool instructions, bool accesses);
+	void SetHooks(bool arm9Instructions, bool arm7Instructions, bool accesses);
 
 	//Frozen bytes keep their value, whatever the game writes
 	void SetFrozen(NdsMemoryId id, uint32_t offset, uint32_t count, bool frozen);
@@ -206,6 +240,8 @@ public:
 	//Action Replay codes: pairs of 32-bit values
 	void SetCheats(const std::vector<std::vector<uint32_t>>& codes);
 
+	//These can be called between two frames, or before an instruction (INdsCoreHost::ProcessInstruction). SetThreaded3D()
+	//must be off for the second case.
 	void SaveState(std::vector<uint8_t>& out);
 	bool LoadState(const uint8_t* data, uint32_t size);
 };

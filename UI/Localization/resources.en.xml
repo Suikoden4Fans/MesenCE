@@ -4010,6 +4010,7 @@ E
 			<Value ID="OpenMcdM68kDebugger">Sega CD Sub CPU Debugger</Value>
 			<Value ID="OpenM32xMasterDebugger">32X Master SH-2 Debugger</Value>
 			<Value ID="OpenM32xSlaveDebugger">32X Slave SH-2 Debugger</Value>
+			<Value ID="OpenNdsArm7Debugger">ARM7 Debugger</Value>
 			<Value ID="OpenSa1Debugger">SA-1 Debugger</Value>
 			<Value ID="OpenSt018Debugger">ST018 Debugger</Value>
 			<Value ID="OpenGsuDebugger">GSU Debugger</Value>

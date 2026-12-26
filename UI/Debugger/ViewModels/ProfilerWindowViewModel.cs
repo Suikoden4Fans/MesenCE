@@ -90,11 +90,15 @@ namespace Mesen.Debugger.ViewModels
 			DebugShortcutManager.RegisterActions(wnd, ViewMenuActions);
 
 			LabelManager.OnLabelUpdated += LabelManager_OnLabelUpdated;
+
+			//The DS's core only tells the debugger about each instruction when a window needs it
+			ConfigApi.SetDebuggerFlag(DebuggerFlags.NdsProcessorToolsEnabled, true);
 		}
 
 		protected override void DisposeView()
 		{
 			LabelManager.OnLabelUpdated -= LabelManager_OnLabelUpdated;
+			ConfigApi.SetDebuggerFlag(DebuggerFlags.NdsProcessorToolsEnabled, false);
 		}
 
 		private void LabelManager_OnLabelUpdated(object? sender, EventArgs e)

@@ -644,8 +644,12 @@ bin/lynx-check inputs bin/lynx
 bin/savestate-roundtrip bin/lynx
 '''
 
+[tasks."test:ui-assets"]
+description = "The pictures used by the UI's code exist (icons of the menus and of each debugger window)"
+run = "python3 -I tools/ui-check/check_assets.py"
+
 [tasks."test:nds"]
-description = "Nintendo DS (melonDS's core, unmodified): 5 programs (tests/NDS: buttons, touch screen, 3D, tiles, memory, save data) vs the recorded pictures, RAM and sound, also with a second thread, with the debugger and with garbage in new memory; then input, cheats, frozen memory, memory viewer, saves, save states and rewind"
+description = "Nintendo DS (melonDS's core, unmodified): 6 programs (tests/NDS: buttons, touch screen, 3D, tiles, memory, save data, calls) vs the recorded pictures, RAM and sound, also with a second thread, with the debugger and with garbage in new memory; then input, cheats, frozen memory, memory viewer, saves, save states, rewind and the debugger"
 depends = ["core"]
 run = '''
 #!/usr/bin/env bash
@@ -662,6 +666,7 @@ bin/nds-check programs bin/nds tests/NDS/expected.txt
 # New memory isn't always filled with zeros (Linux: glibc's MALLOC_PERTURB_, macOS: MallocPreScribble)
 MALLOC_PERTURB_=170 MallocPreScribble=1 bin/nds-check programs bin/nds tests/NDS/expected.txt
 bin/nds-check features bin/nds
+bin/nds-check disassembly tests/NDS/disassembly.txt
 bin/savestate-roundtrip bin/nds
 '''
 

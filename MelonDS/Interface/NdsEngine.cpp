@@ -16,6 +16,98 @@ void NdsEngine::operator delete(void* memory)
 	::operator delete(memory);
 }
 
+bool NdsEngine::RunFrame()
+{
+	if(_hookModeChanged) {
+		ApplyHookMode();
+	}
+	if(!_hookInstructions[_skippedInstruction == NdsStatePosition::BeforeArm7Instruction]) {
+		_skippedInstruction = NdsStatePosition::BetweenFrames;
+	}
+
+	bool completed = true;
+	_frameRunning = true;
+	try {
+		NDS::RunFrame();
+	} catch(FrameAborted&) {
+		completed = false;
+	}
+	_frameRunning = false;
+	_abortFrame = false;
+	if(completed) {
+		_position = NdsStatePosition::BetweenFrames;
+	}
+	return completed;
+}
+
+//The two halves of a BL (or BLX) instruction are separate instructions for the processor
+bool NdsEngine::IsSecondHalf(NdsCpuId cpu, uint32_t addr, uint32_t opCode)
+{
+	if((opCode & 0xE800) != 0xE800) {
+		return false;
+	}
+
+	NdsAddress firstHalf = GetAbsoluteAddress((int)cpu, addr - 2);
+	uint32_t size;
+	uint8_t* memory = GetMemoryPointer(firstHalf.Memory, size);
+	if(!memory || (uint32_t)firstHalf.Offset + 1 >= size) {
+		return false;
+	}
+
+	//The first half has put a part of the target's address in LR
+	uint32_t firstOpCode = memory[firstHalf.Offset] | (memory[firstHalf.Offset + 1] << 8);
+	return (firstOpCode & 0xF800) == 0xF000 && GetCpu(cpu).R[14] == addr + 2 + (uint32_t)((int32_t)(firstOpCode << 21) >> 9);
+}
+
+NdsInstruction NdsEngine::GetNextInstruction(NdsCpuId cpu)
+{
+	ARM& arm = GetCpu(cpu);
+	NdsInstruction instruction = {};
+	instruction.Thumb = (arm.CPSR & 0x20) != 0;
+	if(instruction.Thumb) {
+		instruction.Address = arm.R[15] - 2;
+		instruction.OpCode = arm.NextInstr[0] & 0xFFFF;
+		if((instruction.OpCode & 0xF800) == 0xF000) {
+			instruction.OpCode |= arm.NextInstr[1] << 16;
+		} else {
+			instruction.SecondHalf = IsSecondHalf(cpu, instruction.Address, instruction.OpCode);
+		}
+	} else {
+		instruction.Address = arm.R[15] - 4;
+		instruction.OpCode = arm.NextInstr[0];
+	}
+	return instruction;
+}
+
+void NdsEngine::ProcessInstructionHook(int cpu)
+{
+	NdsStatePosition position = GetPosition((NdsCpuId)cpu);
+	if(_skippedInstruction == position) {
+		_skippedInstruction = NdsStatePosition::BetweenFrames;
+		return;
+	}
+	_position = position;
+
+	ARM& arm = GetCpu((NdsCpuId)cpu);
+	NdsInstruction instruction = GetNextInstruction((NdsCpuId)cpu);
+	if(instruction.Address == arm.ExceptionBase + 0x18 && (arm.CPSR & 0x1F) == 0x12) {
+		_host->ProcessInterrupt((NdsCpuId)cpu, arm.R[14] - 4, instruction.Address);
+	}
+	_host->ProcessInstruction((NdsCpuId)cpu, instruction);
+
+	if(!_abortFrame && ((arm.CPSR & 0x20) != 0) != instruction.Thumb) {
+		//The debugger changed the type of instructions (ARM or Thumb). melonDS only looks at it before calling this function:
+		//leave its functions, and continue the frame from here.
+		_skippedInstruction = position;
+		CPUStop |= CPUStop_Wakeup;
+		_abortFrame = true;
+	}
+
+	if(_abortFrame) {
+		throw FrameAborted();
+	}
+}
+
 uint8_t* NdsEngine::GetMemoryPointer(NdsMemoryId id, uint32_t& size)
 {
 	switch(id) {
@@ -91,11 +183,10 @@ NdsAddress NdsEngine::GetAbsoluteAddress(int cpu, uint32_t addr)
 					default: {
 						uint32_t offset = addr & 0xFFFFF;
 						if(offset < 0xA4000) {
-							int bank = offset < 0x80000 ? (offset >> 17) : offset < 0x90000 ? 4 :
-								offset < 0x94000															 ? 5 :
-								offset < 0x98000															 ? 6 :
-								offset < 0xA0000															 ? 7 :
-																													8;
+							int bank = 8;
+							while((int32_t)offset < GPU.VRAM[bank] - GPU.VRAM_A) {
+								bank--;
+							}
 							if(GPU.VRAMMap_LCDC & (1 << bank)) {
 								return { (int32_t)offset, NdsMemoryId::VideoRam };
 							}
@@ -209,10 +300,124 @@ int64_t NdsEngine::GetRelativeAddress(int cpu, NdsAddress address)
 	}
 }
 
-void NdsEngine::SetHooks(bool instructions, bool accesses)
+bool NdsEngine::PeekRegister(int cpu, uint32_t addr, uint32_t& value)
 {
-	if(_hookInstructions != instructions || _hookAccesses != accesses) {
-		_hookInstructions = instructions;
+	switch(addr) {
+		case 0x04000100:
+		case 0x04000104:
+		case 0x04000108:
+		case 0x0400010C: {
+			//melonDS updates the counters when they are read
+			Timer& timer = Timers[cpu * 4 + ((addr >> 2) & 3)];
+			uint32_t counter = timer.Counter;
+			if((timer.Cnt & 0x84) == 0x80) {
+				uint64_t clock = cpu ? ARM7Timestamp : (ARM9Timestamp >> ARM9ClockShift);
+				counter += (uint32_t)(clock - TimerTimestamp[cpu]) << timer.CycleShift;
+			}
+			value = ((counter >> 10) & 0xFFFF) | (timer.Cnt << 16);
+			return true;
+		}
+
+		case 0x04000130: value = (KeyInput & 0xFFFF) | (KeyCnt[cpu] << 16); return true;
+
+		case 0x04000004:
+		case 0x040000B0:
+		case 0x040000B4:
+		case 0x040000B8:
+		case 0x040000BC:
+		case 0x040000C0:
+		case 0x040000C4:
+		case 0x040000C8:
+		case 0x040000CC:
+		case 0x040000D0:
+		case 0x040000D4:
+		case 0x040000D8:
+		case 0x040000DC:
+		case 0x04000180:
+		case 0x04000184:
+		case 0x040001A0:
+		case 0x040001A4:
+		case 0x04000208:
+		case 0x04000210:
+		case 0x04000214:
+		case 0x04000304: value = cpu ? NDS::ARM7IORead32(addr) : NDS::ARM9IORead32(addr); return true;
+
+		case 0x04000204:
+		case 0x04000300: value = cpu ? NDS::ARM7IORead16(addr) : NDS::ARM9IORead16(addr); return true;
+	}
+
+	if(cpu == 0) {
+		bool isSafe = false;
+		switch(addr) {
+			case 0x04000000:
+			case 0x04000008:
+			case 0x0400000C:
+			case 0x04000048:
+			case 0x04000050:
+			case 0x04000060:
+			case 0x04000064:
+			case 0x0400006C:
+			case 0x04001000:
+			case 0x04001008:
+			case 0x0400100C:
+			case 0x04001048:
+			case 0x04001050:
+			case 0x0400106C:
+			case 0x040000E0:
+			case 0x040000E4:
+			case 0x040000E8:
+			case 0x040000EC:
+			case 0x04000240:
+			case 0x04000244:
+			case 0x04000248:
+			case 0x04000280:
+			case 0x040002B0:
+			case 0x040002B4:
+			case 0x040002B8:
+			case 0x040002BC:
+			case 0x04000604: isSafe = true; break;
+
+			default:
+				//Division, results of the 3D engine's tests
+				isSafe = (addr >= 0x04000290 && addr < 0x040002B0) || (addr >= 0x04000620 && addr < 0x04000630) || (addr >= 0x04000680 && addr < 0x040006A4);
+				break;
+		}
+
+		if(isSafe) {
+			value = NDS::ARM9IORead32(addr);
+			return true;
+		}
+	} else {
+		switch(addr) {
+			case 0x04000240: value = GPU.VRAMSTAT | (WRAMCnt << 8); return true;
+
+			case 0x04000134:
+			case 0x04000138:
+			case 0x040001C0:
+			case 0x04000308:
+			case 0x04000500:
+			case 0x04000504:
+			case 0x04000508:
+			case 0x04000510:
+			case 0x04000518: value = NDS::ARM7IORead32(addr); return true;
+
+			default:
+				//Sound channels
+				if(addr >= 0x04000400 && addr < 0x04000500 && (addr & 0x0F) == 0) {
+					value = NDS::ARM7IORead32(addr);
+					return true;
+				}
+				break;
+		}
+	}
+	return false;
+}
+
+void NdsEngine::SetHooks(bool arm9Instructions, bool arm7Instructions, bool accesses)
+{
+	if(_hookInstructions[0] != arm9Instructions || _hookInstructions[1] != arm7Instructions || _hookAccesses != accesses) {
+		_hookInstructions[0] = arm9Instructions;
+		_hookInstructions[1] = arm7Instructions;
 		_hookAccesses = accesses;
 		UpdateFilters();
 	}
@@ -281,8 +486,12 @@ void NdsEngine::RefreshFrozenTcm()
 	}
 }
 
-bool NdsEngine::LoadState(uint8_t* data, uint32_t size)
+bool NdsEngine::LoadState(uint8_t* data, uint32_t size, NdsStatePosition position)
 {
+	_abortFrame = _frameRunning;
+	_position = position;
+	_skippedInstruction = position;
+
 	u8 previousMapping = WRAMCnt;
 
 	Savestate state(data, size, false);
@@ -299,24 +508,48 @@ bool NdsEngine::LoadState(uint8_t* data, uint32_t size)
 		MapSharedWRAM(mapping);
 
 		Savestate secondState(data, size, false);
-		return DoSavestate(&secondState) && !secondState.Error;
+		if(!DoSavestate(&secondState) || secondState.Error) {
+			return false;
+		}
+	}
+
+	//The processor that is running isn't in the state: melonDS uses its time for the next events (between 2 frames: the ARM7's)
+	CurCPU = position == NdsStatePosition::BeforeArm9Instruction ? 0 : 1;
+	if(position != NdsStatePosition::BetweenFrames) {
+		//Used by melonDS when the console was asleep: the frame is continued, instead of starting a new one
+		CPUStop |= CPUStop_Wakeup;
 	}
 	return true;
 }
 
-void NdsEngine::DrawStartOfFrame(bool useRenderThread)
+void NdsEngine::DrawNextLines(bool useRenderThread)
 {
 	melonDS::GPU3D& gpu3D = GPU.GPU3D;
-	u32 polygonCount = gpu3D.RenderNumPolygons;
-	if(useRenderThread) {
-		//Only update the textures here. The thread draws the polygons when it starts.
-		gpu3D.RenderNumPolygons = 0;
-	}
 	gpu3D.RenderFrameIdentical = false;
-	GPU.GetRenderer().Start3DRendering();
-	gpu3D.RenderNumPolygons = polygonCount;
+	if(_position == NdsStatePosition::BetweenFrames) {
+		u32 polygonCount = gpu3D.RenderNumPolygons;
+		if(useRenderThread) {
+			//Only update the textures here. The thread draws the polygons when it starts.
+			gpu3D.RenderNumPolygons = 0;
+		}
+		GPU.GetRenderer().Start3DRendering();
+		gpu3D.RenderNumPolygons = polygonCount;
+	} else {
+		//A part of the 3D picture is needed at once: draw it here. The second call says that the thread has nothing to draw.
+		GPU.GetRenderer().Start3DRendering();
+		gpu3D.RenderFrameIdentical = true;
+		GPU.GetRenderer().Start3DRendering();
+		gpu3D.RenderFrameIdentical = false;
+	}
 
-	GPU.GetRenderer().DrawSprites(0);
+	//The sprites are drawn at the end of the previous line. The last line of a frame is the 263rd.
+	u32 line = GPU.VCount + ((GPU.DispStat[0] & 0x02) ? 1 : 0);
+	if(line >= 263) {
+		line = 0;
+	}
+	if(line < 192) {
+		GPU.GetRenderer().DrawSprites(line);
+	}
 }
 
 void NdsEngine::DebugWrite(NdsMemoryId id, uint32_t offset, uint8_t value)

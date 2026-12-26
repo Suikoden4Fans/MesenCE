@@ -11,11 +11,13 @@ static constexpr uint32_t StateUnusedSize = MainRAMMaxSize - 0x400000;
 struct NdsStateHeader
 {
 	static constexpr uint32_t Magic = 0x3153444E; //NDS1
+	static constexpr uint32_t HasKeys = 0x80000000;
+	static constexpr uint32_t KeyMask = 0xFFFFFF;
 
 	uint32_t Id;
 	uint32_t Size;
 	uint32_t MicrophoneNoise;
-	uint32_t Reserved;
+	uint32_t Details; //Bits 0-3: position. Bits 4-27: pressed keys (melonDS doesn't store them) when bit 31 is set.
 };
 
 struct NdsCore::Impl
@@ -123,10 +125,14 @@ void NdsCore::SetInput(const NdsInput& input)
 	_impl->Context.BlowInMicrophone = input.Microphone;
 }
 
-void NdsCore::RunFrame()
+bool NdsCore::RunFrame()
 {
-	_impl->Engine->StartFrame();
-	_impl->Engine->RunFrame();
+	return _impl->Engine->RunFrame();
+}
+
+bool NdsCore::IsFrameAborted()
+{
+	return _impl->Engine->IsFrameAborted();
 }
 
 bool NdsCore::IsPoweredOn()
@@ -189,14 +195,22 @@ int64_t NdsCore::GetRelativeAddress(NdsCpuId cpu, NdsAddress address)
 	return _impl->Engine->GetRelativeAddress((int)cpu, address);
 }
 
+uint8_t NdsCore::PeekRegister(NdsCpuId cpu, uint32_t addr)
+{
+	uint32_t value = 0;
+	_impl->Engine->PeekRegister((int)cpu, addr & ~3, value);
+	return (uint8_t)(value >> ((addr & 3) * 8));
+}
+
 NdsRegisters NdsCore::GetRegisters(NdsCpuId cpu)
 {
-	ARM& arm = cpu == NdsCpuId::Arm9 ? (ARM&)_impl->Engine->ARM9 : (ARM&)_impl->Engine->ARM7;
+	ARM& arm = _impl->Engine->GetCpu(cpu);
 
 	NdsRegisters regs = {};
 	memcpy(regs.R, arm.R, sizeof(regs.R));
 	regs.R[15] -= (arm.CPSR & 0x20) ? 2 : 4;
 	regs.Cpsr = arm.CPSR;
+	memcpy(regs.UserR8ToR14, arm.R + 8, sizeof(regs.UserR8ToR14));
 	memcpy(regs.FiqR8ToR14, arm.R_FIQ, sizeof(regs.FiqR8ToR14));
 	regs.FiqSpsr = arm.R_FIQ[7];
 	memcpy(regs.SvcR13R14, arm.R_SVC, sizeof(regs.SvcR13R14));
@@ -207,22 +221,78 @@ NdsRegisters NdsCore::GetRegisters(NdsCpuId cpu)
 	regs.IrqSpsr = arm.R_IRQ[2];
 	memcpy(regs.UndR13R14, arm.R_UND, sizeof(regs.UndR13R14));
 	regs.UndSpsr = arm.R_UND[2];
-	regs.OpCode = (arm.CPSR & 0x20) ? (arm.NextInstr[0] & 0xFFFF) : arm.NextInstr[0];
 	regs.Halted = arm.Halted != 0;
+
+	//melonDS keeps the user mode's registers in place of the current mode's ones
+	switch(arm.CPSR & 0x1F) {
+		case 0x11: std::swap_ranges(regs.UserR8ToR14, regs.UserR8ToR14 + 7, regs.FiqR8ToR14); break;
+		case 0x12: std::swap_ranges(regs.UserR8ToR14 + 5, regs.UserR8ToR14 + 7, regs.IrqR13R14); break;
+		case 0x13: std::swap_ranges(regs.UserR8ToR14 + 5, regs.UserR8ToR14 + 7, regs.SvcR13R14); break;
+		case 0x17: std::swap_ranges(regs.UserR8ToR14 + 5, regs.UserR8ToR14 + 7, regs.AbtR13R14); break;
+		case 0x1B: std::swap_ranges(regs.UserR8ToR14 + 5, regs.UserR8ToR14 + 7, regs.UndR13R14); break;
+	}
 	return regs;
 }
 
-void NdsCore::GetNextInstruction(NdsCpuId cpu, uint32_t& pc, uint32_t& opCode, bool& thumb)
+const uint32_t* NdsCore::GetRegisterValues(NdsCpuId cpu)
 {
-	ARM& arm = cpu == NdsCpuId::Arm9 ? (ARM&)_impl->Engine->ARM9 : (ARM&)_impl->Engine->ARM7;
-	thumb = (arm.CPSR & 0x20) != 0;
-	pc = arm.R[15] - (thumb ? 2 : 4);
-	opCode = thumb ? (arm.NextInstr[0] & 0xFFFF) : arm.NextInstr[0];
+	return _impl->Engine->GetCpu(cpu).R;
 }
 
-void NdsCore::SetHooks(bool instructions, bool accesses)
+uint32_t NdsCore::GetCpsr(NdsCpuId cpu)
 {
-	_impl->Engine->SetHooks(instructions, accesses);
+	return _impl->Engine->GetCpu(cpu).CPSR;
+}
+
+bool NdsCore::IsHalted(NdsCpuId cpu)
+{
+	return _impl->Engine->GetCpu(cpu).Halted != 0;
+}
+
+void NdsCore::SetRegisters(NdsCpuId cpu, const NdsRegisters& regs)
+{
+	ARM& arm = _impl->Engine->GetCpu(cpu);
+	NdsInstruction next = _impl->Engine->GetNextInstruction(cpu);
+
+	bool thumb = (regs.Cpsr & 0x20) != 0;
+	uint32_t cpsr = (regs.Cpsr & ~0x20) | (next.Thumb ? 0x20 : 0);
+	uint32_t previousCpsr = arm.CPSR;
+	arm.CPSR = cpsr;
+	arm.UpdateMode(previousCpsr, cpsr);
+	memcpy(arm.R, regs.R, 15 * sizeof(uint32_t));
+
+	if(regs.R[15] != next.Address || thumb != next.Thumb) {
+		SetProgramCounter(cpu, regs.R[15], thumb);
+	}
+}
+
+void NdsCore::SetProgramCounter(NdsCpuId cpu, uint32_t addr, bool thumb)
+{
+	//This takes no time
+	ARM& arm = _impl->Engine->GetCpu(cpu);
+	int cycles = arm.Cycles;
+	arm.JumpTo((addr & ~1) | (thumb ? 1 : 0));
+	arm.Cycles = cycles;
+}
+
+uint64_t NdsCore::GetCpuClock(NdsCpuId cpu)
+{
+	return _impl->Engine->GetCpuClock(cpu);
+}
+
+bool NdsCore::WasInstructionProcessed(NdsCpuId cpu)
+{
+	return _impl->Engine->WasInstructionProcessed(cpu);
+}
+
+NdsInstruction NdsCore::GetNextInstruction(NdsCpuId cpu)
+{
+	return _impl->Engine->GetNextInstruction(cpu);
+}
+
+void NdsCore::SetHooks(bool arm9Instructions, bool arm7Instructions, bool accesses)
+{
+	_impl->Engine->SetHooks(arm9Instructions, arm7Instructions, accesses);
 }
 
 void NdsCore::SetFrozen(NdsMemoryId id, uint32_t offset, uint32_t count, bool frozen)
@@ -270,7 +340,8 @@ void NdsCore::SaveState(std::vector<uint8_t>& out)
 		buffer.resize(buffer.size() * 2);
 	}
 
-	NdsStateHeader header = { NdsStateHeader::Magic, length, _impl->Context.MicrophoneNoise, 0 };
+	uint32_t details = (uint32_t)_impl->Engine->GetStatePosition() | ((_impl->Engine->KeyInput & NdsStateHeader::KeyMask) << 4) | NdsStateHeader::HasKeys;
+	NdsStateHeader header = { NdsStateHeader::Magic, length, _impl->Context.MicrophoneNoise, details };
 	uint32_t remaining = length - StateUnusedStart - StateUnusedSize;
 	out.resize(sizeof(header) + StateUnusedStart + remaining);
 	memcpy(out.data(), &header, sizeof(header));
@@ -287,7 +358,8 @@ bool NdsCore::LoadState(const uint8_t* data, uint32_t size)
 	memcpy(&header, data, sizeof(header));
 
 	uint32_t remaining = size - sizeof(header) - StateUnusedStart;
-	if(header.Id != NdsStateHeader::Magic || header.Size != StateUnusedStart + StateUnusedSize + remaining) {
+	NdsStatePosition position = (NdsStatePosition)(header.Details & 0x0F);
+	if(header.Id != NdsStateHeader::Magic || header.Size != StateUnusedStart + StateUnusedSize + remaining || position > NdsStatePosition::BeforeArm7Instruction) {
 		return false;
 	}
 
@@ -302,13 +374,16 @@ bool NdsCore::LoadState(const uint8_t* data, uint32_t size)
 	//The thread that draws the 3D pictures must not run while its data changes
 	NdsEngine& engine = *_impl->Engine;
 	SetRenderThread(engine, false);
-	bool success = engine.LoadState(buffer.data(), header.Size);
-	engine.DrawStartOfFrame(_impl->Threaded3D);
+	bool success = engine.LoadState(buffer.data(), header.Size, position);
+	engine.DrawNextLines(_impl->Threaded3D);
 	SetRenderThread(engine, _impl->Threaded3D);
 	if(!success) {
 		return false;
 	}
 
+	if(header.Details & NdsStateHeader::HasKeys) {
+		engine.KeyInput = (header.Details >> 4) & NdsStateHeader::KeyMask;
+	}
 	_impl->Context.MicrophoneNoise = header.MicrophoneNoise;
 	_impl->Context.SaveMemoryWritten = false;
 	engine.RefreshFrozenTcm();

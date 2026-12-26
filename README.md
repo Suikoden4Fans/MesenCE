@@ -146,8 +146,9 @@ Games (`.nds`, also in `.zip`/`.7z`). No BIOS or firmware files are needed.
 - **Input:** the 12 buttons, the touch screen (left mouse button on the bottom screen), noise in the microphone, and closing the
   console.
 - **Screens:** one above the other, or side by side.
-- **Tools:** Action Replay cheats, save states, rewind, movies, the memory viewer (with freeze) and the memory search. The
-  complete debugger for both processors is not ready yet.
+- **Tools:** Action Replay cheats, save states, rewind, movies, Lua, and the debugger for both processors: breakpoints, steps
+  (also backwards), disassembly, call stack, trace logger, profiler, watch, memory viewer (with freeze) and memory search.
+  The windows for tiles, sprites, colors, events and registers don't work with the DS yet.
 - **Not supported:** Wi-Fi, games that only work on the DSi, GBA cartridges in the second slot.
 - **Settings:** Options → DS (keys, screens, and the language, color and birthday that games read from the console).
 

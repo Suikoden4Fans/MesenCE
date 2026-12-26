@@ -2019,3 +2019,15 @@ Mega Drive: 14 of 1,130 flagged, 6 reviewed.
 ### Results
 
 Mega Drive: 11 of 1,130 flagged, 8 reviewed. Sega CD 3 of 30, 32X 0 of 40.
+
+## C19: the debugger windows of the other processors didn't open (fixed) (2026-12-26)
+
+- **Reproduction:** on Windows, Debug → Z80 Debugger with any game: "The resource avares://Mesen/Assets/MdZ80Debugger.png
+  could not be found", and no window. The 68000 of the Sega CD and both SH-2s of the 32X have the same problem.
+- **Cause:** `DebuggerWindowViewModel` builds the name of the window's picture from the processor's type. The pictures of these
+  four processors didn't exist, and nothing checks that when the project is built.
+- **Fix:** the four pictures were added, also for the menu.
+- **Test:** `mise run test:ui-assets` (`tools/ui-check/check_assets.py`) looks for each picture that the UI's code uses. It finds
+  these four in the previous version.
+- The trace logger's default format didn't include the registers of the 68000, the Z80 and the SH-2s, although the core knows
+  them. Now it does, and the help of the custom format lists them (it stopped with an exception before).

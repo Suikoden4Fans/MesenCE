@@ -46,12 +46,40 @@ Disassembler::Disassembler(IConsole* console, Debugger* debugger)
 void Disassembler::InitSource(MemoryType type)
 {
 	uint32_t size = DebugUtilities::SupportsAccessInfo(type) ? _memoryDumper->GetMemorySize(type) : 0;
-	_sources[(int)type] = { vector<DisassemblyInfo>(size), size };
+	bool isNdsRam = type >= MemoryType::NdsMainRam && type <= MemoryType::NdsVideoRam;
+	_sources[(int)type] = { vector<DisassemblyInfo>(size), size, isNdsRam && size > 0 ? _memoryDumper->GetMemoryBuffer(type) : nullptr };
 }
 
 DisassemblerSource& Disassembler::GetSource(MemoryType type)
 {
 	return _sources[(int)type];
+}
+
+bool DisassemblerSource::IsOutdated(uint32_t address)
+{
+	DisassemblyInfo& disInfo = Cache[address];
+	if(!Content || !disInfo.IsInitialized()) {
+		return false;
+	}
+
+	const uint8_t* byteCode = disInfo.GetByteCode();
+	const uint8_t* content = Content + address;
+	for(uint32_t i = 0, size = std::min<uint32_t>(disInfo.GetOpSize(), Size - address); i < size; i++) {
+		if(byteCode[i] != content[i]) {
+			return true;
+		}
+	}
+	return false;
+}
+
+DisassemblyInfo Disassembler::GetCachedInstruction(AddressInfo& info)
+{
+	DisassemblerSource& src = GetSource(info.Type);
+	DisassemblyInfo disInfo = src.Cache[info.Address];
+	if(src.IsOutdated(info.Address)) {
+		disInfo.Reset();
+	}
+	return disInfo;
 }
 
 uint32_t Disassembler::BuildCache(AddressInfo& addrInfo, uint8_t cpuFlags, CpuType type)
@@ -62,7 +90,7 @@ uint32_t Disassembler::BuildCache(AddressInfo& addrInfo, uint8_t cpuFlags, CpuTy
 	int32_t address = addrInfo.Address;
 	do {
 		DisassemblyInfo& disInfo = src.Cache[address];
-		if(!disInfo.IsInitialized() || !disInfo.IsValid(cpuFlags)) {
+		if(!disInfo.IsInitialized() || !disInfo.IsValid(cpuFlags) || src.IsOutdated(address)) {
 			disInfo.Initialize(address, cpuFlags, type, addrInfo.Type, _memoryDumper);
 			for(int i = 1; i < disInfo.GetOpSize() && address + i < src.Cache.size(); i++) {
 				//Clear any instructions that start in the middle of this one
@@ -168,10 +196,11 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 	};
 
 	uint8_t cpuFlags[4] = {};
+	IDebugger* flagSource = cpuType == CpuType::NdsArm7 ? _debugger->GetCpuDebugger(cpuType) : _debugger->GetMainDebugger();
 	for(int i = 0; i < 4; i++) {
 		//Used by GBA to realign ARM code to 4 bytes when disassembly
 		//unidentified sections. (all 4 values are identical for other CPUs)
-		cpuFlags[i] = _debugger->GetMainDebugger()->GetCpuFlags(i);
+		cpuFlags[i] = flagSource->GetCpuFlags(i);
 	}
 
 	auto pushUnmappedBlock = [&]() {
@@ -197,7 +226,7 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 		}
 
 		DisassemblerSource& src = GetSource(addrInfo.Type);
-		DisassemblyInfo disassemblyInfo = src.Cache[addrInfo.Address];
+		DisassemblyInfo disassemblyInfo = GetCachedInstruction(addrInfo);
 		CodeDataLogger* cdl = _debugger->GetCdlManager()->GetCodeDataLogger(addrInfo.Type);
 		uint8_t opSize = 0;
 
@@ -380,8 +409,7 @@ void Disassembler::GetLineData(DisassemblyResult& row, CpuType type, MemoryType 
 			data.Flags |= LineFlags::VerifiedCode;
 			memcpy(data.Text, label.c_str(), std::min<int>((int)label.size() + 1, 1000));
 		} else {
-			DisassemblerSource& src = GetSource(row.Address.Type);
-			DisassemblyInfo disInfo = src.Cache[row.Address.Address];
+			DisassemblyInfo disInfo = GetCachedInstruction(row.Address);
 
 			//Always use Sa1 as the cpu type when disassembling Sa1 address space
 			CpuType lineCpuType = type != CpuType::Sa1 && disInfo.IsInitialized() ? disInfo.GetCpuType() : type;
@@ -580,13 +608,10 @@ void Disassembler::GetLineData(DisassemblyResult& row, CpuType type, MemoryType 
 					}
 
 					data.OpSize = disInfo.GetOpSize();
-
-					state.CPSR.Thumb = data.OpSize == 2;
 					state.Pipeline.Execute.Address = (uint32_t)row.CpuAddress;
-					state.R[15] = state.Pipeline.Execute.Address + (data.OpSize * 2);
 
 					data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &state, lineCpuType);
-					if(showMemoryValues && data.EffectiveAddress.ValueSize >= 0) {
+					if(showMemoryValues && data.EffectiveAddress.ValueSize > 0) {
 						data.Value = disInfo.GetMemoryValue(data.EffectiveAddress, _memoryDumper, memType);
 					}
 					break;

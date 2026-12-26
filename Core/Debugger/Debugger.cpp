@@ -1001,8 +1001,8 @@ void Debugger::SetCpuState(BaseState& srcState, CpuType cpuType)
 		case CpuType::MdZ80: memcpy(&dstState, &srcState, sizeof(MdZ80State)); break;
 		case CpuType::Atari: memcpy(&dstState, &srcState, sizeof(AtariCpuState)); break;
 		case CpuType::Lynx: memcpy(&dstState, &srcState, sizeof(LynxCpuState)); break;
-		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: memcpy(&dstState, &srcState, sizeof(NdsCpuState)); break;
+		case CpuType::NdsArm9: GetDebugger<CpuType::NdsArm9, NdsDebugger>()->SetCpuState((NdsCpuState&)srcState); break;
+		case CpuType::NdsArm7: GetDebugger<CpuType::NdsArm7, NdsDebugger>()->SetCpuState((NdsCpuState&)srcState); break;
 	}
 }
 

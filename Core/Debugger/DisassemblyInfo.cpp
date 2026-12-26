@@ -24,6 +24,8 @@
 #include "MD/Debugger/Sh2DisUtils.h"
 #include "Atari/Debugger/AtariDisUtils.h"
 #include "Lynx/Debugger/LynxDisUtils.h"
+#include "NDS/NdsTypes.h"
+#include "NDS/Debugger/NdsDisUtils.h"
 #include "Shared/EmuSettings.h"
 
 DisassemblyInfo::DisassemblyInfo()
@@ -93,7 +95,7 @@ void DisassemblyInfo::GetDisassembly(string& out, uint32_t memoryAddr, LabelMana
 		case CpuType::Atari: AtariDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 		case CpuType::Lynx: LynxDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: GbaDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
+		case CpuType::NdsArm7: NdsDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 
 		default:
 			throw std::runtime_error("GetDisassembly - Unsupported CPU type");
@@ -140,8 +142,10 @@ EffectiveAddressInfo DisassemblyInfo::GetEffectiveAddress(Debugger* debugger, vo
 		case CpuType::Lynx: return LynxDisUtils::GetEffectiveAddress(*this, *(LynxCpuState*)cpuState, debugger->GetMemoryDumper());
 
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7:
-			return {};
+		case CpuType::NdsArm7: {
+			NdsCpuState& state = *(NdsCpuState*)cpuState;
+			return NdsDisUtils::GetEffectiveAddress(GetFullOpCode<CpuType::NdsArm9>(), _flags, state.Pipeline.Execute.Address, state.R, state.CPSR.ToInt32(), cpuType);
+		}
 	}
 
 	throw std::runtime_error("GetEffectiveAddress - Unsupported CPU type");
@@ -239,7 +243,7 @@ uint8_t DisassemblyInfo::GetOpSize(uint32_t opCode, uint8_t flags, CpuType type,
 		case CpuType::Atari: return AtariDisUtils::GetOpSize(opCode);
 		case CpuType::Lynx: return LynxDisUtils::GetOpSize(opCode);
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: return GbaDisUtils::GetOpSize(opCode, flags);
+		case CpuType::NdsArm7: return NdsDisUtils::GetOpSize(opCode | (memoryDumper->GetMemoryValue(memType, cpuAddress + 1) << 8), flags);
 	}
 
 	throw std::runtime_error("GetOpSize - Unsupported CPU type");
@@ -269,7 +273,7 @@ bool DisassemblyInfo::IsJumpToSub()
 		case CpuType::Atari: return AtariDisUtils::IsJumpToSub(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsJumpToSub(GetOpCode());
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: return GbaDisUtils::IsJumpToSub(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::NdsArm7: return NdsDisUtils::IsJumpToSub(GetFullOpCode<CpuType::NdsArm9>(), _flags);
 	}
 
 	throw std::runtime_error("IsJumpToSub - Unsupported CPU type");
@@ -299,7 +303,7 @@ bool DisassemblyInfo::IsReturnInstruction()
 		case CpuType::Atari: return AtariDisUtils::IsReturnInstruction(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsReturnInstruction(GetOpCode());
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: return GbaDisUtils::IsReturnInstruction(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::NdsArm7: return NdsDisUtils::IsReturnInstruction(GetFullOpCode<CpuType::NdsArm9>(), _flags);
 	}
 
 	throw std::runtime_error("IsReturnInstruction - Unsupported CPU type");
@@ -345,7 +349,7 @@ bool DisassemblyInfo::IsUnconditionalJump()
 		case CpuType::Atari: return AtariDisUtils::IsUnconditionalJump(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsUnconditionalJump(GetOpCode());
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: return GbaDisUtils::IsUnconditionalJump(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::NdsArm7: return NdsDisUtils::IsUnconditionalJump(GetFullOpCode<CpuType::NdsArm9>(), _flags);
 	}
 
 	throw std::runtime_error("IsUnconditionalJump - Unsupported CPU type");
@@ -380,7 +384,7 @@ bool DisassemblyInfo::IsJump()
 		case CpuType::Atari: return AtariDisUtils::IsConditionalJump(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsConditionalJump(GetOpCode());
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: return GbaDisUtils::IsConditionalJump(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::NdsArm7: return NdsDisUtils::IsConditionalJump(GetFullOpCode<CpuType::NdsArm9>(), _flags);
 	}
 
 	throw std::runtime_error("IsJump - Unsupported CPU type");

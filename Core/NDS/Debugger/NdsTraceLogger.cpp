@@ -78,8 +78,6 @@ void NdsTraceLogger::GetTraceRow(string& output, NdsCpuState& cpuState, TraceLog
 
 void NdsTraceLogger::LogPpuState()
 {
-	NdsCore* core = _ndsConsole->GetCore();
-	constexpr uint32_t clocksPerLine = NdsCore::ClocksPerFrame / NdsConsole::ScanlineCount;
-	uint32_t cycle = (uint32_t)(core->GetClock() % clocksPerLine);
-	_ppuState[_currentPos] = { cycle, cycle, (int32_t)core->GetScanline(), _ndsConsole->GetFrameCount() };
+	uint32_t clock = _ndsConsole->GetLineClock();
+	_ppuState[_currentPos] = { clock / NdsConsole::ClocksPerDot, clock, (int32_t)_ndsConsole->GetCore()->GetScanline(), _ndsConsole->GetFrameCount() };
 }

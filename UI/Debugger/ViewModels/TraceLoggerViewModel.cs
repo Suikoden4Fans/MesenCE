@@ -520,7 +520,8 @@ namespace Mesen.Debugger.ViewModels
 		{
 			string format = "";
 			int alignValue = cpuType switch {
-				CpuType.Gba => 42,
+				CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 => 42,
+				CpuType.MdM68k or CpuType.McdM68k => 42,
 				CpuType.Ws => 36,
 				_ => 24
 			};
@@ -595,6 +596,7 @@ namespace Mesen.Debugger.ViewModels
 					break;
 
 				case CpuType.Sms:
+				case CpuType.MdZ80:
 					addTag(cfg.ShowRegisters, "A:[A,2h] B:[B,2h] C:[C,2h] D:[D,2h] E:[E,2h] ");
 					addTag(cfg.ShowStatusFlags, cfg.StatusFormat switch {
 						StatusFlagFormat.Hexadecimal => "F:[PS,h] ",
@@ -606,6 +608,8 @@ namespace Mesen.Debugger.ViewModels
 
 				case CpuType.St018:
 				case CpuType.Gba:
+				case CpuType.NdsArm9:
+				case CpuType.NdsArm7:
 					addTag(cfg.ShowRegisters, "R0:[R0,8h] R1:[R1,8h] R2:[R2,8h] R3:[R3,8h] R4:[R4,8h] R5:[R5,8h] R6:[R6,8h] R7:[R7,8h] R8:[R8,8h] R9:[R9,8h] R10:[R10,8h] R11:[R11,8h] R12:[R12,8h] R13:[R13,8h] R14:[R14,8h] R15:[R15,8h] ");
 					addTag(cfg.ShowStatusFlags, cfg.StatusFormat switch {
 						StatusFlagFormat.Hexadecimal => "CPSR:[CPSR,8h] ",
@@ -613,6 +617,26 @@ namespace Mesen.Debugger.ViewModels
 						StatusFlagFormat.Text or _ => "CPSR:[CPSR,7] "
 					});
 					addTag(cfg.ShowStatusFlags, "Mode: [Mode,3] ");
+					break;
+
+				case CpuType.MdM68k:
+				case CpuType.McdM68k:
+					addTag(cfg.ShowRegisters, "D0:[D0,8h] D1:[D1,8h] D2:[D2,8h] D3:[D3,8h] D4:[D4,8h] D5:[D5,8h] D6:[D6,8h] D7:[D7,8h] A0:[A0,8h] A1:[A1,8h] A2:[A2,8h] A3:[A3,8h] A4:[A4,8h] A5:[A5,8h] A6:[A6,8h] A7:[A7,8h] ");
+					addTag(cfg.ShowStatusFlags, cfg.StatusFormat switch {
+						StatusFlagFormat.Hexadecimal => "SR:[SR,4h] ",
+						StatusFlagFormat.CompactText => "SR:[PS] ",
+						StatusFlagFormat.Text or _ => "SR:[PS,5] "
+					});
+					break;
+
+				case CpuType.M32xMaster:
+				case CpuType.M32xSlave:
+					addTag(cfg.ShowRegisters, "R0:[R0,8h] R1:[R1,8h] R2:[R2,8h] R3:[R3,8h] R4:[R4,8h] R5:[R5,8h] R6:[R6,8h] R7:[R7,8h] R8:[R8,8h] R9:[R9,8h] R10:[R10,8h] R11:[R11,8h] R12:[R12,8h] R13:[R13,8h] R14:[R14,8h] R15:[R15,8h] ");
+					addTag(cfg.ShowStatusFlags, cfg.StatusFormat switch {
+						StatusFlagFormat.Hexadecimal => "SR:[SR,h] ",
+						StatusFlagFormat.CompactText => "SR:[PS] ",
+						StatusFlagFormat.Text or _ => "SR:[PS,4] "
+					});
 					break;
 
 				case CpuType.Ws:
@@ -675,9 +699,11 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Pce => new string[] { "A", "X", "Y", "P", "SP" },
 				CpuType.Atari => new string[] { "A", "X", "Y", "P", "SP" },
 				CpuType.Lynx => new string[] { "A", "X", "Y", "P", "SP" },
-				CpuType.Sms => new string[] { "A", "B", "C", "D", "E", "F", "H", "L", "IX", "IY", "A'", "B'", "C'", "D'", "E'", "F'", "H'", "L'", "I", "R", "PS", "SP" },
-				CpuType.Gba or CpuType.St018 => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "CPSR" },
+				CpuType.Sms or CpuType.MdZ80 => new string[] { "A", "B", "C", "D", "E", "F", "H", "L", "IX", "IY", "A'", "B'", "C'", "D'", "E'", "F'", "H'", "L'", "I", "R", "PS", "SP" },
+				CpuType.Gba or CpuType.St018 or CpuType.NdsArm9 or CpuType.NdsArm7 => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "CPSR" },
 				CpuType.Ws => new string[] { "AX", "BX", "CX", "DX", "CS", "IP", "SS", "SP", "BP", "DS", "ES", "SI", "DI", "F" },
+				CpuType.MdM68k or CpuType.McdM68k => new string[] { "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "PS", "SP", "SR" },
+				CpuType.M32xMaster or CpuType.M32xSlave => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "PS", "SP", "SR" },
 				_ => throw new Exception("unsupported cpu type")
 			};
 
@@ -733,7 +759,7 @@ namespace Mesen.Debugger.ViewModels
 		public LineProperties GetLineStyle(CodeLineData lineData, int lineIndex)
 		{
 			LineProperties props = lineData.CpuType switch {
-				CpuType.Spc => GetSecondaryCpuStyle(),
+				CpuType.Spc or CpuType.NdsArm7 => GetSecondaryCpuStyle(),
 				CpuType.NecDsp or CpuType.Sa1 or CpuType.Gsu or CpuType.Cx4 => GetCoprocessorStyle(),
 				CpuType.Gameboy => _consoleType == ConsoleType.Snes ? GetCoprocessorStyle() : GetMainCpuStyle(),
 				_ => GetMainCpuStyle(),

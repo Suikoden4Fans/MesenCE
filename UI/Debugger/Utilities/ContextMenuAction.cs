@@ -566,10 +566,16 @@ namespace Mesen.Debugger.Utilities
 
 		[IconFile("SpcDebugger")]
 		OpenSpcDebugger,
+		[IconFile("MdZ80Debugger")]
 		OpenMdZ80Debugger,
+		[IconFile("McdM68kDebugger")]
 		OpenMcdM68kDebugger,
+		[IconFile("M32xMasterDebugger")]
 		OpenM32xMasterDebugger,
+		[IconFile("M32xSlaveDebugger")]
 		OpenM32xSlaveDebugger,
+		[IconFile("NdsArm7Debugger")]
+		OpenNdsArm7Debugger,
 		[IconFile("Cx4Debugger")]
 		OpenCx4Debugger,
 		[IconFile("NecDspDebugger")]

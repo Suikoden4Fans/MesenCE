@@ -3222,6 +3222,9 @@
     <ClInclude Include="NDS\Debugger\NdsDebugger.h">
       <Filter>NDS\Debugger</Filter>
     </ClInclude>
+    <ClInclude Include="NDS\Debugger\NdsDisUtils.h">
+      <Filter>NDS\Debugger</Filter>
+    </ClInclude>
     <ClInclude Include="NDS\Debugger\NdsTraceLogger.h">
       <Filter>NDS\Debugger</Filter>
     </ClInclude>
@@ -3759,6 +3762,9 @@
       <Filter>Debugger</Filter>
     </ClCompile>
     <ClCompile Include="NDS\Debugger\NdsDebugger.cpp">
+      <Filter>NDS\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="NDS\Debugger\NdsDisUtils.cpp">
       <Filter>NDS\Debugger</Filter>
     </ClCompile>
     <ClCompile Include="NDS\Debugger\NdsTraceLogger.cpp">

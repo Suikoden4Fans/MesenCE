@@ -3,6 +3,10 @@
 #include "NDS/NdsConsole.h"
 #include "NDS/NdsControlManager.h"
 #include "NDS/NdsDefaultVideoFilter.h"
+#include "NDS/Debugger/NdsDebugger.h"
+#include "Debugger/Debugger.h"
+#include "Debugger/ITraceLogger.h"
+#include "Debugger/ScriptManager.h"
 #include "Shared/BatteryManager.h"
 #include "Shared/CheatManager.h"
 #include "Shared/Emulator.h"
@@ -190,22 +194,49 @@ void NdsConsole::Reset()
 	_emu->ReloadRom(true);
 }
 
-void NdsConsole::UpdateSettings()
+bool NdsConsole::NeedInstructionHooks(CpuType cpuType)
 {
-	NdsConfig& cfg = _emu->GetSettings()->GetNdsConfig();
-	if(_threaded3D != cfg.EnableThreaded3D) {
-		_threaded3D = cfg.EnableThreaded3D;
-		_core->SetThreaded3D(_threaded3D);
+	//Games are much slower when the debugger is called before each instruction: only do it for the tools that need it
+	Debugger* debugger = _emu->InternalGetDebugger();
+	if(!debugger) {
+		return false;
 	}
 
-	_core->SetHooks(false, _emu->IsDebugging());
+	EmuSettings* settings = _emu->GetSettings();
+	return (
+		settings->CheckDebuggerFlag(cpuType == CpuType::NdsArm9 ? DebuggerFlags::NdsArm9DebuggerEnabled : DebuggerFlags::NdsArm7DebuggerEnabled) ||
+		settings->CheckDebuggerFlag(DebuggerFlags::NdsProcessorToolsEnabled) ||
+		debugger->GetTraceLogger(cpuType)->IsEnabled() ||
+		debugger->GetScriptManager()->HasCpuMemoryCallbacks());
+}
+
+void NdsConsole::UpdateSettings()
+{
+	//The debugger always uses the main processor (ARM9) to stop between two instructions
+	_instructionHooks[1] = NeedInstructionHooks(CpuType::NdsArm7);
+	_instructionHooks[0] = NeedInstructionHooks(CpuType::NdsArm9) || _instructionHooks[1];
+	_core->SetHooks(_instructionHooks[0], _instructionHooks[1], _emu->IsDebugging());
+
+	//States can be saved in the middle of a frame with the debugger: the 3D picture must be complete then
+	bool threaded3D = _emu->GetSettings()->GetNdsConfig().EnableThreaded3D && !_instructionHooks[0];
+	if(_threaded3D != threaded3D) {
+		_threaded3D = threaded3D;
+		_core->SetThreaded3D(_threaded3D);
+	}
 }
 
 void NdsConsole::RunFrame()
 {
 	UpdateSettings();
-	_core->SetInput(_controlManager->GetInput());
-	_core->RunFrame();
+	_emu->ProcessEvent(EventType::StartFrame, CpuType::NdsArm9);
+
+	bool frameDone = false;
+	while(!frameDone) {
+		//When the debugger loads a state, the rest of the state's frame must be run, with its own input
+		_core->SetInput(_controlManager->GetInput());
+		frameDone = _core->RunFrame();
+	}
+
 	if(_core->WasInputRead()) {
 		_controlManager->SetInputReadFlag();
 	}
@@ -234,12 +265,26 @@ void NdsConsole::RunFrame()
 	bool rewinding = _emu->GetRewindManager()->IsRewinding();
 	_emu->GetVideoDecoder()->UpdateFrame(frame, rewinding, rewinding);
 
-	//The debugger's windows can stop the console here
-	_emu->ProcessHaltedCpu<CpuType::NdsArm9>();
+	ProcessDebuggerEndOfFrame();
 
 	_emu->ProcessEndOfFrame();
 	_controlManager->UpdateControlDevices();
 	_controlManager->UpdateInputState();
+}
+
+void NdsConsole::ProcessDebuggerEndOfFrame()
+{
+	//The debugger's windows can always stop the console here
+	if(_emu->InternalGetDebugger()) {
+		UpdateInstructions();
+		GetDebugger(NdsCpuId::Arm9)->ProcessEndOfFrame(_instructionHooks[0]);
+		GetDebugger(NdsCpuId::Arm7)->ProcessEndOfFrame(_instructionHooks[1]);
+	}
+}
+
+NdsDebugger* NdsConsole::GetDebugger(NdsCpuId cpu)
+{
+	return (NdsDebugger*)_emu->InternalGetDebugger()->GetCpuDebugger(cpu == NdsCpuId::Arm7 ? CpuType::NdsArm7 : CpuType::NdsArm9);
 }
 
 void NdsConsole::UpdateFrameBuffer()
@@ -346,7 +391,7 @@ PpuFrameInfo NdsConsole::GetPpuFrame()
 	frame.Width = _frameSize.Width;
 	frame.Height = _frameSize.Height;
 	frame.ScanlineCount = ScanlineCount;
-	frame.CycleCount = NdsCore::ClocksPerFrame / ScanlineCount;
+	frame.CycleCount = ClocksPerLine / ClocksPerDot;
 	frame.FrameBufferSize = frame.Width * frame.Height * sizeof(uint32_t);
 	frame.FrameBuffer = (uint8_t*)_frameBuffer;
 	return frame;
@@ -378,7 +423,7 @@ void NdsConsole::ProcessAudioPlayerAction(AudioPlayerActionParams p)
 
 AddressInfo NdsConsole::GetAbsoluteAddress(uint32_t relAddress, CpuType cpuType)
 {
-	NdsAddress addr = _core->GetAbsoluteAddress(GetCpuId(cpuType), relAddress);
+	NdsAddress addr = _core->GetAbsoluteAddress(GetCpuId(cpuType), FromDebuggerAddress(relAddress));
 	if(addr.Offset < 0) {
 		return { -1, MemoryType::None };
 	}
@@ -396,7 +441,7 @@ AddressInfo NdsConsole::GetRelativeAddress(AddressInfo& absAddress, CpuType cpuT
 	if(id != NdsMemoryId::None) {
 		int64_t addr = _core->GetRelativeAddress(GetCpuId(cpuType), { absAddress.Address, id });
 		if(addr >= 0) {
-			return { (int32_t)addr, cpuType == CpuType::NdsArm7 ? MemoryType::NdsArm7Memory : MemoryType::NdsArm9Memory };
+			return { (int32_t)ToDebuggerAddress((uint32_t)addr), cpuType == CpuType::NdsArm7 ? MemoryType::NdsArm7Memory : MemoryType::NdsArm9Memory };
 		}
 	}
 	return { -1, MemoryType::None };
@@ -404,13 +449,15 @@ AddressInfo NdsConsole::GetRelativeAddress(AddressInfo& absAddress, CpuType cpuT
 
 uint8_t NdsConsole::DebugRead(uint32_t addr, CpuType cpuType)
 {
-	NdsAddress target = _core->GetAbsoluteAddress(GetCpuId(cpuType), addr);
+	NdsAddress target = _core->GetAbsoluteAddress(GetCpuId(cpuType), FromDebuggerAddress(addr));
 	if(target.Offset >= 0) {
 		uint32_t size = 0;
 		uint8_t* memory = _core->GetMemory(target.Memory, size);
 		if((uint32_t)target.Offset < size) {
 			return memory[target.Offset];
 		}
+	} else if((addr >> 24) == 0x04) {
+		return _core->PeekRegister(GetCpuId(cpuType), addr);
 	}
 	return 0;
 }
@@ -438,13 +485,16 @@ NdsCpuState NdsConsole::GetCpuState(CpuType cpuType)
 {
 	NdsRegisters regs = _core->GetRegisters(GetCpuId(cpuType));
 
+	NdsInstruction instruction = _core->GetNextInstruction(GetCpuId(cpuType));
+
 	NdsCpuState state = {};
 	memcpy(state.R, regs.R, sizeof(state.R));
 	state.CPSR = GetCpuFlags(regs.Cpsr);
 	state.Stopped = regs.Halted;
-	state.Pipeline.Execute = { regs.R[15], regs.OpCode };
+	state.Pipeline.Execute = { ToDebuggerAddress(instruction.Address), instruction.OpCode };
 	state.CycleCount = _core->GetClock();
 
+	memcpy(state.UserRegs, regs.UserR8ToR14, sizeof(state.UserRegs));
 	memcpy(state.FiqRegs, regs.FiqR8ToR14, sizeof(state.FiqRegs));
 	memcpy(state.IrqRegs, regs.IrqR13R14, sizeof(state.IrqRegs));
 	memcpy(state.SupervisorRegs, regs.SvcR13R14, sizeof(state.SupervisorRegs));
@@ -458,6 +508,31 @@ NdsCpuState NdsConsole::GetCpuState(CpuType cpuType)
 	return state;
 }
 
+void NdsConsole::SetCpuState(CpuType cpuType, NdsCpuState& state)
+{
+	//Q flag: not in the debugger's state
+	uint32_t cpsr = (_core->GetRegisters(GetCpuId(cpuType)).Cpsr & 0x08000000) | state.CPSR.ToInt32();
+	NdsRegisters regs = {};
+	memcpy(regs.R, state.R, sizeof(regs.R));
+	regs.Cpsr = cpsr;
+	_core->SetRegisters(GetCpuId(cpuType), regs);
+	UpdateInstructions();
+}
+
+void NdsConsole::SetProgramCounter(CpuType cpuType, uint32_t addr, bool thumb)
+{
+	_core->SetProgramCounter(GetCpuId(cpuType), FromDebuggerAddress(addr), thumb);
+	UpdateInstructions();
+}
+
+void NdsConsole::UpdateInstructions()
+{
+	for(int i = 0; i < 2; i++) {
+		_instructions[i] = _core->GetNextInstruction((NdsCpuId)i);
+		_instructions[i].Address = ToDebuggerAddress(_instructions[i].Address);
+	}
+}
+
 NdsState NdsConsole::GetState()
 {
 	NdsState state = {};
@@ -465,6 +540,7 @@ NdsState NdsConsole::GetState()
 	state.Arm7 = GetCpuState(CpuType::NdsArm7);
 	state.Ppu.FrameCount = _frameCount;
 	state.Ppu.Scanline = _core->GetScanline();
+	state.Ppu.Cycle = GetLineClock() / ClocksPerDot;
 	return state;
 }
 
@@ -473,12 +549,27 @@ void NdsConsole::GetConsoleState(BaseState& state, ConsoleType consoleType)
 	(NdsState&)state = GetState();
 }
 
-void NdsConsole::ProcessInstruction(NdsCpuId cpu)
+void NdsConsole::ProcessInstruction(NdsCpuId cpu, const NdsInstruction& instruction)
 {
-	if(cpu == NdsCpuId::Arm9) {
+	_instructions[(int)cpu] = instruction;
+	_instructions[(int)cpu].Address = ToDebuggerAddress(instruction.Address);
+	if(instruction.SecondHalf) {
+		if(_emu->InternalGetDebugger()) {
+			GetDebugger(cpu)->ProcessSecondHalf();
+		}
+	} else if(cpu == NdsCpuId::Arm9) {
 		_emu->ProcessInstruction<CpuType::NdsArm9>();
 	} else {
 		_emu->ProcessInstruction<CpuType::NdsArm7>();
+	}
+}
+
+void NdsConsole::ProcessInterrupt(NdsCpuId cpu, uint32_t returnAddress, uint32_t address)
+{
+	if(cpu == NdsCpuId::Arm9) {
+		_emu->ProcessInterrupt<CpuType::NdsArm9>(ToDebuggerAddress(returnAddress), ToDebuggerAddress(address), false);
+	} else {
+		_emu->ProcessInterrupt<CpuType::NdsArm7>(returnAddress, address, false);
 	}
 }
 
@@ -506,7 +597,7 @@ void NdsConsole::ProcessRead(NdsCpuId cpu, uint32_t addr, uint32_t& value, uint8
 {
 	MemoryOperationType type = isDma ? MemoryOperationType::DmaRead : MemoryOperationType::Read;
 	if(cpu == NdsCpuId::Arm9) {
-		ProcessDebuggerRead<CpuType::NdsArm9>(_emu, addr, value, size, type);
+		ProcessDebuggerRead<CpuType::NdsArm9>(_emu, ToDebuggerAddress(addr), value, size, type);
 	} else {
 		ProcessDebuggerRead<CpuType::NdsArm7>(_emu, addr, value, size, type);
 	}
@@ -537,6 +628,24 @@ void NdsConsole::Serialize(Serializer& s)
 		NdsState state = GetState();
 		SVArray(state.Arm9.R, 16);
 		SVArray(state.Arm7.R, 16);
+		SV(state.Arm9.CPSR.Mode);
+		SV(state.Arm9.CPSR.Thumb);
+		SV(state.Arm9.CPSR.FiqDisable);
+		SV(state.Arm9.CPSR.IrqDisable);
+		SV(state.Arm9.CPSR.Overflow);
+		SV(state.Arm9.CPSR.Carry);
+		SV(state.Arm9.CPSR.Zero);
+		SV(state.Arm9.CPSR.Negative);
+		SV(state.Arm7.CPSR.Mode);
+		SV(state.Arm7.CPSR.Thumb);
+		SV(state.Arm7.CPSR.FiqDisable);
+		SV(state.Arm7.CPSR.IrqDisable);
+		SV(state.Arm7.CPSR.Overflow);
+		SV(state.Arm7.CPSR.Carry);
+		SV(state.Arm7.CPSR.Zero);
+		SV(state.Arm7.CPSR.Negative);
+		SV(state.Ppu.Scanline);
+		SV(state.Ppu.Cycle);
 		return;
 	}
 
@@ -553,7 +662,15 @@ void NdsConsole::Serialize(Serializer& s)
 	}
 	SVArray(_stateData.data(), (uint32_t)_stateData.size());
 
-	if(!s.IsSaving() && !_core->LoadState(_stateData.data(), (uint32_t)_stateData.size())) {
-		s.SetErrorFlag();
+	if(!s.IsSaving()) {
+		if(!_core->LoadState(_stateData.data(), (uint32_t)_stateData.size())) {
+			s.SetErrorFlag();
+		}
+
+		UpdateInstructions();
+		if(_emu->InternalGetDebugger()) {
+			GetDebugger(NdsCpuId::Arm9)->UpdatePreviousInstruction();
+			GetDebugger(NdsCpuId::Arm7)->UpdatePreviousInstruction();
+		}
 	}
 }

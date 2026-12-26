@@ -128,7 +128,7 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Nes => new NesStatusViewModel(),
 				CpuType.Pce => new PceStatusViewModel(),
 				CpuType.Sms => new SmsStatusViewModel(),
-				CpuType.Gba => new GbaStatusViewModel(),
+				CpuType.Gba => new GbaStatusViewModel(CpuType.Gba),
 				CpuType.Ws => new WsStatusViewModel(),
 				CpuType.MdM68k => new MdStatusViewModel(),
 				CpuType.MdZ80 => new SmsStatusViewModel(CpuType.MdZ80),
@@ -137,6 +137,7 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.M32xSlave => new Sh2StatusViewModel(CpuType.M32xSlave),
 				CpuType.Atari => new AtariStatusViewModel(),
 				CpuType.Lynx => new LynxStatusViewModel(),
+				CpuType.NdsArm9 or CpuType.NdsArm7 => new GbaStatusViewModel(CpuType),
 				_ => null
 			};
 

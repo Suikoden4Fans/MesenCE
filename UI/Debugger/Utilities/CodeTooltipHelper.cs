@@ -253,8 +253,8 @@ namespace Mesen.Debugger.Utilities
 				StackPanel mainPanel = new StackPanel() { Spacing = -4, Margin = new Avalonia.Thickness(0, -1, 0, 0) };
 				mainPanel.Children.Add(GetHexDecPanel(byteValue, "X2", monoFont, fontSize));
 				mainPanel.Children.Add(GetHexDecPanel(wordValue, "X4", monoFont, fontSize));
-				if(cpuType.GetConsoleType() == ConsoleType.Gba || cpuType.GetConsoleType() == ConsoleType.Snes) {
-					//Only show 32-bit values for GBA/SNES since these are the 2 systems that are most likely to be using 32-bit values in memory
+				if(cpuType.GetConsoleType() is ConsoleType.Gba or ConsoleType.Nds or ConsoleType.Snes) {
+					//Only show 32-bit values for GBA/DS/SNES since these are the systems that are most likely to be using 32-bit values in memory
 					mainPanel.Children.Add(GetHexDecPanel(dwordValue, "X8", monoFont, fontSize));
 				}
 

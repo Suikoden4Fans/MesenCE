@@ -34,18 +34,18 @@ namespace Mesen.Interop
 		public static bool HasTilemapViewer(this ConsoleType type)
 		{
 			//These consoles have no tile maps: games draw the objects line by line
-			return type != ConsoleType.Atari && type.HasDebugger();
+			return type != ConsoleType.Atari && type.HasPictureViewers();
 		}
 
 		public static bool HasSpriteViewer(this ConsoleType type)
 		{
 			//These consoles have no sprite tables
-			return type != ConsoleType.Atari && type != ConsoleType.Lynx && type.HasDebugger();
+			return type != ConsoleType.Atari && type != ConsoleType.Lynx && type.HasPictureViewers();
 		}
 
-		public static bool HasDebugger(this ConsoleType type)
+		public static bool HasPictureViewers(this ConsoleType type)
 		{
-			//Only the memory viewer and the memory search work with these consoles
+			//The windows that show the tiles, the colors, the registers and the events don't know these consoles yet
 			return type != ConsoleType.Nds;
 		}
 	}

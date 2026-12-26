@@ -38,6 +38,8 @@ namespace Mesen.Debugger.Labels
 				}
 			} else if(cpuTypes.Contains(CpuType.Lynx)) {
 				SetLynxDefaultLabels();
+			} else if(cpuTypes.Contains(CpuType.NdsArm9)) {
+				SetNdsDefaultLabels();
 			}
 		}
 
@@ -682,6 +684,196 @@ namespace Mesen.Debugger.Labels
 			addLabel(0x3A, 2, "WS_SCR_PAL_13_PORT", "Palette 13 (sprite palette 5).");
 			addLabel(0x3C, 2, "WS_SCR_PAL_14_PORT", "Palette 14 (sprite palette 6).");
 			addLabel(0x3E, 2, "WS_SCR_PAL_15_PORT", "Palette 15 (sprite palette 7).");
+		}
+
+		private static void SetNdsDefaultLabels()
+		{
+			Action<MemoryType, uint, uint, string, string> addLabel = (memType, addr, length, label, desc) => {
+				LabelManager.SetLabel(new CodeLabel() {
+					Address = 0x4000000 | addr,
+					Length = length,
+					MemoryType = memType,
+					Label = label,
+					Comment = desc
+				}, false);
+			};
+			Action<uint, uint, string, string> addArm9Label = (addr, length, label, desc) => addLabel(MemoryType.NdsArm9Memory, addr, length, label, desc);
+
+			//The names must be different for each processor
+			Action<uint, uint, string, string> addArm7Label = (addr, length, label, desc) => addLabel(MemoryType.NdsArm7Memory, addr, length, label, desc);
+
+			//Both 2D engines
+			foreach((uint start, string suffix, string engine) in new[] { (0x0000u, "", "Engine A"), (0x1000u, "_SUB", "Engine B") }) {
+				addArm9Label(start | 0x000, 4, "DISPCNT" + suffix, $"{engine}: Display Control");
+				for(uint i = 0; i < 4; i++) {
+					addArm9Label(start | (0x008 + i * 2), 2, $"BG{i}CNT{suffix}", $"{engine}: BG{i} Control");
+					addArm9Label(start | (0x010 + i * 4), 2, $"BG{i}HOFS{suffix}", $"{engine}: BG{i} X Scroll Offset");
+					addArm9Label(start | (0x012 + i * 4), 2, $"BG{i}VOFS{suffix}", $"{engine}: BG{i} Y Scroll Offset");
+				}
+				for(uint i = 2; i < 4; i++) {
+					uint bg = start | (i * 0x10);
+					addArm9Label(bg | 0x00, 2, $"BG{i}PA{suffix}", $"{engine}: BG{i} Rotation/Scaling A");
+					addArm9Label(bg | 0x02, 2, $"BG{i}PB{suffix}", $"{engine}: BG{i} Rotation/Scaling B");
+					addArm9Label(bg | 0x04, 2, $"BG{i}PC{suffix}", $"{engine}: BG{i} Rotation/Scaling C");
+					addArm9Label(bg | 0x06, 2, $"BG{i}PD{suffix}", $"{engine}: BG{i} Rotation/Scaling D");
+					addArm9Label(bg | 0x08, 4, $"BG{i}X{suffix}", $"{engine}: BG{i} Rotation/Scaling X Reference");
+					addArm9Label(bg | 0x0C, 4, $"BG{i}Y{suffix}", $"{engine}: BG{i} Rotation/Scaling Y Reference");
+				}
+				addArm9Label(start | 0x040, 2, "WIN0H" + suffix, $"{engine}: Window 0 X Range");
+				addArm9Label(start | 0x042, 2, "WIN1H" + suffix, $"{engine}: Window 1 X Range");
+				addArm9Label(start | 0x044, 2, "WIN0V" + suffix, $"{engine}: Window 0 Y Range");
+				addArm9Label(start | 0x046, 2, "WIN1V" + suffix, $"{engine}: Window 1 Y Range");
+				addArm9Label(start | 0x048, 2, "WININ" + suffix, $"{engine}: Inside of Windows 0 and 1");
+				addArm9Label(start | 0x04A, 2, "WINOUT" + suffix, $"{engine}: Outside of Windows and Object Window");
+				addArm9Label(start | 0x04C, 2, "MOSAIC" + suffix, $"{engine}: Mosaic Size");
+				addArm9Label(start | 0x050, 2, "BLDCNT" + suffix, $"{engine}: Color Special Effects");
+				addArm9Label(start | 0x052, 2, "BLDALPHA" + suffix, $"{engine}: Alpha Blending Coefficients");
+				addArm9Label(start | 0x054, 2, "BLDY" + suffix, $"{engine}: Brightness Coefficient");
+				addArm9Label(start | 0x06C, 2, "MASTER_BRIGHT" + suffix, $"{engine}: Master Brightness");
+			}
+
+			addArm9Label(0x060, 2, "DISP3DCNT", "3D Display Control");
+			addArm9Label(0x064, 4, "DISPCAPCNT", "Display Capture Control");
+			addArm9Label(0x068, 4, "DISP_MMEM_FIFO", "Main Memory Display FIFO");
+
+			//Registers of both processors
+			foreach((Action<uint, uint, string, string> add, string suffix) in new[] { (addArm9Label, ""), (addArm7Label, "_ARM7") }) {
+				add(0x004, 2, "DISPSTAT" + suffix, "Display Status and Interrupts");
+				add(0x006, 2, "VCOUNT" + suffix, "Current Line");
+				for(uint i = 0; i < 4; i++) {
+					add(0x0B0 + i * 12, 4, $"DMA{i}SAD{suffix}", $"DMA {i} Source Address");
+					add(0x0B4 + i * 12, 4, $"DMA{i}DAD{suffix}", $"DMA {i} Destination Address");
+					add(0x0B8 + i * 12, 4, $"DMA{i}CNT{suffix}", $"DMA {i} Word Count and Control");
+					add(0x100 + i * 4, 2, $"TM{i}CNT_L{suffix}", $"Timer {i} Counter/Reload");
+					add(0x102 + i * 4, 2, $"TM{i}CNT_H{suffix}", $"Timer {i} Control");
+				}
+				add(0x130, 2, "KEYINPUT" + suffix, "Key Status (0 = pressed)");
+				add(0x132, 2, "KEYCNT" + suffix, "Key Interrupt Control");
+				add(0x180, 2, "IPCSYNC" + suffix, "Communication Between the Processors: Synchronization");
+				add(0x184, 2, "IPCFIFOCNT" + suffix, "Communication Between the Processors: FIFO Control");
+				add(0x188, 4, "IPCFIFOSEND" + suffix, "Communication Between the Processors: Send");
+				add(0x1A0, 2, "AUXSPICNT" + suffix, "Save Memory (SPI) Control");
+				add(0x1A2, 2, "AUXSPIDATA" + suffix, "Save Memory (SPI) Data");
+				add(0x1A4, 4, "ROMCTRL" + suffix, "Game Card Control");
+				add(0x1A8, 8, "CARD_COMMAND" + suffix, "Game Card Command");
+				add(0x208, 4, "IME" + suffix, "Interrupt Master Enable");
+				add(0x210, 4, "IE" + suffix, "Interrupt Enable");
+				add(0x214, 4, "IF" + suffix, "Interrupt Flags (write 1 to clear)");
+				add(0x300, 1, "POSTFLG" + suffix, "Start Flag");
+				add(0x100000, 4, "IPCFIFORECV" + suffix, "Communication Between the Processors: Receive");
+				add(0x100010, 4, "CARD_DATA" + suffix, "Game Card Data");
+			}
+
+			//ARM9: memory control, division and square root
+			for(uint i = 0; i < 4; i++) {
+				addArm9Label(0x0E0 + i * 4, 4, $"DMA{i}FILL", $"DMA {i} Filling Data");
+			}
+			addArm9Label(0x204, 2, "EXMEMCNT", "External Memory Control");
+			addArm9Label(0x240, 1, "VRAMCNT_A", "VRAM Bank A Control");
+			addArm9Label(0x241, 1, "VRAMCNT_B", "VRAM Bank B Control");
+			addArm9Label(0x242, 1, "VRAMCNT_C", "VRAM Bank C Control");
+			addArm9Label(0x243, 1, "VRAMCNT_D", "VRAM Bank D Control");
+			addArm9Label(0x244, 1, "VRAMCNT_E", "VRAM Bank E Control");
+			addArm9Label(0x245, 1, "VRAMCNT_F", "VRAM Bank F Control");
+			addArm9Label(0x246, 1, "VRAMCNT_G", "VRAM Bank G Control");
+			addArm9Label(0x247, 1, "WRAMCNT", "Shared Work RAM Control");
+			addArm9Label(0x248, 1, "VRAMCNT_H", "VRAM Bank H Control");
+			addArm9Label(0x249, 1, "VRAMCNT_I", "VRAM Bank I Control");
+			addArm9Label(0x280, 2, "DIVCNT", "Division Control");
+			addArm9Label(0x290, 8, "DIV_NUMER", "Division Numerator");
+			addArm9Label(0x298, 8, "DIV_DENOM", "Division Denominator");
+			addArm9Label(0x2A0, 8, "DIV_RESULT", "Division Quotient");
+			addArm9Label(0x2A8, 8, "DIVREM_RESULT", "Division Remainder");
+			addArm9Label(0x2B0, 2, "SQRTCNT", "Square Root Control");
+			addArm9Label(0x2B4, 4, "SQRT_RESULT", "Square Root Result");
+			addArm9Label(0x2B8, 8, "SQRT_PARAM", "Square Root Parameter");
+			addArm9Label(0x304, 2, "POWCNT1", "Graphics Power Control");
+
+			//ARM9: 3D engine
+			addArm9Label(0x320, 1, "RDLINES_COUNT", "Rendered Line Count");
+			addArm9Label(0x330, 16, "EDGE_COLOR", "Edge Colors");
+			addArm9Label(0x340, 1, "ALPHA_TEST_REF", "Alpha Test Reference");
+			addArm9Label(0x350, 4, "CLEAR_COLOR", "Clear Color and Attributes");
+			addArm9Label(0x354, 2, "CLEAR_DEPTH", "Clear Depth");
+			addArm9Label(0x356, 2, "CLRIMAGE_OFFSET", "Rear Plane Bitmap Scroll Offsets");
+			addArm9Label(0x358, 4, "FOG_COLOR", "Fog Color");
+			addArm9Label(0x35C, 2, "FOG_OFFSET", "Fog Depth Offset");
+			addArm9Label(0x360, 32, "FOG_TABLE", "Fog Density Table");
+			addArm9Label(0x380, 64, "TOON_TABLE", "Toon Color Table");
+			addArm9Label(0x400, 64, "GXFIFO", "3D Commands (FIFO)");
+			addArm9Label(0x440, 4, "MTX_MODE", "3D Command: Set Matrix Mode");
+			addArm9Label(0x444, 4, "MTX_PUSH", "3D Command: Push Matrix");
+			addArm9Label(0x448, 4, "MTX_POP", "3D Command: Pop Matrix");
+			addArm9Label(0x44C, 4, "MTX_STORE", "3D Command: Store Matrix");
+			addArm9Label(0x450, 4, "MTX_RESTORE", "3D Command: Restore Matrix");
+			addArm9Label(0x454, 4, "MTX_IDENTITY", "3D Command: Load Unit Matrix");
+			addArm9Label(0x458, 4, "MTX_LOAD_4X4", "3D Command: Load 4x4 Matrix");
+			addArm9Label(0x45C, 4, "MTX_LOAD_4X3", "3D Command: Load 4x3 Matrix");
+			addArm9Label(0x460, 4, "MTX_MULT_4X4", "3D Command: Multiply by 4x4 Matrix");
+			addArm9Label(0x464, 4, "MTX_MULT_4X3", "3D Command: Multiply by 4x3 Matrix");
+			addArm9Label(0x468, 4, "MTX_MULT_3X3", "3D Command: Multiply by 3x3 Matrix");
+			addArm9Label(0x46C, 4, "MTX_SCALE", "3D Command: Multiply by Scale Matrix");
+			addArm9Label(0x470, 4, "MTX_TRANS", "3D Command: Multiply by Translation Matrix");
+			addArm9Label(0x480, 4, "COLOR", "3D Command: Vertex Color");
+			addArm9Label(0x484, 4, "NORMAL", "3D Command: Normal Vector");
+			addArm9Label(0x488, 4, "TEXCOORD", "3D Command: Texture Coordinates");
+			addArm9Label(0x48C, 4, "VTX_16", "3D Command: Vertex (16-bit)");
+			addArm9Label(0x490, 4, "VTX_10", "3D Command: Vertex (10-bit)");
+			addArm9Label(0x494, 4, "VTX_XY", "3D Command: Vertex X, Y");
+			addArm9Label(0x498, 4, "VTX_XZ", "3D Command: Vertex X, Z");
+			addArm9Label(0x49C, 4, "VTX_YZ", "3D Command: Vertex Y, Z");
+			addArm9Label(0x4A0, 4, "VTX_DIFF", "3D Command: Vertex (difference)");
+			addArm9Label(0x4A4, 4, "POLYGON_ATTR", "3D Command: Polygon Attributes");
+			addArm9Label(0x4A8, 4, "TEXIMAGE_PARAM", "3D Command: Texture Parameters");
+			addArm9Label(0x4AC, 4, "PLTT_BASE", "3D Command: Texture Palette Address");
+			addArm9Label(0x4C0, 4, "DIF_AMB", "3D Command: Diffuse/Ambient Reflection");
+			addArm9Label(0x4C4, 4, "SPE_EMI", "3D Command: Specular Reflection and Emission");
+			addArm9Label(0x4C8, 4, "LIGHT_VECTOR", "3D Command: Light Direction");
+			addArm9Label(0x4CC, 4, "LIGHT_COLOR", "3D Command: Light Color");
+			addArm9Label(0x4D0, 4, "SHININESS", "3D Command: Specular Reflection Table");
+			addArm9Label(0x500, 4, "BEGIN_VTXS", "3D Command: Start of Vertex List");
+			addArm9Label(0x504, 4, "END_VTXS", "3D Command: End of Vertex List");
+			addArm9Label(0x540, 4, "SWAP_BUFFERS", "3D Command: Swap the Rendering Engine's Buffers");
+			addArm9Label(0x580, 4, "VIEWPORT", "3D Command: Viewport");
+			addArm9Label(0x5C0, 4, "BOX_TEST", "3D Command: Box Culling Test");
+			addArm9Label(0x5C4, 4, "POS_TEST", "3D Command: Position Test");
+			addArm9Label(0x5C8, 4, "VEC_TEST", "3D Command: Vector Test");
+			addArm9Label(0x600, 4, "GXSTAT", "3D Engine Status");
+			addArm9Label(0x604, 4, "RAM_COUNT", "Polygon and Vertex Counts");
+			addArm9Label(0x610, 2, "DISP_1DOT_DEPTH", "1-Dot Polygon Display Depth");
+			addArm9Label(0x620, 16, "POS_RESULT", "Position Test Result");
+			addArm9Label(0x630, 6, "VEC_RESULT", "Vector Test Result");
+			addArm9Label(0x640, 64, "CLIPMTX_RESULT", "Clip Matrix");
+			addArm9Label(0x680, 36, "VECMTX_RESULT", "Directional Vector Matrix");
+
+			//ARM7
+			addArm7Label(0x134, 2, "RCNT", "Debug Port Control");
+			addArm7Label(0x136, 1, "EXTKEYIN", "Keys X, Y, Pen and Lid (0 = pressed)");
+			addArm7Label(0x138, 1, "RTC", "Clock");
+			addArm7Label(0x1C0, 2, "SPICNT", "Power Management, Firmware and Touch Screen (SPI) Control");
+			addArm7Label(0x1C2, 2, "SPIDATA", "Power Management, Firmware and Touch Screen (SPI) Data");
+			addArm7Label(0x204, 2, "EXMEMSTAT", "External Memory Status");
+			addArm7Label(0x206, 2, "WIFIWAITCNT", "Wi-Fi Wait Control");
+			addArm7Label(0x240, 1, "VRAMSTAT", "VRAM Banks of the ARM7");
+			addArm7Label(0x241, 1, "WRAMSTAT", "Shared Work RAM Status");
+			addArm7Label(0x301, 1, "HALTCNT", "Halt Control");
+			addArm7Label(0x304, 2, "POWCNT2", "Sound and Wi-Fi Power Control");
+			addArm7Label(0x308, 4, "BIOSPROT", "BIOS Protection Address");
+			for(uint i = 0; i < 16; i++) {
+				addArm7Label(0x400 + i * 16, 4, $"SOUND{i}CNT", $"Sound Channel {i} Control");
+				addArm7Label(0x404 + i * 16, 4, $"SOUND{i}SAD", $"Sound Channel {i} Source Address");
+				addArm7Label(0x408 + i * 16, 2, $"SOUND{i}TMR", $"Sound Channel {i} Timer");
+				addArm7Label(0x40A + i * 16, 2, $"SOUND{i}PNT", $"Sound Channel {i} Loop Start");
+				addArm7Label(0x40C + i * 16, 4, $"SOUND{i}LEN", $"Sound Channel {i} Length");
+			}
+			addArm7Label(0x500, 2, "SOUNDCNT", "Sound Control");
+			addArm7Label(0x504, 2, "SOUNDBIAS", "Sound Bias");
+			addArm7Label(0x508, 1, "SNDCAP0CNT", "Sound Capture 0 Control");
+			addArm7Label(0x509, 1, "SNDCAP1CNT", "Sound Capture 1 Control");
+			addArm7Label(0x510, 4, "SNDCAP0DAD", "Sound Capture 0 Destination Address");
+			addArm7Label(0x514, 2, "SNDCAP0LEN", "Sound Capture 0 Length");
+			addArm7Label(0x518, 4, "SNDCAP1DAD", "Sound Capture 1 Destination Address");
+			addArm7Label(0x51C, 2, "SNDCAP1LEN", "Sound Capture 1 Length");
 		}
 
 		private static void SetAtari2600DefaultLabels()

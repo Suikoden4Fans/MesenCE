@@ -578,6 +578,7 @@ namespace Mesen.Interop
 				case MemoryType.GbaVideoRam:
 				case MemoryType.GbaSpriteRam:
 				case MemoryType.GbaPaletteRam:
+				case MemoryType.NdsVideoRam:
 					return true;
 
 				default:

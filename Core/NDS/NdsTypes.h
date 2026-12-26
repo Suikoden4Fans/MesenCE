@@ -10,6 +10,7 @@ struct NdsPpuState : public BaseState
 {
 	uint32_t FrameCount;
 	uint32_t Scanline;
+	uint32_t Cycle;
 };
 
 struct NdsState

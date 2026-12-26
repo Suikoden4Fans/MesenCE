@@ -1374,4 +1374,5 @@ enum class DebuggerFlags
 	LynxDebuggerEnabled = (1 << 19),
 	NdsArm9DebuggerEnabled = (1 << 20),
 	NdsArm7DebuggerEnabled = (1 << 21),
+	NdsProcessorToolsEnabled = (1 << 22), //Another window needs to know each instruction (profiler, etc.)
 };

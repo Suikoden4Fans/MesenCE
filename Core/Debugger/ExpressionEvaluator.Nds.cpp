@@ -27,6 +27,7 @@ unordered_map<string, int64_t>& ExpressionEvaluator::GetNdsTokens()
 		{ "pc", EvalValues::R15 },
 		{ "cpsr", EvalValues::CPSR },
 		{ "scanline", EvalValues::PpuScanline },
+		{ "cycle", EvalValues::PpuCycle },
 		{ "frame", EvalValues::PpuFrameCount },
 	};
 
@@ -63,6 +64,7 @@ int64_t ExpressionEvaluator::GetNdsTokenValue(int64_t token, EvalResultType& res
 
 		case EvalValues::PpuFrameCount: return ppu().FrameCount;
 		case EvalValues::PpuScanline: return ppu().Scanline;
+		case EvalValues::PpuCycle: return ppu().Cycle;
 
 		default: return 0;
 	}

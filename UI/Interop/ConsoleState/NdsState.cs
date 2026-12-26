@@ -14,4 +14,5 @@ public struct NdsPpuState : BaseState
 {
 	public UInt32 FrameCount;
 	public UInt32 Scanline;
+	public UInt32 Cycle;
 }
