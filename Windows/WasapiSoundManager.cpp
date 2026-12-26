@@ -194,7 +194,9 @@ bool WasapiSoundManager::Initialize(uint32_t sampleRate, bool isStereo)
 	if(!device) {
 		hr = enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &device);
 		if(FAILED(hr)) {
+			//No sound device
 			LogError("IMMDeviceEnumerator::GetDefaultAudioEndpoint failed.", hr);
+			return false;
 		}
 	}
 
