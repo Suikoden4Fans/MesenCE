@@ -23,6 +23,13 @@ enum class SaturnMemoryId : uint8_t
 	Count
 };
 
+enum class SaturnCpuId : uint8_t
+{
+	Main, //SH-2
+	Second, //SH-2
+	Sound //68000
+};
+
 struct SaturnAddress
 {
 	int32_t Offset = -1;
@@ -184,6 +191,34 @@ struct SaturnFrame
 	}
 };
 
+struct SaturnSh2Registers
+{
+	uint32_t R[16] = {};
+	uint32_t PC = 0; //Address of the next instruction
+	uint32_t PR = 0;
+	uint32_t GBR = 0;
+	uint32_t VBR = 0;
+	uint32_t MACH = 0;
+	uint32_t MACL = 0;
+	uint32_t SR = 0;
+	uint16_t OpCode = 0; //Next instruction
+	bool Sleeping = false;
+	bool Off = false; //Games turn the second processor on
+};
+
+struct SaturnM68kRegisters
+{
+	uint32_t D[8] = {};
+	uint32_t A[8] = {};
+	uint32_t Usp = 0;
+	uint32_t Ssp = 0;
+	uint32_t PC = 0;
+	uint16_t SR = 0;
+	uint8_t IrqLevel = 0;
+	bool Stopped = false;
+	bool Halted = false;
+};
+
 //What the engine calls
 class ISaturnCoreHost
 {
@@ -193,6 +228,13 @@ public:
 	//The memories aren't at the same place anymore
 	virtual void ProcessMemoryMoved() = 0;
 	virtual void ProcessLogMessage(bool isError, const char* message) = 0;
+
+	//Debugger (see SetHooks). The addresses of the SH-2s only have 27 bits: those that select the use of the cache are removed.
+	//The accesses made by the DMA of the SCU are those of the main processor.
+	virtual void ProcessInstruction(SaturnCpuId cpu, uint32_t pc, uint16_t opCode) = 0;
+	virtual void ProcessInterrupt(SaturnCpuId cpu, uint32_t returnAddress, uint32_t address) = 0;
+	virtual void ProcessRead(SaturnCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size, bool isDma) = 0;
+	virtual void ProcessWrite(SaturnCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size, bool isDma) = 0;
 };
 
 //A Saturn. The engine only has one console, but MesenCE needs several objects at the same time (when it changes the game, the
@@ -234,6 +276,12 @@ public:
 	uint32_t GetClockRate();
 	uint64_t GetClock();
 
+	//Duration of a line of the picture, in master clocks
+	static constexpr uint32_t ClocksPerLine = 111020;
+
+	//Line (0: the first one of the picture) and pixel that are being drawn
+	void GetScreenPosition(uint32_t& line, uint32_t& dot);
+
 	const SaturnDiscInfo& GetDiscInfo();
 
 	//Like the console's reset button, but without asking the game
@@ -261,6 +309,30 @@ public:
 	void SetFrozen(SaturnMemoryId id, uint32_t offset, uint32_t count, bool frozen);
 	void GetFrozen(SaturnMemoryId id, uint32_t offset, uint32_t count, bool* out);
 
+	//Debugger: what the engine gives to its host. The console is several times slower with the instructions. The main processor's
+	//instructions are always given when those of another processor are.
+	void SetHooks(bool mainInstructions, bool secondInstructions, bool soundInstructions, bool accesses);
+
+	SaturnSh2Registers GetSh2Registers(SaturnCpuId cpu);
+	void SetSh2Registers(SaturnCpuId cpu, const SaturnSh2Registers& regs);
+	SaturnM68kRegisters GetM68kRegisters();
+	void SetM68kRegisters(const SaturnM68kRegisters& regs);
+
+	//The functions above don't change the program counter
+	void SetProgramCounter(SaturnCpuId cpu, uint32_t addr);
+
+	//Cycles of a processor since the start
+	uint64_t GetCycleCount(SaturnCpuId cpu);
+
+	//Like GetClock(), for one of the SH-2s: they aren't always at the same time
+	uint64_t GetCpuClock(SaturnCpuId cpu);
+
+	//"Accurate" mode of the cache (some games always use it)
+	bool HasInstructionCache();
+
+	//The debugger has loaded a state while a frame was running: the current instruction won't be run
+	bool IsFrameAborted();
+
 	//Backup memory of the console (32 KB), and of the cartridge (empty when there is none)
 	std::vector<uint8_t> GetBackupRam();
 	std::vector<uint8_t> GetCartBackupRam();
@@ -279,6 +351,8 @@ public:
 	};
 	void SetCheats(const std::vector<Cheat>& cheats);
 
-	void SaveState(std::vector<uint8_t>& out);
+	//While a frame is running (stopped by the debugger), these only work when the debugger was called for an instruction of the main
+	//processor, or of the second one without the "Accurate" mode of the cache.
+	bool SaveState(std::vector<uint8_t>& out);
 	bool LoadState(const uint8_t* data, uint32_t size);
 };

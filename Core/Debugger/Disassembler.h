@@ -21,6 +21,7 @@ struct DisassemblerSource
 
 	//Set when most of the code is in RAM: it can change without InvalidateCache() (e.g. save states), compare it with the memory
 	const uint8_t* Content = nullptr;
+	uint32_t ContentXor = 0; //1 when the 2 bytes of each 16-bit word are swapped in this memory
 
 	bool IsOutdated(uint32_t address);
 };

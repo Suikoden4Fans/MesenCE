@@ -9,8 +9,8 @@
     <RootNamespace>Mesen</RootNamespace>
     <StartupObject>Mesen.Program</StartupObject>
     <!-- The version of MesenCE that this project is based on, followed by the number of this project's release (see release.yml) -->
-    <Version>2.2.1.1</Version>
-    <FileVersion>2.2.1.1</FileVersion>
+    <Version>2.2.1.2</Version>
+    <FileVersion>2.2.1.2</FileVersion>
     <Copyright>(C) 2014-2026 Sour</Copyright>
   </PropertyGroup>
 	<PropertyGroup>

@@ -215,7 +215,10 @@ void SH7095_Construct(SH7095* z, const char* const name_arg, const unsigned even
 
 #include "sh7095_mem_dispatch_proto.inc"
 static void SaturnDebug_HookAccesses(SH7095* z, unsigned first, unsigned last);	/* MesenCE: Interface/SaturnDebug.inc */
+static INLINE uint32_t SaturnDebug_FilterSlaveRead(uint32_t A, uint32_t V, unsigned size);	/* MesenCE */
 static INLINE uint32_t SaturnDebug_FilterSlaveWrite(uint32_t A, uint32_t V, unsigned size);	/* MesenCE */
+static NO_INLINE bool SaturnDebug_ProcessStep(SH7095* z, unsigned cpu);	/* MesenCE */
+static bool SaturnDebug_hookSlaveSteps;	/* MesenCE */
 void SaturnDebug_AfterDma(void);	/* MesenCE */
 // WARNING: Template arguments CacheEnabled and CacheBypassHack are only valid for region==0.
 static void SH7095_RecalcMRWFP_0(SH7095* z)
@@ -638,6 +641,8 @@ static INLINE void SH7095_DMA_DoTransfer(SH7095* z, unsigned ch)
 	  buffer = SH7095_SCI_DMARead(z, sar & 7);
 	 else
 	  buffer = SH7095_BSC_BusRead_u8(z, sar & 0x07FFFFFF, false, &z->DMA_Timestamp);
+	 SATURN_DEBUG_DMA(z == &CPU[1], sar, buffer, 1, false);	/* MesenCE */
+	 SATURN_DEBUG_DMA(z == &CPU[1], dar, buffer, 1, true);	/* MesenCE */
 
 	 if(sci_enabled && (dar & 0xFFFFFFF8) == 0xFFFFFE00 && (dar & 7) < 6)
 	  SH7095_SCI_DMAWrite(z, dar & 7, buffer);
@@ -655,6 +660,8 @@ static INLINE void SH7095_DMA_DoTransfer(SH7095* z, unsigned ch)
 	 uint16_t buffer;
 
 	 buffer = SH7095_BSC_BusRead_u16(z, sar & 0x07FFFFFE, false, &z->DMA_Timestamp);
+	 SATURN_DEBUG_DMA(z == &CPU[1], sar, buffer, 2, false);	/* MesenCE */
+	 SATURN_DEBUG_DMA(z == &CPU[1], dar, buffer, 2, true);	/* MesenCE */
 	 SH7095_BSC_BusWrite_u16(z, dar & 0x07FFFFFE, buffer, false, &z->DMA_Timestamp);
 
 	 if(MDFN_UNLIKELY((sar | dar) & 0x1))
@@ -676,6 +683,8 @@ static INLINE void SH7095_DMA_DoTransfer(SH7095* z, unsigned ch)
 	 uint32_t buffer;
 
 	 buffer = SH7095_BSC_BusRead_u32(z, sar & 0x07FFFFFC, false, &z->DMA_Timestamp);
+	 SATURN_DEBUG_DMA(z == &CPU[1], sar, buffer, 4, false);	/* MesenCE */
+	 SATURN_DEBUG_DMA(z == &CPU[1], dar, buffer, 4, true);	/* MesenCE */
 	 SH7095_BSC_BusWrite_u32(z, dar & 0x07FFFFFC, buffer, false, &z->DMA_Timestamp);
 
 	 if(MDFN_UNLIKELY((sar | dar) & 0x3))
@@ -707,12 +716,14 @@ static INLINE void SH7095_DMA_DoTransfer(SH7095* z, unsigned ch)
 	 for(unsigned i = 0; i < 4; i++)
 	 {
 	  buffer[i] = SH7095_BSC_BusRead_u32(z, (sar + (i << 2)) & 0x07FFFFFC, (bool)i, &z->DMA_Timestamp);
+	  SATURN_DEBUG_DMA(z == &CPU[1], sar + (i << 2), buffer[i], 4, false);	/* MesenCE */
 	 }
 
 	 sar += 0x10;
 
 	 for(unsigned i = 0; i < 4; i++)
 	 {
+	  SATURN_DEBUG_DMA(z == &CPU[1], dar, buffer[i], 4, true);	/* MesenCE */
 	  SH7095_BSC_BusWrite_u32(z, dar & 0x07FFFFFC, buffer[i], false, &z->DMA_Timestamp);
 	  dar += ainc[2][dm];
 	  tcr = (tcr - 1) & 0xFFFFFF;
@@ -5354,6 +5365,8 @@ FORCE_INLINE void SH7095_Step_w1_C0(SH7095* z)
  //
 }
 
+#include "../../../Interface/SaturnDebugSteps.inc"	/* MesenCE */
+
 #undef CHECK_EXIT_RESUME
 #undef DoIDIF
 #undef DoIDIF_FIRST
@@ -5401,13 +5414,13 @@ do {                                                    \
 } while(0)
 
 #define MemReadInstr(A, outval) MemRead(true,  uint32_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint32_A, z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match)
-#define MemRead8(A, outval)	MemRead(false, uint8_t,  ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint8_A,  z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match)
-#define MemRead16(A, outval)	MemRead(false, uint16_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint16_A, z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match)
-#define MemRead32(A, outval)	MemRead(false, uint32_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint32_A, z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match)
-#define MemRead16_I(A, outval)	MemRead(-1,    uint16_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint16_A, z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match)
-#define MemRead32_I(A, outval)	MemRead(-1,    uint32_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint32_A, z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match)
+/* MesenCE: SaturnDebug_FilterSlaveRead, SaturnDebug_FilterSlaveWrite */
+#define MemRead8(A, outval)	{ MemRead(false, uint8_t,  ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint8_A,  z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match) outval = SaturnDebug_FilterSlaveRead(z->Resume_uint8_A, outval, 1); }
+#define MemRead16(A, outval)	{ MemRead(false, uint16_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint16_A, z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match) outval = SaturnDebug_FilterSlaveRead(z->Resume_uint16_A, outval, 2); }
+#define MemRead32(A, outval)	{ MemRead(false, uint32_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint32_A, z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match) outval = SaturnDebug_FilterSlaveRead(z->Resume_uint32_A, outval, 4); }
+#define MemRead16_I(A, outval)	{ MemRead(-1,    uint16_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint16_A, z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match) outval = SaturnDebug_FilterSlaveRead(z->Resume_uint16_A, outval, 2); }
+#define MemRead32_I(A, outval)	{ MemRead(-1,    uint32_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), outval, /**/ z->Resume_uint32_A, z->Resume_unmasked_A, z->Resume_set, z->Resume_way_match) outval = SaturnDebug_FilterSlaveRead(z->Resume_uint32_A, outval, 4); }
 
-/* MesenCE: SaturnDebug_FilterSlaveWrite */
 #define MemWrite8(A, V)  MemWrite(uint8_t,  ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), SaturnDebug_FilterSlaveWrite(A, V, 1), /**/ z->Resume_uint8_A,  z->Resume_unmasked_A, z->Resume_uint8_V)
 #define MemWrite16(A, V) MemWrite(uint16_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), SaturnDebug_FilterSlaveWrite(A, V, 2), /**/ z->Resume_uint16_A, z->Resume_unmasked_A, z->Resume_uint16_V)
 #define MemWrite32(A, V) MemWrite(uint32_t, ((A) >> 29), (z->CCR & SH7095_CCR_CE), (A), SaturnDebug_FilterSlaveWrite(A, V, 4), /**/ z->Resume_uint32_A, z->Resume_unmasked_A, z->Resume_uint32_V)

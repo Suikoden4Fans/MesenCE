@@ -1,10 +1,11 @@
-# MesenCE with Genesis, Atari and Nintendo DS
+# MesenCE with Genesis, Saturn, Atari and Nintendo DS
 
 [Mesen](https://github.com/nesdev-org/MesenCE) is an emulator for the NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine,
 SMS/Game Gear and WonderSwan. This version for Windows also plays the games of these consoles:
 
 | Console | Files (also in `.zip` and `.7z`) | BIOS |
 |---|---|---|
+| **Sega Saturn** | `.cue`, `.chd`, `.ccd`, `.m3u` (not zipped) | needed |
 | **Nintendo DS** | `.nds` | not needed |
 | **Atari 2600** | `.a26`, `.bin` | not needed |
 | **Atari 7800** | `.a78`, `.bin` | not needed |
@@ -24,7 +25,8 @@ Save states, rewind, movies, the memory viewer, memory search and the debugger w
 - **[bgyss/MesenCE](https://github.com/bgyss/MesenCE)**, by Brian Gyss: the Genesis, Sega CD and 32X, and many of the tests. It's an
   example of developing an emulator with the assistance of an AI (LLM), backed by automated differential testing, sanitizers and formal
   verification (TLA+). This version is based on it, and was developed in the same way.
-- **[melonDS](https://github.com/melonDS-emu/melonDS)** (Nintendo DS), **[Stella](https://github.com/stella-emu/stella)** (Atari 2600),
+- **[Mednafen](https://mednafen.github.io)** and **[Beetle Saturn](https://github.com/libretro/beetle-saturn-libretro)** (Sega Saturn),
+  **[melonDS](https://github.com/melonDS-emu/melonDS)** (Nintendo DS), **[Stella](https://github.com/stella-emu/stella)** (Atari 2600),
   **[k7800](https://github.com/MiSTer-devel/Atari7800_MiSTer)** (Atari 7800), **[Gearlynx](https://github.com/drhelius/Gearlynx)** (Atari
   Lynx), and the other projects in Help → About.
 
@@ -48,7 +50,7 @@ Cartridge games (`.md`, `.gen`, `.bin`, `.smd`, also in `.zip`/`.7z`).
   debugger for the 68000 and Z80 (breakpoints, trace logger, code/data logger, memory, tile, tilemap,
   sprite, palette and register viewers, event viewer), Lua scripting, and a headless runner with a
   bus trace (`docs/headless.md`).
-- **Settings:** Options → Mega Drive (region, console model, FM core, volumes, controllers, key
+- **Settings:** Settings → Mega Drive (region, console model, FM core, volumes, controllers, key
   bindings, video).
 
 ### Sega CD / Mega-CD
@@ -88,6 +90,27 @@ ROMs otherwise.
 - What is still missing compared with Genesis Plus GX, BlastEm and ares:
   [md-feature-parity.md](docs/research/md-feature-parity.md).
 
+## Sega Saturn (this fork)
+
+Discs as `.cue` (with its `.bin` or `.iso` files), `.ccd` or `.chd`, and `.m3u` for the games that have several discs. The BIOS of the
+console is needed: `mpr-17933.bin` (USA and Europe) or `sega_101.bin` (Japan). Mesen asks for it the first time; it can be
+inside a `.zip` file.
+
+- **Emulation:** the core of [Beetle Saturn](https://github.com/libretro/beetle-saturn-libretro), which comes from
+  [Mednafen](https://mednafen.github.io) (see [BeetleSaturn](BeetleSaturn/README.md)): both SH-2 processors, the graphics chips
+  (VDP1 and VDP2), the sound with its 68000, the CD drive with music and videos, and the clock.
+- **Input:** control pad, mouse and light gun, for 2 players.
+- **Saves and cartridges:** the console's memory, a cartridge for saved games, and the 1 MB and 4 MB RAM cartridges, selected by itself for
+  the games that need them. For a game with several discs: Game → Change Disc.
+- **Tools:** Action Replay cheats, save states, rewind, movies, Lua, and the debugger for the 3 processors: breakpoints, steps (also
+  backwards), disassembly with the names of the registers, call stack, trace logger, profiler, watch, memory viewer (with freeze) and
+  memory search. The addresses are the ones of the console (`$06000000` for the work RAM), like in the other Saturn emulators.
+  The windows for tiles, sprites, colors, events and registers don't work with the Saturn yet.
+- **Settings:** Settings → Saturn (region, language, cartridge, controllers, video). If a game stops or doesn't start, try
+  "Accurate" for the processor cache.
+
+Every test, with its sources: [saturn-verification-findings.md](docs/research/saturn-verification-findings.md).
+
 ## Atari (this fork)
 
 ### Atari 2600
@@ -104,7 +127,7 @@ Cartridge games (`.a26`, `.bin`, also in `.zip`/`.7z`).
   switches. The controller each game needs is selected by itself.
 - **Tools:** cheats, save states, rewind, movies, netplay, the debugger (breakpoints, assembler, trace
   logger, code/data logger, memory with freeze, tile, palette and register viewers, event viewer), Lua.
-- **Settings:** Options → Atari.
+- **Settings:** Settings → Atari.
 
 ### Atari 7800
 
@@ -150,7 +173,7 @@ Games (`.nds`, also in `.zip`/`.7z`). No BIOS or firmware files are needed.
   (also backwards), disassembly, call stack, trace logger, profiler, watch, memory viewer (with freeze) and memory search.
   The windows for tiles, sprites, colors, events and registers don't work with the DS yet.
 - **Not supported:** Wi-Fi, games that only work on the DSi, GBA cartridges in the second slot.
-- **Settings:** Options → DS (keys, screens, and the language, color and birthday that games read from the console).
+- **Settings:** Settings → DS (keys, screens, and the language, color and birthday that games read from the console).
 
 Every test, with its sources: [nds-verification-findings.md](docs/research/nds-verification-findings.md).
 

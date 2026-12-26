@@ -49,11 +49,5 @@ namespace Mesen.Interop
 			//The windows that show the tiles, the colors, the registers and the events don't know these consoles yet
 			return type != ConsoleType.Nds && type != ConsoleType.Saturn;
 		}
-
-		public static bool HasDebugger(this ConsoleType type)
-		{
-			//Only the memory viewer and the memory search work with these consoles
-			return type != ConsoleType.Saturn;
-		}
 	}
 }

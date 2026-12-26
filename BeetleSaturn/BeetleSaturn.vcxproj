@@ -142,6 +142,7 @@
   <ItemGroup>
     <ClInclude Include="Interface\SaturnCore.h" />
     <ClInclude Include="Interface\SaturnDebug.inc" />
+    <ClInclude Include="Interface\SaturnDebugSteps.inc" />
     <ClInclude Include="Interface\SaturnGlue.h" />
     <ClInclude Include="Interface\windows\strings.h" />
     <ClInclude Include="Interface\windows\unistd.h" />
@@ -448,7 +449,7 @@
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <Optimization>Disabled</Optimization>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WANT_THREADING;HAVE_THREADS;NEED_DEINTERLACER;WANT_32BPP;NEED_CD;HAVE_CHD;HAVE_RCHD_DEFLATE;HAVE_RCHD_LZMA;HAVE_RCHD_FLAC;HAVE_RCHD_ZSTD;NEED_TREMOR;STDC_HEADERS;__STDC_LIMIT_MACROS;__STDC_CONSTANT_MACROS;__LIBRETRO__;_LOW_ACCURACY_;WANT_JIT;strcasecmp=_stricmp;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WANT_THREADING;HAVE_THREADS;NEED_DEINTERLACER;WANT_32BPP;NEED_CD;HAVE_CHD;HAVE_RCHD_DEFLATE;HAVE_RCHD_LZMA;HAVE_RCHD_FLAC;HAVE_RCHD_ZSTD;NEED_TREMOR;STDC_HEADERS;__STDC_LIMIT_MACROS;__STDC_CONSTANT_MACROS;__LIBRETRO__;WANT_JIT;strcasecmp=_stricmp;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>src;src\mednafen;src\mednafen\hw_cpu;src\libretro-common\include;Interface;Interface\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
@@ -466,7 +467,7 @@
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WANT_THREADING;HAVE_THREADS;NEED_DEINTERLACER;WANT_32BPP;NEED_CD;HAVE_CHD;HAVE_RCHD_DEFLATE;HAVE_RCHD_LZMA;HAVE_RCHD_FLAC;HAVE_RCHD_ZSTD;NEED_TREMOR;STDC_HEADERS;__STDC_LIMIT_MACROS;__STDC_CONSTANT_MACROS;__LIBRETRO__;_LOW_ACCURACY_;WANT_JIT;strcasecmp=_stricmp;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WANT_THREADING;HAVE_THREADS;NEED_DEINTERLACER;WANT_32BPP;NEED_CD;HAVE_CHD;HAVE_RCHD_DEFLATE;HAVE_RCHD_LZMA;HAVE_RCHD_FLAC;HAVE_RCHD_ZSTD;NEED_TREMOR;STDC_HEADERS;__STDC_LIMIT_MACROS;__STDC_CONSTANT_MACROS;__LIBRETRO__;WANT_JIT;strcasecmp=_stricmp;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>src;src\mednafen;src\mednafen\hw_cpu;src\libretro-common\include;Interface;Interface\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
@@ -484,7 +485,7 @@
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WANT_THREADING;HAVE_THREADS;NEED_DEINTERLACER;WANT_32BPP;NEED_CD;HAVE_CHD;HAVE_RCHD_DEFLATE;HAVE_RCHD_LZMA;HAVE_RCHD_FLAC;HAVE_RCHD_ZSTD;NEED_TREMOR;STDC_HEADERS;__STDC_LIMIT_MACROS;__STDC_CONSTANT_MACROS;__LIBRETRO__;_LOW_ACCURACY_;WANT_JIT;strcasecmp=_stricmp;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WANT_THREADING;HAVE_THREADS;NEED_DEINTERLACER;WANT_32BPP;NEED_CD;HAVE_CHD;HAVE_RCHD_DEFLATE;HAVE_RCHD_LZMA;HAVE_RCHD_FLAC;HAVE_RCHD_ZSTD;NEED_TREMOR;STDC_HEADERS;__STDC_LIMIT_MACROS;__STDC_CONSTANT_MACROS;__LIBRETRO__;WANT_JIT;strcasecmp=_stricmp;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>src;src\mednafen;src\mednafen\hw_cpu;src\libretro-common\include;Interface;Interface\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
@@ -502,7 +503,7 @@
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WANT_THREADING;HAVE_THREADS;NEED_DEINTERLACER;WANT_32BPP;NEED_CD;HAVE_CHD;HAVE_RCHD_DEFLATE;HAVE_RCHD_LZMA;HAVE_RCHD_FLAC;HAVE_RCHD_ZSTD;NEED_TREMOR;STDC_HEADERS;__STDC_LIMIT_MACROS;__STDC_CONSTANT_MACROS;__LIBRETRO__;_LOW_ACCURACY_;WANT_JIT;strcasecmp=_stricmp;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WANT_THREADING;HAVE_THREADS;NEED_DEINTERLACER;WANT_32BPP;NEED_CD;HAVE_CHD;HAVE_RCHD_DEFLATE;HAVE_RCHD_LZMA;HAVE_RCHD_FLAC;HAVE_RCHD_ZSTD;NEED_TREMOR;STDC_HEADERS;__STDC_LIMIT_MACROS;__STDC_CONSTANT_MACROS;__LIBRETRO__;WANT_JIT;strcasecmp=_stricmp;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>src;src\mednafen;src\mednafen\hw_cpu;src\libretro-common\include;Interface;Interface\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>

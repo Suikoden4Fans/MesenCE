@@ -2,13 +2,14 @@
 //
 // saturn-check programs DIR EXPECTED [--record]
 //   Runs every program listed in EXPECTED and compares the checksums of what it showed (picture), stored (RAM) and
-//   played (sound) with the ones in the list, without and with the memory viewer.
+//   played (sound) with the ones in the list: normally, with the memory viewer, and with the debugger (which is called for
+//   each instruction of the 3 processors). Also compares the "Accurate" mode of the cache with and without the debugger.
 //   --record writes a new list from the files in DIR.
 //
 // saturn-check features DIR [PART...]
 //   Buttons, mouse, light gun, cheats, frozen memory, memory viewer, saved data, files, discs, save states, several
-//   consoles, and a game that runs in its own thread.
-//   Only runs the given parts: input, cheats, freeze, memory, files, discs, states, thread.
+//   consoles, a game that runs in its own thread, and the debugger.
+//   Only runs the given parts: input, pictures, cheats, freeze, memory, files, discs, states, thread, debugger, addresses.
 //
 // The programs and the disc are those of tests/Saturn (programs.zip). The programs take the place of the console's BIOS.
 
@@ -18,9 +19,11 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <set>
 #include <sstream>
 #include <thread>
+#include <tuple>
 #include <unistd.h>
 #define private public
 #define protected public
@@ -28,6 +31,7 @@
 #include "Shared/BaseControlDevice.h"
 #include "Shared/Video/VideoDecoder.h"
 #include "Saturn/SaturnConsole.h"
+#include "Debugger/Breakpoint.h"
 #undef private
 #undef protected
 #include "Saturn/Input/SaturnController.h"
@@ -141,6 +145,9 @@ public:
 		}
 	}
 
+	//Without telling anyone (the bytes of each word are swapped in the console's memories)
+	void WriteRaw(MemoryType type, uint32_t offset, uint8_t value) { ((uint8_t*)Emu.GetMemory(type).Memory)[offset ^ 1] = value; }
+
 	uint8_t Read8(MemoryType type, uint32_t offset) { return Console->ReadMemory(type, offset); }
 	uint32_t Read32(MemoryType type, uint32_t offset) { return (Read8(type, offset) << 24) | (Read8(type, offset + 1) << 16) | (Read8(type, offset + 2) << 8) | Read8(type, offset + 3); }
 
@@ -159,6 +166,14 @@ public:
 	{
 		Emu.InitDebugger();
 		return Emu.InternalGetDebugger();
+	}
+
+	//The debugger is only called for each instruction while a window needs it
+	void OpenDebuggerWindows(bool isOpen)
+	{
+		for(DebuggerFlags flag : { DebuggerFlags::SaturnMasterDebuggerEnabled, DebuggerFlags::SaturnSlaveDebuggerEnabled, DebuggerFlags::SaturnM68kDebuggerEnabled }) {
+			Emu.GetSettings()->SetDebuggerFlag(flag, isOpen);
+		}
 	}
 
 	vector<uint32_t> GetPicture()
@@ -247,19 +262,30 @@ static uint32_t GetFrameCount(string program)
 	return program == "disc.bin" ? 300 : 90;
 }
 
-static bool RunProgram(fs::path path, ProgramResult& result, bool useMemoryViewer = false)
+enum class RunMode
+{
+	Normal,
+	MemoryViewer,
+	Debugger
+};
+
+static bool RunProgram(fs::path path, ProgramResult& result, RunMode mode = RunMode::Normal, bool accurateCache = false)
 {
 	//The programs start without saved data
 	fs::remove_all(FolderUtilities::GetSaveFolder());
 
 	TestConsole test;
+	test.GetConfig().CacheMode = accurateCache ? SaturnConfigCacheMode::Accurate : SaturnConfigCacheMode::Auto;
 	if(!test.LoadProgram(path, path.parent_path() / "disc.cue")) {
 		return false;
 	}
 	result.Program = GetChecksum(ReadFile(path));
 
-	if(useMemoryViewer) {
+	if(mode != RunMode::Normal) {
 		test.InitDebugger();
+	}
+	if(mode == RunMode::Debugger) {
+		test.OpenDebuggerWindows(true);
 	}
 
 	TestInput input;
@@ -275,7 +301,7 @@ static bool RunProgram(fs::path path, ProgramResult& result, bool useMemoryViewe
 		input.Buttons[1] = 1 << (i / 5 % 13);
 		test.Console->RunFrame();
 
-		if(useMemoryViewer) {
+		if(mode == RunMode::MemoryViewer) {
 			//Looking at the memory of the 3 processors must not change anything for the program
 			MemoryDumper* memory = test.Emu.InternalGetDebugger()->GetMemoryDumper();
 			vector<uint8_t> values(0x1000);
@@ -296,7 +322,7 @@ static bool RunProgram(fs::path path, ProgramResult& result, bool useMemoryViewe
 
 	test.Emu.GetSoundMixer()->UnregisterAudioProvider(&sound);
 	test.Emu.UnregisterInputProvider(&input);
-	if(useMemoryViewer) {
+	if(mode != RunMode::Normal) {
 		test.Emu.StopDebugger();
 	}
 	return true;
@@ -337,15 +363,25 @@ static int CheckPrograms(string folder, string listFile, bool record)
 		}
 		size_t separator = line.find(' ');
 		string name = line.substr(0, separator);
-		for(bool useMemoryViewer : { false, true }) {
+		static constexpr const char* modes[] = { "", " (with the memory viewer)", " (with the debugger)" };
+		string expected = line.substr(separator);
+		for(int i = 0; i < 5; i++) {
+			//The last 2 runs are with the "Accurate" mode of the cache: the results are others, compare them with each other
+			bool accurateCache = i >= 3;
+			RunMode mode = accurateCache ? (i == 3 ? RunMode::Normal : RunMode::Debugger) : (RunMode)i;
+			string modeName = modes[(int)mode] + string(accurateCache ? " (accurate cache)" : "");
 			ProgramResult result;
-			string mode = useMemoryViewer ? " (with the memory viewer)" : "";
 			count++;
-			if(!RunProgram(fs::path(folder) / name, result, useMemoryViewer)) {
-				std::cout << "FAIL " << name << mode << ": not loaded\n";
+			if(!RunProgram(fs::path(folder) / name, result, mode, accurateCache)) {
+				std::cout << "FAIL " << name << modeName << ": not loaded\n";
 				failures++;
-			} else if(result.ToString() != line.substr(separator)) {
-				std::cout << "FAIL " << name << mode << ": file, picture, RAM, sound" << result.ToString() << ", expected" << line.substr(separator) << "\n";
+				continue;
+			}
+			if(i == 3) {
+				expected = result.ToString();
+			}
+			if(result.ToString() != expected) {
+				std::cout << "FAIL " << name << modeName << ": file, picture, RAM, sound" << result.ToString() << ", expected" << expected << "\n";
 				failures++;
 			}
 		}
@@ -372,6 +408,7 @@ public:
 	void SetDisabled(bool disabled) override {}
 };
 
+#include "debugger.h"
 #include "features.h"
 
 int main(int argc, char** argv)

@@ -1103,6 +1103,27 @@ uint16_t* VDP2_GetColorRamPointer(void)
  return CRAM;
 }
 
+/* MesenCE: the debugger can continue a frame from a state (Interface/SaturnDebug.inc) */
+uint32_t VDP2_GetLineCounter(void);
+uint32_t VDP2_GetLineCounter(void)
+{
+ return CRTLineCounter;
+}
+
+void VDP2_SetLineCounter(uint32_t line);
+void VDP2_SetLineCounter(uint32_t line)
+{
+ CRTLineCounter = line;
+}
+
+/* MesenCE: line (0: the first one of the picture) and pixel that are being drawn */
+void VDP2_GetPosition(int* line, int* dot);
+void VDP2_GetPosition(int* line, int* dot)
+{
+ *line = VCounter;
+ *dot = HCounter;
+}
+
 void VDP2_SetDeinterlaceMode(unsigned mode)
 {
  if(mode > VDP2_DEINT_PROGRESSIVE)

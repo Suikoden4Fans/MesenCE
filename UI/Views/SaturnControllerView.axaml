@@ -40,7 +40,7 @@
 				</Grid>
 			</Panel>
 
-			<Panel Canvas.Top="50" Canvas.Right="5" Width="290" Height="205">
+			<Panel Canvas.Top="46" Canvas.Right="5" Width="290" Height="214">
 				<Rectangle Fill="{StaticResource MesenGrayBackgroundColor}" />
 				<StackPanel>
 					<StackPanel Orientation="Horizontal" Margin="0 5 0 5">

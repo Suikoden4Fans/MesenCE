@@ -43,6 +43,7 @@
 #define SURFACE_HEIGHT 576
 
 extern MDFNGI EmulatedSS;
+extern uint32_t IBufferCount; /* sound.c */
 
 /* ---- What Beetle Saturn's other files expect ---- */
 
@@ -56,12 +57,12 @@ bool cdimagecache = false;
 bool use_mednafen_save_method = false; /* SaturnCore reads and writes the backup memory */
 char retro_base_directory[4096];
 
-static SaturnGlueHost host;
+SaturnGlueHost saturnGlueHost;
 static struct retro_calendar_time startTime;
 
 static void Log(enum retro_log_level level, const char* format, ...)
 {
-	if(level != RETRO_LOG_DEBUG && host.Log) {
+	if(level != RETRO_LOG_DEBUG && saturnGlueHost.Log) {
 		char message[1024];
 		size_t length;
 		va_list args;
@@ -73,7 +74,7 @@ static void Log(enum retro_log_level level, const char* format, ...)
 		while(length > 0 && (message[length - 1] == '\n' || message[length - 1] == '\r')) {
 			message[--length] = 0;
 		}
-		host.Log(host.Context, level == RETRO_LOG_ERROR, message);
+		saturnGlueHost.Log(saturnGlueHost.Context, level == RETRO_LOG_ERROR, message);
 	}
 }
 
@@ -188,9 +189,9 @@ static int64_t GetDays(int year, int month, int day)
 	return era * 146097 + dayOfEra - 719468;
 }
 
-void SaturnGlue_SetHost(const SaturnGlueHost* newHost)
+void SaturnGlue_SetHost(const SaturnGlueHost* host)
 {
-	host = *newHost;
+	saturnGlueHost = *host;
 }
 
 static void CopyText(char* out, const uint8_t* in, int length)
@@ -384,7 +385,7 @@ void SaturnGlue_Unload(void)
 {
 	if(isLoaded) {
 		isLoaded = false;
-		SaturnDebug_ClearFrozen();
+		SaturnDebug_Clear();
 		CloseGame();
 		MDFNMP_Kill();
 		MDFNGameInfo = NULL;
@@ -464,7 +465,12 @@ bool SaturnGlue_RunFrame(SaturnGlueFrame* frame)
 	memset(&spec, 0, sizeof(spec));
 	spec.surface = surface;
 	spec.LineWidths = lineWidths;
+	SaturnDebug_BeginFrame();
 	Emulate(&spec);
+	if(!SaturnDebug_EndFrame(spec.MasterCycles, &frame->Clocks)) {
+		IBufferCount = 0;
+		return false;
+	}
 
 	if(spec.InterlaceOn) {
 		if(!wasInterlaced) {
@@ -495,7 +501,6 @@ bool SaturnGlue_RunFrame(SaturnGlueFrame* frame)
 	frame->LineWidths = lineWidths + firstLine;
 	frame->Audio = &IBuffer[0][0];
 	frame->AudioCount = spec.SoundBufSize;
-	frame->Clocks = spec.MasterCycles;
 	return true;
 }
 
@@ -597,30 +602,41 @@ bool SaturnGlue_WasCartBackupWritten(void)
 	return written;
 }
 
-uint32_t SaturnGlue_SaveState(uint8_t** data)
+uint32_t SaturnGlue_SaveState(uint8_t** data, SaturnGluePosition* position)
 {
 	StateMem state;
+	*data = NULL;
+	if(!SaturnDebug_BeforeSaveState(position)) {
+		return 0;
+	}
+
 	memset(&state, 0, sizeof(state));
 	state.initial_malloc = 0x800000;
 	if(!MDFNSS_SaveSM(&state, STATE_VERSION)) {
 		free(state.data);
-		*data = NULL;
 		return 0;
 	}
 	*data = state.data;
 	return state.len;
 }
 
-bool SaturnGlue_LoadState(const uint8_t* data, uint32_t size)
+bool SaturnGlue_LoadState(const uint8_t* data, uint32_t size, const SaturnGluePosition* position)
 {
 	StateMem state;
+	bool isValid;
+	if(!SaturnDebug_BeforeLoadState()) {
+		return false;
+	}
+
 	memset(&state, 0, sizeof(state));
 	state.data = (uint8_t*)data;
 	state.data_frontend = state.data;
 	state.len = size;
 	isFieldMissing = true;
 	Deinterlacer_ClearState(&deinterlacer);
-	return MDFNSS_LoadSM(&state, STATE_VERSION) != 0;
+	isValid = MDFNSS_LoadSM(&state, STATE_VERSION) != 0;
+	SaturnDebug_AfterLoadState(position);
+	return isValid;
 }
 
 void SaturnGlue_ClearCheats(void)

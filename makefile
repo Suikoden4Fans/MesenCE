@@ -156,7 +156,7 @@ endif
 #Interface/M68k.c, and retro_waitable_spsc.c by thread_queue.c.
 SATURNSRC := $(shell find BeetleSaturn -name '*.cpp' -o -name '*.c' -not -path '*/m68k/*' -not -name 'retro_waitable_spsc.c')
 SATURNOBJ := $(addsuffix .o,$(basename $(SATURNSRC)))
-SATURNDEFINES := -DWANT_THREADING -DHAVE_THREADS -DNEED_DEINTERLACER -DWANT_32BPP -DNEED_CD -DHAVE_CHD -DHAVE_RCHD_DEFLATE -DHAVE_RCHD_LZMA -DHAVE_RCHD_FLAC -DHAVE_RCHD_ZSTD -DNEED_TREMOR -DNDEBUG -DSTDC_HEADERS -D__STDC_LIMIT_MACROS -D__STDC_CONSTANT_MACROS -D__LIBRETRO__ -D_LOW_ACCURACY_ -DWANT_JIT -DHAVE_MMAP
+SATURNDEFINES := -DWANT_THREADING -DHAVE_THREADS -DNEED_DEINTERLACER -DWANT_32BPP -DNEED_CD -DHAVE_CHD -DHAVE_RCHD_DEFLATE -DHAVE_RCHD_LZMA -DHAVE_RCHD_FLAC -DHAVE_RCHD_ZSTD -DNEED_TREMOR -DNDEBUG -DSTDC_HEADERS -D__STDC_LIMIT_MACROS -D__STDC_CONSTANT_MACROS -D__LIBRETRO__ -DWANT_JIT -DHAVE_MMAP
 SATURNFLAGS := -fPIC -w -fno-strict-aliasing $(SATURNDEFINES) $(filter-out -Werror -Wno-% -O3,$(MESENFLAGS)) -I BeetleSaturn/src -I BeetleSaturn/src/mednafen -I BeetleSaturn/src/mednafen/hw_cpu -I BeetleSaturn/src/libretro-common/include -I BeetleSaturn/Interface
 ifeq ($(DEBUG),0)
 	SATURNFLAGS += -O2
@@ -241,6 +241,7 @@ BeetleSaturn/%.o: BeetleSaturn/%.c
 
 #These files are a part of ss.c
 BeetleSaturn/src/mednafen/ss/ss.o: $(wildcard BeetleSaturn/Interface/*.inc) $(wildcard BeetleSaturn/src/mednafen/ss/*.inc)
+BeetleSaturn/Interface/M68k.o: $(wildcard BeetleSaturn/src/mednafen/hw_cpu/m68k/*)
 
 BeetleSaturn/%.o: BeetleSaturn/%.cpp
 	$(CXX) --std=c++17 $(SATURNFLAGS) -c $< -o $@

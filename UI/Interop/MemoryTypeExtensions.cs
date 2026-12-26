@@ -601,6 +601,83 @@ namespace Mesen.Interop
 			return false;
 		}
 
+		/// <summary>Order of the bytes of the 16 and 32-bit values (same as DebugUtilities::IsBigEndian in the core)</summary>
+		public static bool IsBigEndian(this MemoryType memType)
+		{
+			switch(memType) {
+				case MemoryType.MdPaletteRam:
+				case MemoryType.MdVScrollRam:
+				case MemoryType.M32xPalette:
+					//Arrays of 16-bit values in the emulator's own order
+					return false;
+			}
+
+			return memType.ToCpuType() is (
+				CpuType.MdM68k or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave or
+				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k
+			);
+		}
+
+		/// <summary>The Saturn's memories are shown with their addresses in the console's memory map, like the other Saturn emulators do</summary>
+		public static bool HasMemoryMapAddresses(this MemoryType memType)
+		{
+			return memType.ToCpuType().GetConsoleType() == ConsoleType.Saturn;
+		}
+
+		/// <summary>
+		/// Returns the address of the first byte (see HasMemoryMapAddresses), or 0 when the addresses are the positions in the memory:
+		/// the other consoles, and the memories whose bytes don't follow each other in the memory map
+		/// </summary>
+		public static int GetBaseAddress(this MemoryType memType)
+		{
+			return memType switch {
+				MemoryType.SaturnWorkRamHigh => 0x06000000,
+				MemoryType.SaturnWorkRamLow => 0x00200000,
+				MemoryType.SaturnVdp1Ram => 0x05C00000,
+				MemoryType.SaturnVdp2Ram => 0x05E00000,
+				MemoryType.SaturnSoundRam => 0x05A00000,
+
+				//Not for the cartridges that contain saved games: they only use one byte of each pair of addresses
+				MemoryType.SaturnCartRam => DebugApi.GetMemorySize(memType) > 0x100000 ? 0x02400000 : 0,
+				_ => 0
+			};
+		}
+
+		/// <summary>Returns the address shown to the user for this position in the memory (see GetBaseAddress)</summary>
+		public static string GetAddressText(this MemoryType memType, int position, string format = "X2")
+		{
+			int baseAddress = memType.GetBaseAddress();
+			bool isFullAddress = baseAddress > 0 || memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory;
+			return (baseAddress + position).ToString(isFullAddress ? "X8" : format);
+		}
+
+		/// <summary>Returns the position in the memory of an address typed by the user, which can also be the position (see GetBaseAddress)</summary>
+		public static UInt32 GetPosition(this MemoryType memType, UInt32 address)
+		{
+			UInt32 baseAddress = (UInt32)memType.GetBaseAddress();
+			return address >= baseAddress ? address - baseAddress : address;
+		}
+
+		/// <summary>
+		/// Returns the address to show after the user selects this type of memory: the same address if the memory contains it,
+		/// or the same position as in the previous memory
+		/// </summary>
+		public static UInt32 ConvertAddress(this MemoryType memType, UInt32 address, UInt32 position)
+		{
+			int size = DebugApi.GetMemorySize(memType);
+			UInt32 newPosition = memType.GetPosition(address);
+			if(newPosition >= size && position < size) {
+				newPosition = position;
+			}
+			return (UInt32)memType.GetBaseAddress() + newPosition;
+		}
+
+		/// <summary>Number of digits of the addresses that the user types, or 0 to only show the necessary ones</summary>
+		public static int GetAddressDigits(this MemoryType memType)
+		{
+			return memType.HasMemoryMapAddresses() ? memType.GetAddressText(0, memType.GetFormatString()).Length : 0;
+		}
+
 		public static bool SupportsBreakpoints(this MemoryType memType)
 		{
 			switch(memType) {

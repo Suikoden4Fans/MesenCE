@@ -5,6 +5,7 @@
 #include "Debugger/BreakpointManager.h"
 #include "Debugger/CallstackManager.h"
 #include "Debugger/Disassembler.h"
+#include "Debugger/DisassemblySearch.h"
 #include "Debugger/ITraceLogger.h"
 #include "Debugger/LabelManager.h"
 #include "Debugger/ScriptManager.h"
@@ -677,6 +678,29 @@ private:
 		}
 		_debugger->GetLabelManager()->ClearLabels();
 		Done("disassembly");
+
+		//Search in the code: the RAM is many times in the memory map, but each line is only found once
+		DisassemblySearch* search = _debugger->GetDisassemblySearch();
+		DisassemblySearchOptions searchOptions = {};
+		searchOptions.MatchWholeWord = true;
+		vector<CodeLineData> results(500);
+		for(auto [cpu, label] : { std::pair<CpuType, uint32_t>(Arm9, Get(CallSwi)), { Arm7, Get(CallSwi7) } }) {
+			string name = cpu == Arm9 ? "ARM9: " : "ARM7: ";
+			int32_t address = search->SearchDisassembly(cpu, "swi", (int32_t)label - 0x40, searchOptions);
+			Expect(address == (int32_t)label, "search, " + name + HexUtilities::ToHex32(address) + ", expected " + HexUtilities::ToHex32(label));
+
+			uint32_t count = search->FindOccurrences(cpu, "swi", searchOptions, results.data(), (uint32_t)results.size());
+			std::set<std::pair<MemoryType, int32_t>> found;
+			for(uint32_t i = 0; i < count; i++) {
+				found.insert({ results[i].AbsoluteAddress.Type, results[i].AbsoluteAddress.Address });
+			}
+			bool hasLabel = std::any_of(results.begin(), results.begin() + count, [&](CodeLineData& data) { return data.Address == (int32_t)label; });
+			Expect(count > 0 && found.size() == count && hasLabel, "find occurrences, " + name + std::to_string(count) + ", " + std::to_string(found.size()));
+
+			address = search->SearchDisassembly(cpu, "nowhere", (int32_t)label, searchOptions);
+			Expect(address == -1, "search of a text that is nowhere, " + name + HexUtilities::ToHex32(address));
+		}
+		Done("search in the disassembly");
 	}
 
 	void CheckScripts()

@@ -13,8 +13,32 @@ the test that keeps it fixed.
   (Game → Change Disc), control pad, mouse and light gun, saves in the console's memory and in a cartridge, extended RAM
   cartridges, Action Replay cheats, save states, rewind, movies, memory viewer with freeze and unfreeze for 8 memories, memory
   search. The BIOS of the console is needed (`sega_101.bin` or `mpr-17933.bin`).
+- The debugger for the 3 processors (both SH-2 and the 68000 of the sound): breakpoints, steps, step back, disassembly with the names
+  of the registers, call stack, trace logger, profiler, watch and Lua scripts.
+- The memory viewer, the memory search and the debugger show the addresses of the console's memory map (`$06000000`...), like the
+  other Saturn emulators.
 - Checked with programs written for it, on Linux and Windows:
   [saturn-verification-findings.md](docs/research/saturn-verification-findings.md).
+
+### New
+
+- Memory search: right click on an address to freeze it, to unfreeze it, or to see it in the memory viewer.
+- The BIOS of a console can be in a zip file, and the message for a file with a wrong size also shows the size of this file.
+- Debugger of the 32X's SH-2 processors: the registers, and the addresses used by the instructions with their values.
+
+### Fixed
+
+- Mega Drive, Sega CD and 32X: 16 and 32-bit values have the correct byte order in the memory search, the memory viewer's search,
+  tooltips, watches, conditions and Lua (`read16`, `read32`, `write16`, `write32`). Scripts that changed the order themselves must
+  not do it anymore ([md-verification-findings.md](docs/research/md-verification-findings.md), C20).
+- Mega Drive and Sega CD: "Go to" → "Reset" and the interrupts in the debugger (C21), and the stack shown for the Sega CD's 68000.
+- Mega Drive and 32X: the debugger shows which code has run, the percentage of the ROM, and the list of functions (C22).
+- Memory viewer: searching an integer of any size finds the values that have 8 or 16 bits, too.
+- Debugger of the Mega Drive, the Sega CD and the 32X: what comes after the end of a function isn't shown as code before it runs, and
+  the battery-backed RAM of the cartridges doesn't fill the disassembly with one block for each byte
+  ([saturn-verification-findings.md](docs/research/saturn-verification-findings.md), S16, S17).
+- Debugger of the DS: "Find occurrences" lists each instruction once.
+- Debugger of all consoles: no more additional line at the end of a block of 64 KB (S15).
 
 ## 2.2.1.1 (2026-12-26)
 

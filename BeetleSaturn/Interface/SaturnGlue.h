@@ -29,6 +29,25 @@ extern "C"
 		SATURN_MEM_COUNT
 	};
 
+	/* The processors, same order as SaturnCpuId */
+	enum
+	{
+		SATURN_CPU_MAIN,
+		SATURN_CPU_SECOND,
+		SATURN_CPU_SOUND, /* 68000 */
+		SATURN_CPU_COUNT
+	};
+
+	/* Where the console is when a state is saved */
+	enum
+	{
+		SATURN_POSITION_FRAME_END,
+		/* In the middle of a frame, stopped by the debugger before an instruction (which the debugger already knows) */
+		SATURN_POSITION_MAIN_INSTRUCTION,
+		SATURN_POSITION_SECOND_INSTRUCTION,
+		SATURN_POSITION_COUNT
+	};
+
 	/* Same order as SaturnCartridgeType */
 	enum
 	{
@@ -53,11 +72,11 @@ extern "C"
 		void* Context;
 		void (*Log)(void* context, bool isError, const char* message);
 
-		/* Debugger. cpu: 0 = main processor, 1 = second processor, 2 = sound processor (68000) */
+		/* Debugger. The addresses are those of SaturnDebug_ToDebuggerAddress. ProcessRead and ProcessWrite return the value to use. */
 		void (*ProcessInstruction)(void* context, int cpu, uint32_t pc, uint16_t opCode);
 		void (*ProcessInterrupt)(void* context, int cpu, uint32_t returnAddress, uint32_t address);
-		uint32_t (*ProcessRead)(void* context, int cpu, uint32_t addr, uint32_t value, uint8_t size, uint8_t type);
-		uint32_t (*ProcessWrite)(void* context, int cpu, uint32_t addr, uint32_t value, uint8_t size, uint8_t type);
+		uint32_t (*ProcessRead)(void* context, int cpu, uint32_t addr, uint32_t value, uint8_t size, bool isDma);
+		uint32_t (*ProcessWrite)(void* context, int cpu, uint32_t addr, uint32_t value, uint8_t size, bool isDma);
 	} SaturnGlueHost;
 
 	typedef struct SaturnGlueOptions
@@ -95,6 +114,18 @@ extern "C"
 		int64_t Clocks; /* duration of the frame, in master clocks */
 	} SaturnGlueFrame;
 
+	/* What the debugger needs in a state, and that isn't in the engine's state */
+	typedef struct SaturnGluePosition
+	{
+		uint8_t Type; /* SATURN_POSITION_* */
+		uint8_t InterlaceField;
+		uint8_t IsDelaySlotKnown[2];
+		uint32_t DelaySlotAddress[2]; /* Address after the last instruction of each SH-2 */
+		uint64_t FrameClocks; /* Master clocks since the start of the frame */
+		uint64_t Cycles; /* Cycles of the SH-2s and of the 68000 since the start of the game */
+		uint64_t SoundCycles;
+	} SaturnGluePosition;
+
 	void SaturnGlue_SetHost(const SaturnGlueHost* host);
 
 	/* Reads the disc's header without touching the console. Returns false when the file can't be opened. */
@@ -126,9 +157,11 @@ extern "C"
 	bool SaturnGlue_WasBackupWritten(void);
 	bool SaturnGlue_WasCartBackupWritten(void);
 
-	/* Returns the size of the state, 0 when it failed. *data is allocated with malloc(). */
-	uint32_t SaturnGlue_SaveState(uint8_t** data);
-	bool SaturnGlue_LoadState(const uint8_t* data, uint32_t size);
+	/* Returns the size of the state, 0 when it failed. *data is allocated with malloc(). In the middle of a frame, this only works
+	 * when the debugger is stopped before an instruction of the main processor, or of the second processor (without the complete
+	 * emulation of the cache). */
+	uint32_t SaturnGlue_SaveState(uint8_t** data, SaturnGluePosition* position);
+	bool SaturnGlue_LoadState(const uint8_t* data, uint32_t size, const SaturnGluePosition* position);
 
 	/* Values written at each frame. size: 1, 2 or 4 bytes. isCondition: nothing is written, but the next cheat is only used when the
 	 * memory has this value. */
@@ -152,7 +185,74 @@ extern "C"
 	void SaturnDebug_GetFrozen(int memory, uint32_t offset, uint32_t count, bool* out);
 	/* After a state is loaded: the frozen bytes keep their new values */
 	void SaturnDebug_RefreshFrozen(void);
-	void SaturnDebug_ClearFrozen(void);
+
+	/* What the debugger needs: instructions of each processor, and accesses to memory. The console is much slower with the
+	 * instructions. Those of the main processor are always given when those of another processor are. */
+	void SaturnDebug_SetHooks(bool mainInstructions, bool secondInstructions, bool soundInstructions, bool accesses);
+
+	/* Nothing is frozen, no hooks */
+	void SaturnDebug_Clear(void);
+
+	/* The debugger only has 27-bit addresses: this removes the bits that select the cache. The cache's own memory is shown at an
+	 * address that isn't used by the console. */
+	uint32_t SaturnDebug_ToDebuggerAddress(uint32_t addr);
+
+	typedef struct SaturnGlueSh2
+	{
+		uint32_t R[16];
+		uint32_t PC; /* Next instruction, or the current one */
+		uint32_t PR;
+		uint32_t GBR;
+		uint32_t VBR;
+		uint32_t MACH;
+		uint32_t MACL;
+		uint32_t SR;
+		uint16_t OpCode;
+		bool IsSleeping;
+		bool IsOff;
+	} SaturnGlueSh2;
+
+	typedef struct SaturnGlueM68k
+	{
+		uint32_t D[8];
+		uint32_t A[8];
+		uint32_t Usp;
+		uint32_t Ssp;
+		uint32_t PC;
+		uint16_t SR;
+		uint8_t IrqLevel;
+		bool IsStopped;
+		bool IsHalted;
+	} SaturnGlueM68k;
+
+	/* cpu: SATURN_CPU_MAIN or SATURN_CPU_SECOND. The program counter is only changed by SaturnDebug_SetProgramCounter. */
+	void SaturnDebug_GetSh2(int cpu, SaturnGlueSh2* state);
+	void SaturnDebug_SetSh2(int cpu, const SaturnGlueSh2* state);
+	void SaturnDebug_GetM68k(SaturnGlueM68k* state);
+	void SaturnDebug_SetM68k(const SaturnGlueM68k* state);
+	void SaturnDebug_SetProgramCounter(int cpu, uint32_t addr);
+
+	/* A state was loaded while the frame was running: the current instruction won't be run */
+	bool SaturnDebug_IsFrameAborted(void);
+
+	/* Cycles of a processor since the start of the game */
+	uint64_t SaturnDebug_GetCycles(int cpu);
+	/* Master clocks since the start of the frame that is running, 0 between two frames. cpu: SATURN_CPU_MAIN or SATURN_CPU_SECOND,
+	 * they aren't always at the same time. */
+	int64_t SaturnDebug_GetFrameClocks(int cpu);
+	/* The instructions use the emulated cache, too */
+	bool SaturnDebug_HasInstructionCache(void);
+	/* Line (0: the first one of the picture) and pixel that are being drawn */
+	void SaturnDebug_GetScreenPosition(int* line, int* dot);
+
+	/* Between SaturnGlue.c and SaturnDebug.inc */
+	extern SaturnGlueHost saturnGlueHost;
+	void SaturnDebug_BeginFrame(void);
+	/* Returns false when a state was loaded while the frame was running. clocks: duration of the frame. */
+	bool SaturnDebug_EndFrame(int64_t masterCycles, int64_t* clocks);
+	bool SaturnDebug_BeforeSaveState(SaturnGluePosition* position);
+	bool SaturnDebug_BeforeLoadState(void);
+	void SaturnDebug_AfterLoadState(const SaturnGluePosition* position);
 
 #ifdef __cplusplus
 }

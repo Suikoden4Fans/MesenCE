@@ -1448,7 +1448,7 @@ enum class DebuggerFlags
 	LynxDebuggerEnabled = (1 << 19),
 	NdsArm9DebuggerEnabled = (1 << 20),
 	NdsArm7DebuggerEnabled = (1 << 21),
-	NdsProcessorToolsEnabled = (1 << 22), //Another window needs to know each instruction (profiler, etc.)
+	ProcessorToolsEnabled = (1 << 22), //DS, Saturn: another window needs to know each instruction (profiler, etc.)
 	SaturnMasterDebuggerEnabled = (1 << 23),
 	SaturnSlaveDebuggerEnabled = (1 << 24),
 	SaturnM68kDebuggerEnabled = (1 << 25),

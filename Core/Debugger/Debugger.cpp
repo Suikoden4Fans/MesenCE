@@ -282,6 +282,9 @@ void Debugger::ProcessInstruction()
 		case CpuType::Lynx: GetDebugger<type, LynxDebugger>()->ProcessInstruction(); break;
 		case CpuType::NdsArm9:
 		case CpuType::NdsArm7: GetDebugger<type, NdsDebugger>()->ProcessInstruction(); break;
+		case CpuType::SaturnMaster:
+		case CpuType::SaturnSlave:
+		case CpuType::SaturnM68k: GetDebugger<type, SaturnDebugger>()->ProcessInstruction(); break;
 	}
 
 	debugger->AllowChangeProgramCounter = false;
@@ -329,6 +332,9 @@ void Debugger::ProcessMemoryRead(uint32_t addr, T& value, MemoryOperationType op
 		case CpuType::Lynx: GetDebugger<type, LynxDebugger>()->ProcessRead(addr, value, opType); break;
 		case CpuType::NdsArm9:
 		case CpuType::NdsArm7: GetDebugger<type, NdsDebugger>()->template ProcessRead<accessWidth>(addr, value, opType); break;
+		case CpuType::SaturnMaster:
+		case CpuType::SaturnSlave:
+		case CpuType::SaturnM68k: GetDebugger<type, SaturnDebugger>()->template ProcessRead<accessWidth>(addr, value, opType); break;
 	}
 
 	if(_scriptManager->HasCpuMemoryCallbacks()) {
@@ -391,6 +397,9 @@ bool Debugger::ProcessMemoryWrite(uint32_t addr, T& value, MemoryOperationType o
 		case CpuType::Lynx: GetDebugger<type, LynxDebugger>()->ProcessWrite(addr, value, opType); break;
 		case CpuType::NdsArm9:
 		case CpuType::NdsArm7: GetDebugger<type, NdsDebugger>()->template ProcessWrite<accessWidth>(addr, value, opType); break;
+		case CpuType::SaturnMaster:
+		case CpuType::SaturnSlave:
+		case CpuType::SaturnM68k: GetDebugger<type, SaturnDebugger>()->template ProcessWrite<accessWidth>(addr, value, opType); break;
 	}
 
 	if(_scriptManager->HasCpuMemoryCallbacks()) {
@@ -1020,6 +1029,9 @@ void Debugger::SetCpuState(BaseState& srcState, CpuType cpuType)
 		case CpuType::Lynx: memcpy(&dstState, &srcState, sizeof(LynxCpuState)); break;
 		case CpuType::NdsArm9: GetDebugger<CpuType::NdsArm9, NdsDebugger>()->SetCpuState((NdsCpuState&)srcState); break;
 		case CpuType::NdsArm7: GetDebugger<CpuType::NdsArm7, NdsDebugger>()->SetCpuState((NdsCpuState&)srcState); break;
+		case CpuType::SaturnMaster:
+		case CpuType::SaturnSlave:
+		case CpuType::SaturnM68k: ((SaturnDebugger*)_debuggers[(int)cpuType].Debugger.get())->SetCpuState(srcState); break;
 	}
 }
 
@@ -1425,6 +1437,9 @@ template void Debugger::ProcessInstruction<CpuType::Atari>();
 template void Debugger::ProcessInstruction<CpuType::Lynx>();
 template void Debugger::ProcessInstruction<CpuType::NdsArm9>();
 template void Debugger::ProcessInstruction<CpuType::NdsArm7>();
+template void Debugger::ProcessInstruction<CpuType::SaturnMaster>();
+template void Debugger::ProcessInstruction<CpuType::SaturnSlave>();
+template void Debugger::ProcessInstruction<CpuType::SaturnM68k>();
 
 template void Debugger::ProcessMemoryRead<CpuType::Snes>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::Sa1>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
@@ -1464,6 +1479,15 @@ template void Debugger::ProcessMemoryRead<CpuType::NdsArm9, 4>(uint32_t addr, ui
 template void Debugger::ProcessMemoryRead<CpuType::NdsArm7, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::NdsArm7, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::NdsArm7, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::SaturnMaster, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::SaturnMaster, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::SaturnMaster, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::SaturnSlave, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::SaturnSlave, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::SaturnSlave, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::SaturnM68k, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::SaturnM68k, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::SaturnM68k, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 
 template bool Debugger::ProcessMemoryWrite<CpuType::Snes>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::Sa1>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
@@ -1502,6 +1526,15 @@ template bool Debugger::ProcessMemoryWrite<CpuType::NdsArm9, 4>(uint32_t addr, u
 template bool Debugger::ProcessMemoryWrite<CpuType::NdsArm7, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::NdsArm7, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::NdsArm7, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::SaturnMaster, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::SaturnMaster, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::SaturnMaster, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::SaturnSlave, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::SaturnSlave, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::SaturnSlave, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::SaturnM68k, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::SaturnM68k, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::SaturnM68k, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 
 template void Debugger::ProcessMemoryAccess<CpuType::Nes, MemoryType::NesMapperRam, MemoryOperationType::Read>(uint32_t addr, uint8_t& value);
 template void Debugger::ProcessMemoryAccess<CpuType::Nes, MemoryType::NesMapperRam, MemoryOperationType::Write>(uint32_t addr, uint8_t& value);
@@ -1558,6 +1591,9 @@ template void Debugger::ProcessInterrupt<CpuType::Atari>(uint32_t originalPc, ui
 template void Debugger::ProcessInterrupt<CpuType::Lynx>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 template void Debugger::ProcessInterrupt<CpuType::NdsArm9>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 template void Debugger::ProcessInterrupt<CpuType::NdsArm7>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
+template void Debugger::ProcessInterrupt<CpuType::SaturnMaster>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
+template void Debugger::ProcessInterrupt<CpuType::SaturnSlave>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
+template void Debugger::ProcessInterrupt<CpuType::SaturnM68k>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 
 template void Debugger::ProcessPpuRead<CpuType::Snes>(uint16_t addr, uint8_t& value, MemoryType memoryType, MemoryOperationType opType);
 template void Debugger::ProcessPpuRead<CpuType::Gameboy>(uint16_t addr, uint8_t& value, MemoryType memoryType, MemoryOperationType opType);

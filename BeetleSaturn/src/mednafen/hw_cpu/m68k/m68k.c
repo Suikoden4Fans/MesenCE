@@ -240,6 +240,11 @@ MDFN_FASTCALL uint8_t TAS_Callback(M68K* zptr, uint8_t data)
  return data;
 }
 
+/* MesenCE: Interface/SaturnDebug.inc */
+extern bool SaturnDebug_hookM68k;
+void SaturnDebug_ProcessM68kInstruction(uint32_t pc);
+void SaturnDebug_ProcessM68kInterrupt(uint32_t return_address, uint32_t address);
+
 void NO_INLINE M68K_Run(M68K* z, int32_t run_until_time)
 {
  while(MDFN_LIKELY(z->timestamp < run_until_time))
@@ -278,7 +283,10 @@ void NO_INLINE M68K_Run(M68K* z, int32_t run_until_time)
 				 assert(z->IPL == 0x7 || z->IPL > ((GetSR(z) >> 8) & 0x7));
 				 z->XPending &= ~(XPENDING_MASK_STOPPED | XPENDING_MASK_INT | XPENDING_MASK_NMI);
 
+				 const uint32_t return_address = z->PC;	/* MesenCE */
 				 Exception(z, EXCEPTION_INT, VECNUM_INT_BASE);
+				 if(MDFN_UNLIKELY(SaturnDebug_hookM68k))	/* MesenCE */
+					 SaturnDebug_ProcessM68kInterrupt(return_address, z->PC);
 
 				 return;
 			 }
@@ -291,6 +299,8 @@ void NO_INLINE M68K_Run(M68K* z, int32_t run_until_time)
 	 //
 	 //
 	 //
+	 if(MDFN_UNLIKELY(SaturnDebug_hookM68k))	/* MesenCE */
+		 SaturnDebug_ProcessM68kInstruction(z->PC);
 	 uint16_t instr = ReadOp(z);
 	 const unsigned instr_b11_b9 = (instr >> 9) & 0x7;
 	 const unsigned instr_b2_b0 = instr & 0x7;

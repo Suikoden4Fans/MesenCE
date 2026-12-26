@@ -1033,6 +1033,29 @@ private:
 		Check("running game: power cycle, other game, second console", ok);
 	}
 
+	void CheckDebugger()
+	{
+		for(bool accurateCache : { false, true }) {
+			DebuggerChecker checker([&](string name, bool ok) { Check(name, ok); });
+			checker.Run(_folder, accurateCache);
+		}
+	}
+
+	void CheckInstructionAddresses()
+	{
+		EffectiveAddressChecker checker;
+		bool ok = true;
+		for(string program : { "debug", "processors", "writes", "picture320", "memory", "input" }) {
+			ok &= checker.Run(_folder / (program + ".bin"), _folder / "disc.cue", FolderUtilities::GetFirmwareFolder(), 30);
+		}
+		string missing = checker.GetMissingInstructions();
+		if(!missing.empty()) {
+			std::cout << "  instructions that weren't checked:\n"
+						 << missing;
+		}
+		Check("debugger: addresses used by the instructions", ok && !checker.HasError() && missing.empty());
+	}
+
 public:
 	FeatureChecks(fs::path folder, fs::path home) : _folder(folder), _home(home) {}
 
@@ -1059,6 +1082,8 @@ public:
 		run("states", &FeatureChecks::CheckSaveStates);
 		run("states", &FeatureChecks::CheckReset);
 		run("thread", &FeatureChecks::CheckRunningGame);
+		run("debugger", &FeatureChecks::CheckDebugger);
+		run("addresses", &FeatureChecks::CheckInstructionAddresses);
 		KeyManager::RegisterKeyManager(nullptr);
 		return _failures == 0 ? 0 : 1;
 	}

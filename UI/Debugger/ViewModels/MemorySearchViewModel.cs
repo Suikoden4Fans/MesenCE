@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using DataBoxControl;
 using Mesen.Config;
 using Mesen.Debugger.Utilities;
+using Mesen.Debugger.Windows;
 using Mesen.Interop;
 using Mesen.Localization;
 using Mesen.Utilities;
@@ -45,12 +46,13 @@ public partial class MemorySearchViewModel : DisposableViewModel
 	[ObservableProperty] public partial string MaxValue { get; set; } = "";
 
 	[ObservableProperty] public partial int MaxAddress { get; set; } = 0;
+	[ObservableProperty] public partial int AddressDigits { get; set; } = 0;
 
 	[ObservableProperty] public partial bool IsUndoEnabled { get; set; } = false;
 	[ObservableProperty] public partial bool IsSpecificValueEnabled { get; set; } = false;
 	[ObservableProperty] public partial bool IsSpecificAddressEnabled { get; set; } = false;
 
-	public MemorySearchValueType ValueType => new(ValueSize, Format);
+	public MemorySearchValueType ValueType => new(ValueSize, Format, MemoryType.IsBigEndian());
 
 	public int RowCount => _sortedAddresses?.Length ?? _lastSearchSnapshot.Length;
 	public byte[] MemoryState => _memoryState;
@@ -65,6 +67,9 @@ public partial class MemorySearchViewModel : DisposableViewModel
 	private int[]? _addresses = null;
 	private int[]? _sortedAddresses = null;
 	private int _searchId = 0;
+
+	//Address of the first byte of the memory (see MemoryTypeExtensions.GetBaseAddress)
+	private int _baseAddress = 0;
 
 	private byte[] _lastSearchSnapshot = Array.Empty<byte>();
 
@@ -83,6 +88,19 @@ public partial class MemorySearchViewModel : DisposableViewModel
 
 		if(Design.IsDesignMode) {
 			return;
+		}
+
+		if(ColumnWidths.Count > 2 && ColumnWidths[0] == 50) {
+			//The columns of the addresses and of the values were too small for 32 bits. The settings contain their
+			//previous size, and the window's: make them larger.
+			int previousWidth = ColumnWidths.Sum();
+			ColumnWidths[0] = 68;
+			for(int i = 1; i <= 2; i++) {
+				ColumnWidths[i] = Math.Max(ColumnWidths[i], 72);
+			}
+			if(Config.WindowSize.Width > 0) {
+				Config.WindowSize = new MesenSize() { Width = Config.WindowSize.Width + ColumnWidths.Sum() - previousWidth, Height = Config.WindowSize.Height };
+			}
 		}
 
 		OnGameLoaded();
@@ -109,6 +127,58 @@ public partial class MemorySearchViewModel : DisposableViewModel
 	partial void OnMemoryTypeChanged(MemoryType value)
 	{
 		ResetSearch();
+	}
+
+	public void InitContextMenu(Control parent)
+	{
+		AddDisposables(DebugShortcutManager.CreateContextMenu(parent, new object[] {
+			new ContextMenuAction() {
+				ActionType = ActionType.ViewInMemoryViewer,
+				HintText = () => GetSelectedAddressText(),
+				IsEnabled = () => GetSelectedAddress() >= 0,
+				OnClick = () => {
+					int address = GetSelectedAddress();
+					if(address >= 0) {
+						MemoryToolsWindow.ShowInMemoryTools(MemoryType, address);
+					}
+				}
+			},
+			new ContextMenuSeparator() { IsVisible = () => MemoryType.SupportsFreezeAddress() },
+			GetFreezeAction(ActionType.FreezeMemory, DebuggerShortcut.MemoryViewer_Freeze),
+			GetFreezeAction(ActionType.UnfreezeMemory, DebuggerShortcut.MemoryViewer_Unfreeze)
+		}));
+	}
+
+	private ContextMenuAction GetFreezeAction(ActionType action, DebuggerShortcut shortcut)
+	{
+		return new ContextMenuAction() {
+			ActionType = action,
+			HintText = () => GetSelectedAddressText(),
+			IsVisible = () => MemoryType.SupportsFreezeAddress(),
+			IsEnabled = () => GetSelectedAddress() >= 0,
+			OnClick = () => {
+				int address = GetSelectedAddress();
+				if(address >= 0 && MemoryType.SupportsFreezeAddress()) {
+					//All the bytes of the value
+					int lastAddress = Math.Min(address + (int)ValueSize, _memoryState.Length) - 1;
+					uint offset = MemoryType.GetFreezeAddressOffset();
+					DebugApi.UpdateFrozenAddresses(MemoryType.ToCpuType(), offset + (uint)address, offset + (uint)lastAddress, action == ActionType.FreezeMemory);
+				}
+			},
+			Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(shortcut)
+		};
+	}
+
+	/// <summary>Returns -1 when no row is selected</summary>
+	private int GetSelectedAddress()
+	{
+		return Selection.SelectedItem is MemoryAddressViewModel row && row.Index < RowCount ? GetAddress(row.Index) : -1;
+	}
+
+	private string GetSelectedAddressText()
+	{
+		int address = GetSelectedAddress();
+		return address >= 0 ? "$" + GetAddressText(address) : "";
 	}
 
 	public void SortCommand()
@@ -243,7 +313,7 @@ public partial class MemorySearchViewModel : DisposableViewModel
 		long compareValue = CompareTo switch {
 			MemorySearchCompareTo.PreviousSearchValue => valueType.Read(_lastSearchSnapshot, address),
 			MemorySearchCompareTo.PreviousRefreshValue => valueType.Read(_prevMemoryState, address),
-			MemorySearchCompareTo.SpecificAddress => valueType.Read(memoryState, SpecificAddress),
+			MemorySearchCompareTo.SpecificAddress => valueType.Read(memoryState, GetSpecificPosition()),
 			MemorySearchCompareTo.SpecificValue => SpecificValue,
 			_ => throw new Exception("Unsupported compare type")
 		};
@@ -265,10 +335,21 @@ public partial class MemorySearchViewModel : DisposableViewModel
 		return valueType.ToText(valueType.Read(memoryState, address));
 	}
 
-	/// <summary>Returns the address displayed by a row of the list</summary>
+	/// <summary>Returns the position in the memory of the value displayed by a row of the list</summary>
 	public int GetAddress(int row)
 	{
 		return _sortedAddresses?[row] ?? row;
+	}
+
+	/// <summary>Returns the position of the "specific address": the user can type the address or the position</summary>
+	private int GetSpecificPosition()
+	{
+		return SpecificAddress >= _baseAddress ? SpecificAddress - _baseAddress : SpecificAddress;
+	}
+
+	public string GetAddressText(int address)
+	{
+		return MemoryType.GetAddressText(address, "X4");
 	}
 
 	private void SetSearch(int[]? addresses, byte[] searchSnapshot)
@@ -320,7 +401,15 @@ public partial class MemorySearchViewModel : DisposableViewModel
 		IsUndoEnabled = false;
 
 		byte[] memoryState = DebugApi.GetMemoryState(MemoryType);
-		MaxAddress = Math.Max(0, memoryState.Length - 1);
+
+		//The new limit also changes the text box's value
+		int lastPosition = Math.Max(0, memoryState.Length - 1);
+		int specificPosition = Math.Min(GetSpecificPosition(), lastPosition);
+		_baseAddress = MemoryType.GetBaseAddress();
+		MaxAddress = _baseAddress + lastPosition;
+		AddressDigits = GetAddressText(lastPosition).Length;
+		SpecificAddress = _baseAddress + specificPosition;
+
 		SetMemoryState(memoryState);
 		SetSearch(null, memoryState);
 	}
@@ -384,7 +473,7 @@ public class MemoryAddressList : VirtualList<MemoryAddressViewModel>, IDataBoxSe
 	public int FindRow(string columnName, string text)
 	{
 		return columnName switch {
-			"Address" => FindRow(address => address.ToString("X4"), text),
+			"Address" => FindRow(address => _search.GetAddressText(address), text),
 			"Value" => FindRow(address => _search.GetValueText(address, _search.MemoryState), text),
 			"PrevValue" => FindRow(address => _search.GetValueText(address, _search.LastSearchSnapshot), text),
 			_ => -1
@@ -479,7 +568,7 @@ public class MemoryAddressViewModel : INotifyPropertyChanged, IVirtualListItem
 		}
 
 		int address = _search.GetAddress(Index);
-		_addressString = address.ToString("X4");
+		_addressString = _search.GetAddressText(address);
 
 		byte[] prevData = _search.CompareTo == MemorySearchCompareTo.PreviousRefreshValue ? _search.PrevMemoryState : _search.LastSearchSnapshot;
 

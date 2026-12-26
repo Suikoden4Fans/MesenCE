@@ -38,6 +38,10 @@ that the tests don't need an ARM compiler. After a change in `src/`: `python3 te
 `bin/nds-check programs bin/nds tests/NDS/expected.txt --record`. `disassembly.txt` is a list of instructions with their text;
 `bin/nds-check disassembly tests/NDS/disassembly.txt --record` writes it again after a change in the disassembler's style.
 
+`Saturn/` has 12 programs for the Sega Saturn (`mise run test:saturn`), in C and assembly, stored in `programs.zip`. They are used instead of
+the console's BIOS. After a change in `src/`: `python3 tests/Saturn/build.py bin/saturn` (needs `sh-elf-gcc`), then
+`bin/saturn-check programs bin/saturn tests/Saturn/expected.txt --record`.
+
 ## Working with the tests
 
 | Task | What it does |

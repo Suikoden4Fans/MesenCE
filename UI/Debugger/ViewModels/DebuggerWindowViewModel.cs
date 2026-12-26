@@ -138,6 +138,8 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Atari => new AtariStatusViewModel(),
 				CpuType.Lynx => new LynxStatusViewModel(),
 				CpuType.NdsArm9 or CpuType.NdsArm7 => new GbaStatusViewModel(CpuType),
+				CpuType.SaturnMaster or CpuType.SaturnSlave => new Sh2StatusViewModel(CpuType),
+				CpuType.SaturnM68k => new MdStatusViewModel(CpuType),
 				_ => null
 			};
 
@@ -349,7 +351,7 @@ namespace Mesen.Debugger.ViewModels
 								": " +
 								ResourceHelper.GetEnumText(brkEvent.Operation.Type) + " " +
 								brkEvent.Operation.MemType.GetShortName() +
-								" ($" + brkEvent.Operation.Address.ToString("X4") +
+								" ($" + brkEvent.Operation.MemType.GetAddressText((int)brkEvent.Operation.Address, "X4") +
 								":$" + brkEvent.Operation.Value.ToString("X2") + ")"
 							);
 						}
@@ -705,7 +707,11 @@ namespace Mesen.Debugger.ViewModels
 
 			int getAddress(CpuVectorDefinition def)
 			{
-				if(def.Type == VectorType.Indirect) {
+				if(def.Type == VectorType.Indirect && CpuType.ToMemoryType().IsBigEndian()) {
+					//32-bit values (the 68000 doesn't use the 8 upper bits of the addresses)
+					byte[] vector = DebugApi.GetMemoryValues(CpuType.ToMemoryType(), def.Address, def.Address + 3);
+					return (vector[1] << 16) | (vector[2] << 8) | vector[3];
+				} else if(def.Type == VectorType.Indirect) {
 					byte[] vector = DebugApi.GetMemoryValues(CpuType.ToMemoryType(), def.Address, def.Address + 1);
 					return vector[0] | (vector[1] << 8);
 				} else if(def.Type == VectorType.Direct) {

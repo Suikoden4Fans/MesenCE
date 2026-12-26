@@ -142,7 +142,7 @@ uint32_t MemoryDumper::GetMemorySize(MemoryType type)
 		case MemoryType::NdsArm7Memory: return 0x10000000;
 		case MemoryType::SaturnMasterMemory:
 		case MemoryType::SaturnSlaveMemory: return 0x08000000;
-		case MemoryType::SaturnM68kMemory: return 0x100000;
+		case MemoryType::SaturnM68kMemory: return 0x200000; //With the registers of the sound chip ($100000)
 		case MemoryType::SnesRegister: return 0x10000;
 		case MemoryType::SmsPort: return 0x100;
 		case MemoryType::WsPort: return 0x10000;
@@ -555,9 +555,9 @@ uint8_t MemoryDumper::InternalGetMemoryValue(MemoryType memoryType, uint32_t add
 uint16_t MemoryDumper::GetMemoryValue16(MemoryType memoryType, uint32_t address, bool disableSideEffects)
 {
 	uint32_t memorySize = GetMemorySize(memoryType);
-	uint8_t lsb = GetMemoryValue(memoryType, address);
-	uint8_t msb = GetMemoryValue(memoryType, address + 1 >= memorySize ? 0 : address + 1);
-	return (msb << 8) | lsb;
+	uint8_t b0 = GetMemoryValue(memoryType, address);
+	uint8_t b1 = GetMemoryValue(memoryType, address + 1 >= memorySize ? 0 : address + 1);
+	return DebugUtilities::IsBigEndian(memoryType) ? ((b0 << 8) | b1) : ((b1 << 8) | b0);
 }
 
 uint32_t MemoryDumper::GetMemoryValue32(MemoryType memoryType, uint32_t address, bool disableSideEffects)
@@ -567,23 +567,25 @@ uint32_t MemoryDumper::GetMemoryValue32(MemoryType memoryType, uint32_t address,
 	uint8_t b1 = GetMemoryValue(memoryType, address + 1 >= memorySize ? 0 : address + 1);
 	uint8_t b2 = GetMemoryValue(memoryType, address + 2 >= memorySize ? 0 : address + 2);
 	uint8_t b3 = GetMemoryValue(memoryType, address + 3 >= memorySize ? 0 : address + 3);
-	return (b3 << 24) | (b2 << 16) | (b1 << 8) | b0;
+	return DebugUtilities::IsBigEndian(memoryType) ? ((b0 << 24) | (b1 << 16) | (b2 << 8) | b3) : ((b3 << 24) | (b2 << 16) | (b1 << 8) | b0);
 }
 
 void MemoryDumper::SetMemoryValue16(MemoryType memoryType, uint32_t address, uint16_t value, bool disableSideEffects)
 {
 	DebugBreakHelper helper(_debugger);
-	SetMemoryValue(memoryType, address, (uint8_t)value, disableSideEffects);
-	SetMemoryValue(memoryType, address + 1, (uint8_t)(value >> 8), disableSideEffects);
+	bool bigEndian = DebugUtilities::IsBigEndian(memoryType);
+	for(int i = 0; i < 2; i++) {
+		SetMemoryValue(memoryType, address + i, (uint8_t)(value >> ((bigEndian ? 1 - i : i) * 8)), disableSideEffects);
+	}
 }
 
 void MemoryDumper::SetMemoryValue32(MemoryType memoryType, uint32_t address, uint32_t value, bool disableSideEffects)
 {
 	DebugBreakHelper helper(_debugger);
-	SetMemoryValue(memoryType, address, (uint8_t)value, disableSideEffects);
-	SetMemoryValue(memoryType, address + 1, (uint8_t)(value >> 8), disableSideEffects);
-	SetMemoryValue(memoryType, address + 2, (uint8_t)(value >> 16), disableSideEffects);
-	SetMemoryValue(memoryType, address + 3, (uint8_t)(value >> 24), disableSideEffects);
+	bool bigEndian = DebugUtilities::IsBigEndian(memoryType);
+	for(int i = 0; i < 4; i++) {
+		SetMemoryValue(memoryType, address + i, (uint8_t)(value >> ((bigEndian ? 3 - i : i) * 8)), disableSideEffects);
+	}
 }
 
 bool MemoryDumper::HasUndoHistory()

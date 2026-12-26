@@ -11,6 +11,7 @@
 #include "SaturnGlue.h"
 
 static_assert((int)SaturnMemoryId::Bios == SATURN_MEM_BIOS && (int)SaturnMemoryId::Count == SATURN_MEM_COUNT);
+static_assert((int)SaturnCpuId::Sound == SATURN_CPU_SOUND);
 static_assert((int)SaturnCartridgeType::Rom == SATURN_CART_ROM);
 static_assert((int)SaturnCacheMode::Accurate == SATURN_CACHE_ACCURATE);
 
@@ -42,12 +43,13 @@ struct SaturnCore::Impl
 	void Suspend();
 	bool HasSameConsole(const Impl& other);
 	void ApplySettings();
+	void SetEngineHost();
 	bool SelectDisc(const std::string& path);
 	int GetEnginePort(int device);
 	void SelectDevice(int device, SaturnDeviceType type);
 	std::string FindDisc(const std::string& name);
 
-	void WriteState(std::vector<uint8_t>& out);
+	bool WriteState(std::vector<uint8_t>& out);
 	bool ReadState(const uint8_t* data, uint32_t size);
 	std::vector<uint8_t> ReadBackup(bool cartridge);
 	void WriteBackup(bool cartridge, const std::vector<uint8_t>& data);
@@ -91,6 +93,28 @@ public:
 static void LogMessage(void* context, bool isError, const char* message)
 {
 	((SaturnCore::Impl*)context)->Host->ProcessLogMessage(isError, message);
+}
+
+static void ProcessInstruction(void* context, int cpu, uint32_t pc, uint16_t opCode)
+{
+	((SaturnCore::Impl*)context)->Host->ProcessInstruction((SaturnCpuId)cpu, pc, opCode);
+}
+
+static void ProcessInterrupt(void* context, int cpu, uint32_t returnAddress, uint32_t address)
+{
+	((SaturnCore::Impl*)context)->Host->ProcessInterrupt((SaturnCpuId)cpu, returnAddress, address);
+}
+
+static uint32_t ProcessRead(void* context, int cpu, uint32_t addr, uint32_t value, uint8_t size, bool isDma)
+{
+	((SaturnCore::Impl*)context)->Host->ProcessRead((SaturnCpuId)cpu, addr, value, size, isDma);
+	return value;
+}
+
+static uint32_t ProcessWrite(void* context, int cpu, uint32_t addr, uint32_t value, uint8_t size, bool isDma)
+{
+	((SaturnCore::Impl*)context)->Host->ProcessWrite((SaturnCpuId)cpu, addr, value, size, isDma);
+	return value;
 }
 
 static std::filesystem::path ToPath(const std::string& path)
@@ -274,13 +298,22 @@ std::unique_ptr<SaturnCore> SaturnCore::Create(ISaturnCoreHost* host, const Satu
 	return core;
 }
 
-//Turns the console on
-bool SaturnCore::Impl::Load()
+void SaturnCore::Impl::SetEngineHost()
 {
 	SaturnGlueHost glueHost = {};
 	glueHost.Context = this;
 	glueHost.Log = LogMessage;
+	glueHost.ProcessInstruction = ::ProcessInstruction;
+	glueHost.ProcessInterrupt = ::ProcessInterrupt;
+	glueHost.ProcessRead = ::ProcessRead;
+	glueHost.ProcessWrite = ::ProcessWrite;
 	SaturnGlue_SetHost(&glueHost);
+}
+
+//Turns the console on
+bool SaturnCore::Impl::Load()
+{
+	SetEngineHost();
 
 	std::string disc = Settings.DiscPath;
 	if(IsDiscList(disc)) {
@@ -369,7 +402,7 @@ void SaturnCore::Impl::Suspend()
 			}
 		}
 	}
-	SaturnDebug_ClearFrozen();
+	SaturnDebug_Clear();
 }
 
 //Puts this console in the engine
@@ -386,10 +419,7 @@ bool SaturnCore::Impl::Activate()
 		activeCore = nullptr;
 		if(HasSameConsole(*previous)) {
 			isLoaded = true;
-			SaturnGlueHost glueHost = {};
-			glueHost.Context = this;
-			glueHost.Log = LogMessage;
-			SaturnGlue_SetHost(&glueHost);
+			SetEngineHost();
 			memcpy(Devices, previous->Devices, sizeof(Devices));
 			Disc = previous->Disc;
 			ApplySettings();
@@ -434,7 +464,28 @@ uint32_t SaturnCore::GetClockRate()
 
 uint64_t SaturnCore::GetClock()
 {
-	return _impl->Clock;
+	return GetCpuClock(SaturnCpuId::Main);
+}
+
+uint64_t SaturnCore::GetCpuClock(SaturnCpuId cpu)
+{
+	return _impl->Clock + (activeCore == _impl.get() ? SaturnDebug_GetFrameClocks(cpu == SaturnCpuId::Second ? SATURN_CPU_SECOND : SATURN_CPU_MAIN) : 0);
+}
+
+bool SaturnCore::HasInstructionCache()
+{
+	return activeCore == _impl.get() && SaturnDebug_HasInstructionCache();
+}
+
+void SaturnCore::GetScreenPosition(uint32_t& line, uint32_t& dot)
+{
+	int y = 0;
+	int x = 0;
+	if(activeCore == _impl.get()) {
+		SaturnDebug_GetScreenPosition(&y, &x);
+	}
+	line = y;
+	dot = x;
 }
 
 const SaturnDiscInfo& SaturnCore::GetDiscInfo()
@@ -645,6 +696,99 @@ void SaturnCore::GetFrozen(SaturnMemoryId id, uint32_t offset, uint32_t count, b
 	}
 }
 
+void SaturnCore::SetHooks(bool mainInstructions, bool secondInstructions, bool soundInstructions, bool accesses)
+{
+	EngineLock lock(_impl.get());
+	if(lock.HasAccess() && _impl->Activate()) {
+		SaturnDebug_SetHooks(mainInstructions, secondInstructions, soundInstructions, accesses);
+	}
+}
+
+SaturnSh2Registers SaturnCore::GetSh2Registers(SaturnCpuId cpu)
+{
+	SaturnSh2Registers regs;
+	if(activeCore == _impl.get()) {
+		SaturnGlueSh2 state = {};
+		SaturnDebug_GetSh2((int)cpu, &state);
+		memcpy(regs.R, state.R, sizeof(regs.R));
+		regs.PC = state.PC;
+		regs.PR = state.PR;
+		regs.GBR = state.GBR;
+		regs.VBR = state.VBR;
+		regs.MACH = state.MACH;
+		regs.MACL = state.MACL;
+		regs.SR = state.SR;
+		regs.OpCode = state.OpCode;
+		regs.Sleeping = state.IsSleeping;
+		regs.Off = state.IsOff;
+	}
+	return regs;
+}
+
+void SaturnCore::SetSh2Registers(SaturnCpuId cpu, const SaturnSh2Registers& regs)
+{
+	if(activeCore == _impl.get()) {
+		SaturnGlueSh2 state = {};
+		memcpy(state.R, regs.R, sizeof(state.R));
+		state.PR = regs.PR;
+		state.GBR = regs.GBR;
+		state.VBR = regs.VBR;
+		state.MACH = regs.MACH;
+		state.MACL = regs.MACL;
+		state.SR = regs.SR;
+		SaturnDebug_SetSh2((int)cpu, &state);
+	}
+}
+
+SaturnM68kRegisters SaturnCore::GetM68kRegisters()
+{
+	SaturnM68kRegisters regs;
+	if(activeCore == _impl.get()) {
+		SaturnGlueM68k state = {};
+		SaturnDebug_GetM68k(&state);
+		memcpy(regs.D, state.D, sizeof(regs.D));
+		memcpy(regs.A, state.A, sizeof(regs.A));
+		regs.Usp = state.Usp;
+		regs.Ssp = state.Ssp;
+		regs.PC = state.PC;
+		regs.SR = state.SR;
+		regs.IrqLevel = state.IrqLevel;
+		regs.Stopped = state.IsStopped;
+		regs.Halted = state.IsHalted;
+	}
+	return regs;
+}
+
+void SaturnCore::SetM68kRegisters(const SaturnM68kRegisters& regs)
+{
+	if(activeCore == _impl.get()) {
+		SaturnGlueM68k state = {};
+		memcpy(state.D, regs.D, sizeof(state.D));
+		memcpy(state.A, regs.A, sizeof(state.A));
+		state.Usp = regs.Usp;
+		state.Ssp = regs.Ssp;
+		state.SR = regs.SR;
+		SaturnDebug_SetM68k(&state);
+	}
+}
+
+void SaturnCore::SetProgramCounter(SaturnCpuId cpu, uint32_t addr)
+{
+	if(activeCore == _impl.get()) {
+		SaturnDebug_SetProgramCounter((int)cpu, addr);
+	}
+}
+
+uint64_t SaturnCore::GetCycleCount(SaturnCpuId cpu)
+{
+	return activeCore == _impl.get() ? SaturnDebug_GetCycles((int)cpu) : 0;
+}
+
+bool SaturnCore::IsFrameAborted()
+{
+	return activeCore == _impl.get() && SaturnDebug_IsFrameAborted();
+}
+
 std::vector<uint8_t> SaturnCore::Impl::ReadBackup(bool cartridge)
 {
 	if(activeCore != this) {
@@ -724,9 +868,10 @@ void SaturnCore::SetCheats(const std::vector<Cheat>& cheats)
 
 //---- States: a header with what isn't in the engine's state, then the engine's state ----
 
-static constexpr uint32_t StateVersion = 1;
+//Version 1 didn't have the part for the debugger
+static constexpr uint32_t StateVersion = 2;
 
-void SaturnCore::Impl::WriteState(std::vector<uint8_t>& out)
+bool SaturnCore::Impl::WriteState(std::vector<uint8_t>& out)
 {
 	std::string discName = GetFileName(Disc);
 	auto write = [&](uint64_t value, int size) {
@@ -736,12 +881,25 @@ void SaturnCore::Impl::WriteState(std::vector<uint8_t>& out)
 	};
 
 	uint8_t* data = nullptr;
-	uint32_t size = SaturnGlue_SaveState(&data);
+	SaturnGluePosition position = {};
+	uint32_t size = SaturnGlue_SaveState(&data, &position);
 
 	out.clear();
+	if(size == 0) {
+		return false;
+	}
+
 	out.reserve(size + 512);
 	write(StateVersion, 4);
-	write(Clock, 8);
+	write(Clock + position.FrameClocks, 8);
+	write(position.Type, 1);
+	write(position.InterlaceField, 1);
+	for(int i = 0; i < 2; i++) {
+		write(position.IsDelaySlotKnown[i], 1);
+		write(position.DelaySlotAddress[i], 4);
+	}
+	write(position.Cycles, 8);
+	write(position.SoundCycles, 8);
 	for(SaturnDeviceType device : Devices) {
 		write((uint64_t)device, 1);
 	}
@@ -750,6 +908,7 @@ void SaturnCore::Impl::WriteState(std::vector<uint8_t>& out)
 	write(size, 4);
 	out.insert(out.end(), data, data + size);
 	free(data);
+	return true;
 }
 
 std::string SaturnCore::Impl::FindDisc(const std::string& name)
@@ -781,10 +940,22 @@ bool SaturnCore::Impl::ReadState(const uint8_t* data, uint32_t size)
 		return value;
 	};
 
-	if(read(4) != StateVersion) {
+	uint32_t version = (uint32_t)read(4);
+	if(version == 0 || version > StateVersion) {
 		return false;
 	}
 	uint64_t clock = read(8);
+	SaturnGluePosition position = {};
+	if(version >= 2) {
+		position.Type = (uint8_t)read(1);
+		position.InterlaceField = (uint8_t)read(1) & 0x01;
+		for(int i = 0; i < 2; i++) {
+			position.IsDelaySlotKnown[i] = (uint8_t)read(1);
+			position.DelaySlotAddress[i] = (uint32_t)read(4);
+		}
+		position.Cycles = read(8);
+		position.SoundCycles = read(8);
+	}
 	SaturnDeviceType devices[SaturnInput::DeviceCount];
 	for(SaturnDeviceType& device : devices) {
 		device = (SaturnDeviceType)std::min<uint64_t>(read(1), (uint64_t)SaturnDeviceType::LightGun);
@@ -811,7 +982,7 @@ bool SaturnCore::Impl::ReadState(const uint8_t* data, uint32_t size)
 		SelectDevice(i, devices[i]);
 	}
 
-	if(!SaturnGlue_LoadState(data, stateSize)) {
+	if(!SaturnGlue_LoadState(data, stateSize, &position)) {
 		return false;
 	}
 	Clock = clock;
@@ -819,16 +990,14 @@ bool SaturnCore::Impl::ReadState(const uint8_t* data, uint32_t size)
 	return true;
 }
 
-void SaturnCore::SaveState(std::vector<uint8_t>& out)
+bool SaturnCore::SaveState(std::vector<uint8_t>& out)
 {
 	EngineLock lock(_impl.get());
 	if(activeCore == _impl.get()) {
-		if(lock.HasAccess()) {
-			_impl->WriteState(out);
-		}
-	} else {
-		out = _impl->StoredState;
+		return lock.HasAccess() && _impl->WriteState(out);
 	}
+	out = _impl->StoredState;
+	return true;
 }
 
 bool SaturnCore::LoadState(const uint8_t* data, uint32_t size)

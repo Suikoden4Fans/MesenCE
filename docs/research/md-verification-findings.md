@@ -2031,3 +2031,36 @@ Mega Drive: 11 of 1,130 flagged, 8 reviewed. Sega CD 3 of 30, 32X 0 of 40.
   these four in the previous version.
 - The trace logger's default format didn't include the registers of the 68000, the Z80 and the SH-2s, although the core knows
   them. Now it does, and the help of the custom format lists them (it stopped with an exception before).
+
+## C20: 16 and 32-bit values were read with the wrong byte order (fixed) (2026-12-26)
+
+- **Reproduction:** memory search window, Work RAM, 16-bit: the value `$1234` of a game (`move.w #$1234,...`) is shown as `$3412`, and can't be
+  found. The same in the memory viewer's search ("Integer"), in tooltips, in conditions and watches (`{$FF0000}`), and with Lua's
+  `read16`, `read32`, `write16` and `write32`.
+- **Cause:** MesenCE's other consoles store the lower byte first. The 68000 and the SH-2 are big endian processors: the upper byte is
+  first (Motorola's and Hitachi's programming manuals).
+- **Fix:** `DebugUtilities::IsBigEndian` (and `IsBigEndian` in `MemoryTypeExtensions.cs`) says which memories have this order: those of the
+  68000 (Mega Drive, Sega CD, Saturn) and of the SH-2 (32X, Saturn). Not the Z80's memory, and not the palette and the vertical scroll
+  RAM, which are arrays of 16-bit values in the emulator's own order.
+- **Lua scripts** that changed the order of the bytes themselves after `read16` or `read32` must not do it anymore.
+- **Test:** `tests/MD/mcd/debugger.lua` (`test:md-synthetic`; it had the wrong order as its expected value), `test:ui-number-box`, and the
+  scripts and breakpoints of `test:saturn`.
+- Found at the same time in the memory viewer's search: "Integer, any size" always searched for a 32-bit value. Now it uses the smallest
+  size that can contain the value.
+
+## C21: "Go to" → "Reset", "HInt" and "VInt" showed another address (fixed) (2026-12-26)
+
+- **Reproduction:** debugger of the 68000, Search → Go to...: the address of these handlers is `$0000` when they are in the first 64 KB
+  of the cartridge.
+- **Cause:** the addresses in the 68000's vector table have 32 bits, with the upper byte first. The window read 16 bits, lower byte first, like for
+  the 6502 and the 65816.
+- **Fix:** `InitGoToCpuVectorActions` in `DebuggerWindowViewModel.cs`.
+
+## C22: the debugger's windows didn't show which code had run (fixed) (2026-12-26)
+
+- **Reproduction:** debugger of the 68000 or of an SH-2 of the 32X: the instructions that just ran have the color of code that never ran,
+  "Code" stays at 0 %, and the list of functions is empty. `emu.getCdlData` in `tests/MD/mcd/debugger.lua` and
+  `tests/MD/m32x/debugger.lua` (these new checks fail with the old code).
+- **Cause:** the 68000 and the Z80 each had their own code/data log of the ROM, and the windows read the last one, the Z80's. The two SH-2
+  also had two logs of the SDRAM.
+- **Fix:** both processors use the same log (`_cdl` in `MdDebugger` and `Sh2Debugger`), like the 65816 and the SA-1 of the SNES.

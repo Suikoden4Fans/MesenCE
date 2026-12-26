@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "src")
 
 #Values of TEST in main.c
-PROGRAMS = ["picture320", "picture352", "picture704", "picture640", "input", "backup", "disc", "sound", "processors", "writes", "memory"]
+PROGRAMS = ["picture320", "picture352", "picture704", "picture640", "input", "backup", "disc", "sound", "processors", "writes", "memory", "debug"]
 
 DATA_SECTORS = 400
 MUSIC_SECTORS = 225 #3 seconds
@@ -24,8 +24,9 @@ SILENCE = 150 #sectors between the tracks, and before the first one
 
 def build_program(index, folder):
 	base = os.path.join(folder, "program")
+	sources = [os.path.join(SRC, name) for name in ("start.s", "main.c") + (("debug.s",) if PROGRAMS[index] == "debug" else ())]
 	flags = ["-m2", "-mb", "-O2", "-ffreestanding", "-nostdlib", "-fno-builtin", "-Wall", "-Wextra", "-Wno-main", "-DTEST=%d" % index]
-	subprocess.run(["sh-elf-gcc", *flags, "-T", os.path.join(SRC, "test.ld"), os.path.join(SRC, "start.s"), os.path.join(SRC, "main.c"), "-lgcc", "-o", base + ".elf"], check=True)
+	subprocess.run(["sh-elf-gcc", *flags, "-T", os.path.join(SRC, "test.ld"), *sources, "-lgcc", "-o", base + ".elf"], check=True)
 	subprocess.run(["sh-elf-objcopy", "-O", "binary", base + ".elf", base + ".bin"], check=True)
 	with open(base + ".bin", "rb") as f:
 		program = f.read()

@@ -1,5 +1,6 @@
 # Program (tests/Saturn/src), then the checksums (CRC32) of the file and of the pictures, the RAM and the sound of 90 frames (disc.bin: 300)
 backup.bin 42B2D5DB 2E8C0C22 15878BC3 F8957189
+debug.bin EAEC6E82 630EE6B2 DFF3B32F F8957189
 disc.bin C9A51BAA 168A982A 0AEFA165 BF0651BE
 input.bin 1B028D18 3DA2B266 E9BDBB62 F8957189
 memory.bin 13982007 216AFB0C E6BE26EA F8957189

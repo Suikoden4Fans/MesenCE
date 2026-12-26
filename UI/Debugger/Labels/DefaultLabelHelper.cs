@@ -40,6 +40,8 @@ namespace Mesen.Debugger.Labels
 				SetLynxDefaultLabels();
 			} else if(cpuTypes.Contains(CpuType.NdsArm9)) {
 				SetNdsDefaultLabels();
+			} else if(cpuTypes.Contains(CpuType.SaturnMaster)) {
+				SetSaturnDefaultLabels();
 			}
 		}
 
@@ -874,6 +876,271 @@ namespace Mesen.Debugger.Labels
 			addArm7Label(0x514, 2, "SNDCAP0LEN", "Sound Capture 0 Length");
 			addArm7Label(0x518, 4, "SNDCAP1DAD", "Sound Capture 1 Destination Address");
 			addArm7Label(0x51C, 2, "SNDCAP1LEN", "Sound Capture 1 Length");
+		}
+
+		private static void SetSaturnDefaultLabels()
+		{
+			//The names must be different for each processor
+			SetSaturnSh2Labels(MemoryType.SaturnMasterMemory, "");
+			SetSaturnSh2Labels(MemoryType.SaturnSlaveMemory, "_SLAVE");
+			SetSaturnSoundLabels(MemoryType.SaturnM68kMemory, 0x100000, "_68K");
+		}
+
+		private static void AddSaturnLabel(MemoryType memType, uint addr, uint length, string label, string desc)
+		{
+			LabelManager.SetLabel(new CodeLabel() {
+				Address = addr,
+				Length = length,
+				MemoryType = memType,
+				Label = label,
+				Comment = desc
+			}, false);
+		}
+
+		private static void SetSaturnSh2Labels(MemoryType memType, string suffix)
+		{
+			Action<uint, uint, string, string> addLabel = (addr, length, label, desc) => AddSaturnLabel(memType, addr, length, label + suffix, desc);
+
+			//SMPC: 8-bit registers at odd addresses
+			for(uint i = 0; i < 7; i++) {
+				addLabel(0x00100001 + i * 2, 1, $"SMPC_IREG{i}", $"System Manager: Input Register {i}");
+			}
+			addLabel(0x0010001F, 1, "SMPC_COMREG", "System Manager: Command");
+			for(uint i = 0; i < 32; i++) {
+				addLabel(0x00100021 + i * 2, 1, $"SMPC_OREG{i}", $"System Manager: Output Register {i}");
+			}
+			addLabel(0x00100061, 1, "SMPC_SR", "System Manager: Status");
+			addLabel(0x00100063, 1, "SMPC_SF", "System Manager: Status Flag (1 = busy)");
+			addLabel(0x00100075, 1, "SMPC_PDR1", "Port Data (port 1)");
+			addLabel(0x00100077, 1, "SMPC_PDR2", "Port Data (port 2)");
+			addLabel(0x00100079, 1, "SMPC_DDR1", "Port Direction (port 1)");
+			addLabel(0x0010007B, 1, "SMPC_DDR2", "Port Direction (port 2)");
+			addLabel(0x0010007D, 1, "SMPC_IOSEL", "Ports: Direct or System Manager Mode");
+			addLabel(0x0010007F, 1, "SMPC_EXLE", "Ports: External Latch Enable (light gun)");
+
+			//A write starts the input capture of a processor's timer
+			addLabel(0x01000000, 2, "SLAVE_FTI", "Input Capture of the Slave SH-2's Timer");
+			addLabel(0x01800000, 2, "MASTER_FTI", "Input Capture of the Master SH-2's Timer");
+
+			//CD block
+			addLabel(0x05890000, 4, "CD_DATA", "CD Block: Data Transfer");
+			addLabel(0x05890008, 2, "CD_HIRQ", "CD Block: Interrupt Request");
+			addLabel(0x0589000C, 2, "CD_HIRQMASK", "CD Block: Interrupt Mask");
+			for(uint i = 0; i < 4; i++) {
+				addLabel(0x05890018 + i * 4, 2, $"CD_CR{i + 1}", $"CD Block: Command/Response {i + 1}");
+			}
+
+			SetSaturnSoundLabels(memType, 0x05B00000, suffix);
+
+			//VDP1
+			(uint offset, string label, string desc)[] vdp1 = [
+				(0x00, "TVMR", "TV Mode"),
+				(0x02, "FBCR", "Frame Buffer Switch Mode"),
+				(0x04, "PTMR", "Drawing Start"),
+				(0x06, "EWDR", "Erase/Write Data"),
+				(0x08, "EWLR", "Erase/Write Upper Left Corner"),
+				(0x0A, "EWRR", "Erase/Write Lower Right Corner"),
+				(0x0C, "ENDR", "Drawing Stop"),
+				(0x10, "EDSR", "Drawing End Status"),
+				(0x12, "LOPR", "Last Command Address"),
+				(0x14, "COPR", "Current Command Address"),
+				(0x16, "MODR", "Mode Status")
+			];
+			foreach((uint offset, string label, string desc) in vdp1) {
+				addLabel(0x05D00000 + offset, 2, "VDP1_" + label, "VDP1: " + desc);
+			}
+
+			//VDP2
+			(uint offset, string label, string desc)[] vdp2 = [
+				(0x000, "TVMD", "TV Screen Mode"),
+				(0x002, "EXTEN", "External Signal Enable"),
+				(0x004, "TVSTAT", "Screen Status"),
+				(0x006, "VRSIZE", "VRAM Size"),
+				(0x008, "HCNT", "H Counter"),
+				(0x00A, "VCNT", "V Counter"),
+				(0x00E, "RAMCTL", "RAM Control"),
+				(0x010, "CYCA0L", "VRAM Cycle Pattern (bank A0, T0-T3)"),
+				(0x012, "CYCA0U", "VRAM Cycle Pattern (bank A0, T4-T7)"),
+				(0x014, "CYCA1L", "VRAM Cycle Pattern (bank A1, T0-T3)"),
+				(0x016, "CYCA1U", "VRAM Cycle Pattern (bank A1, T4-T7)"),
+				(0x018, "CYCB0L", "VRAM Cycle Pattern (bank B0, T0-T3)"),
+				(0x01A, "CYCB0U", "VRAM Cycle Pattern (bank B0, T4-T7)"),
+				(0x01C, "CYCB1L", "VRAM Cycle Pattern (bank B1, T0-T3)"),
+				(0x01E, "CYCB1U", "VRAM Cycle Pattern (bank B1, T4-T7)"),
+				(0x020, "BGON", "Screen Display Enable"),
+				(0x022, "MZCTL", "Mosaic Control"),
+				(0x024, "SFSEL", "Special Function Code Select"),
+				(0x026, "SFCODE", "Special Function Code"),
+				(0x028, "CHCTLA", "Character Control (NBG0, NBG1)"),
+				(0x02A, "CHCTLB", "Character Control (NBG2, NBG3, RBG0)"),
+				(0x02C, "BMPNA", "Bitmap Palette Number (NBG0, NBG1)"),
+				(0x02E, "BMPNB", "Bitmap Palette Number (RBG0)"),
+				(0x030, "PNCN0", "Pattern Name Control (NBG0)"),
+				(0x032, "PNCN1", "Pattern Name Control (NBG1)"),
+				(0x034, "PNCN2", "Pattern Name Control (NBG2)"),
+				(0x036, "PNCN3", "Pattern Name Control (NBG3)"),
+				(0x038, "PNCR", "Pattern Name Control (RBG0)"),
+				(0x03A, "PLSZ", "Plane Size"),
+				(0x03C, "MPOFN", "Map Offset (NBG0-NBG3)"),
+				(0x03E, "MPOFR", "Map Offset (rotation parameters A and B)"),
+				(0x040, "MPABN0", "Map (NBG0, planes A and B)"),
+				(0x042, "MPCDN0", "Map (NBG0, planes C and D)"),
+				(0x044, "MPABN1", "Map (NBG1, planes A and B)"),
+				(0x046, "MPCDN1", "Map (NBG1, planes C and D)"),
+				(0x048, "MPABN2", "Map (NBG2, planes A and B)"),
+				(0x04A, "MPCDN2", "Map (NBG2, planes C and D)"),
+				(0x04C, "MPABN3", "Map (NBG3, planes A and B)"),
+				(0x04E, "MPCDN3", "Map (NBG3, planes C and D)"),
+				(0x090, "SCXN2", "Scroll X (NBG2)"),
+				(0x092, "SCYN2", "Scroll Y (NBG2)"),
+				(0x094, "SCXN3", "Scroll X (NBG3)"),
+				(0x096, "SCYN3", "Scroll Y (NBG3)"),
+				(0x098, "ZMCTL", "Reduction Enable"),
+				(0x09A, "SCRCTL", "Line and Vertical Cell Scroll Control"),
+				(0x09C, "VCSTAU", "Vertical Cell Scroll Table Address (upper)"),
+				(0x09E, "VCSTAL", "Vertical Cell Scroll Table Address (lower)"),
+				(0x0A0, "LSTA0U", "Line Scroll Table Address (NBG0, upper)"),
+				(0x0A2, "LSTA0L", "Line Scroll Table Address (NBG0, lower)"),
+				(0x0A4, "LSTA1U", "Line Scroll Table Address (NBG1, upper)"),
+				(0x0A6, "LSTA1L", "Line Scroll Table Address (NBG1, lower)"),
+				(0x0A8, "LCTAU", "Line Color Screen Table Address (upper)"),
+				(0x0AA, "LCTAL", "Line Color Screen Table Address (lower)"),
+				(0x0AC, "BKTAU", "Back Screen Table Address (upper)"),
+				(0x0AE, "BKTAL", "Back Screen Table Address (lower)"),
+				(0x0B0, "RPMD", "Rotation Parameter Mode"),
+				(0x0B2, "RPRCTL", "Rotation Parameter Read Control"),
+				(0x0B4, "KTCTL", "Coefficient Table Control"),
+				(0x0B6, "KTAOF", "Coefficient Table Address Offset"),
+				(0x0B8, "OVPNRA", "Screen-Over Pattern Name (rotation parameter A)"),
+				(0x0BA, "OVPNRB", "Screen-Over Pattern Name (rotation parameter B)"),
+				(0x0BC, "RPTAU", "Rotation Parameter Table Address (upper)"),
+				(0x0BE, "RPTAL", "Rotation Parameter Table Address (lower)"),
+				(0x0C0, "WPSX0", "Window 0 Start X"),
+				(0x0C2, "WPSY0", "Window 0 Start Y"),
+				(0x0C4, "WPEX0", "Window 0 End X"),
+				(0x0C6, "WPEY0", "Window 0 End Y"),
+				(0x0C8, "WPSX1", "Window 1 Start X"),
+				(0x0CA, "WPSY1", "Window 1 Start Y"),
+				(0x0CC, "WPEX1", "Window 1 End X"),
+				(0x0CE, "WPEY1", "Window 1 End Y"),
+				(0x0D0, "WCTLA", "Window Control (NBG0, NBG1)"),
+				(0x0D2, "WCTLB", "Window Control (NBG2, NBG3)"),
+				(0x0D4, "WCTLC", "Window Control (RBG0, sprites)"),
+				(0x0D6, "WCTLD", "Window Control (rotation parameters, color calculation)"),
+				(0x0D8, "LWTA0U", "Line Window Table Address (window 0, upper)"),
+				(0x0DA, "LWTA0L", "Line Window Table Address (window 0, lower)"),
+				(0x0DC, "LWTA1U", "Line Window Table Address (window 1, upper)"),
+				(0x0DE, "LWTA1L", "Line Window Table Address (window 1, lower)"),
+				(0x0E0, "SPCTL", "Sprite Control"),
+				(0x0E2, "SDCTL", "Shadow Control"),
+				(0x0E4, "CRAOFA", "Color RAM Address Offset (NBG0-NBG3)"),
+				(0x0E6, "CRAOFB", "Color RAM Address Offset (RBG0, sprites)"),
+				(0x0E8, "LNCLEN", "Line Color Screen Enable"),
+				(0x0EA, "SFPRMD", "Special Priority Mode"),
+				(0x0EC, "CCCTL", "Color Calculation Control"),
+				(0x0EE, "SFCCMD", "Special Color Calculation Mode"),
+				(0x0F0, "PRISA", "Priority (sprites 0 and 1)"),
+				(0x0F2, "PRISB", "Priority (sprites 2 and 3)"),
+				(0x0F4, "PRISC", "Priority (sprites 4 and 5)"),
+				(0x0F6, "PRISD", "Priority (sprites 6 and 7)"),
+				(0x0F8, "PRINA", "Priority (NBG0, NBG1)"),
+				(0x0FA, "PRINB", "Priority (NBG2, NBG3)"),
+				(0x0FC, "PRIR", "Priority (RBG0)"),
+				(0x100, "CCRSA", "Color Calculation Ratio (sprites 0 and 1)"),
+				(0x102, "CCRSB", "Color Calculation Ratio (sprites 2 and 3)"),
+				(0x104, "CCRSC", "Color Calculation Ratio (sprites 4 and 5)"),
+				(0x106, "CCRSD", "Color Calculation Ratio (sprites 6 and 7)"),
+				(0x108, "CCRNA", "Color Calculation Ratio (NBG0, NBG1)"),
+				(0x10A, "CCRNB", "Color Calculation Ratio (NBG2, NBG3)"),
+				(0x10C, "CCRR", "Color Calculation Ratio (RBG0)"),
+				(0x10E, "CCRLB", "Color Calculation Ratio (line color screen, back screen)"),
+				(0x110, "CLOFEN", "Color Offset Enable"),
+				(0x112, "CLOFSL", "Color Offset Select"),
+				(0x114, "COAR", "Color Offset A (red)"),
+				(0x116, "COAG", "Color Offset A (green)"),
+				(0x118, "COAB", "Color Offset A (blue)"),
+				(0x11A, "COBR", "Color Offset B (red)"),
+				(0x11C, "COBG", "Color Offset B (green)"),
+				(0x11E, "COBB", "Color Offset B (blue)")
+			];
+			foreach((uint offset, string label, string desc) in vdp2) {
+				addLabel(0x05F80000 + offset, 2, "VDP2_" + label, "VDP2: " + desc);
+			}
+			foreach((uint start, string name) in new[] { (0x050u, "A"), (0x060u, "B") }) {
+				string planes = "ABCDEFGHIJKLMNOP";
+				for(int i = 0; i < 8; i++) {
+					string plane = planes.Substring(i * 2, 2);
+					addLabel(0x05F80000 + start + (uint)i * 2, 2, $"VDP2_MP{plane}R{name}", $"VDP2: Map (rotation parameter {name}, planes {plane[0]} and {plane[1]})");
+				}
+			}
+			for(uint i = 0; i < 2; i++) {
+				uint start = 0x05F80070 + i * 0x10;
+				addLabel(start | 0x00, 2, $"VDP2_SCXIN{i}", $"VDP2: Scroll X (NBG{i}, integer part)");
+				addLabel(start | 0x02, 2, $"VDP2_SCXDN{i}", $"VDP2: Scroll X (NBG{i}, fraction)");
+				addLabel(start | 0x04, 2, $"VDP2_SCYIN{i}", $"VDP2: Scroll Y (NBG{i}, integer part)");
+				addLabel(start | 0x06, 2, $"VDP2_SCYDN{i}", $"VDP2: Scroll Y (NBG{i}, fraction)");
+				addLabel(start | 0x08, 2, $"VDP2_ZMXIN{i}", $"VDP2: Coordinate Increment X (NBG{i}, integer part)");
+				addLabel(start | 0x0A, 2, $"VDP2_ZMXDN{i}", $"VDP2: Coordinate Increment X (NBG{i}, fraction)");
+				addLabel(start | 0x0C, 2, $"VDP2_ZMYIN{i}", $"VDP2: Coordinate Increment Y (NBG{i}, integer part)");
+				addLabel(start | 0x0E, 2, $"VDP2_ZMYDN{i}", $"VDP2: Coordinate Increment Y (NBG{i}, fraction)");
+			}
+
+			//SCU
+			for(uint i = 0; i < 3; i++) {
+				uint start = 0x05FE0000 + i * 0x20;
+				addLabel(start | 0x00, 4, $"SCU_D{i}R", $"SCU: DMA {i} Read Address");
+				addLabel(start | 0x04, 4, $"SCU_D{i}W", $"SCU: DMA {i} Write Address");
+				addLabel(start | 0x08, 4, $"SCU_D{i}C", $"SCU: DMA {i} Number of Bytes");
+				addLabel(start | 0x0C, 4, $"SCU_D{i}AD", $"SCU: DMA {i} Address Increments");
+				addLabel(start | 0x10, 4, $"SCU_D{i}EN", $"SCU: DMA {i} Enable");
+				addLabel(start | 0x14, 4, $"SCU_D{i}MD", $"SCU: DMA {i} Mode");
+			}
+			addLabel(0x05FE0060, 4, "SCU_DSTP", "SCU: DMA Stop");
+			addLabel(0x05FE007C, 4, "SCU_DSTA", "SCU: DMA Status");
+			addLabel(0x05FE0080, 4, "SCU_PPAF", "SCU: DSP Control");
+			addLabel(0x05FE0084, 4, "SCU_PPD", "SCU: DSP Program Data");
+			addLabel(0x05FE0088, 4, "SCU_PDA", "SCU: DSP Data Address");
+			addLabel(0x05FE008C, 4, "SCU_PDD", "SCU: DSP Data");
+			addLabel(0x05FE0090, 4, "SCU_T0C", "SCU: Timer 0 Compare");
+			addLabel(0x05FE0094, 4, "SCU_T1S", "SCU: Timer 1 Set Data");
+			addLabel(0x05FE0098, 4, "SCU_T1MD", "SCU: Timer 1 Mode");
+			addLabel(0x05FE00A0, 4, "SCU_IMS", "SCU: Interrupt Mask");
+			addLabel(0x05FE00A4, 4, "SCU_IST", "SCU: Interrupt Status");
+			addLabel(0x05FE00A8, 4, "SCU_AIACK", "SCU: A-Bus Interrupt Acknowledge");
+			addLabel(0x05FE00B0, 4, "SCU_ASR0", "SCU: A-Bus Settings (CS0, CS1)");
+			addLabel(0x05FE00B4, 4, "SCU_ASR1", "SCU: A-Bus Settings (CS2, spare area)");
+			addLabel(0x05FE00B8, 4, "SCU_AREF", "SCU: A-Bus Refresh");
+			addLabel(0x05FE00C4, 4, "SCU_RSEL", "SCU: SDRAM Size");
+			addLabel(0x05FE00C8, 4, "SCU_VER", "SCU: Version");
+		}
+
+		private static void SetSaturnSoundLabels(MemoryType memType, uint start, string suffix)
+		{
+			Action<uint, uint, string, string> addLabel = (offset, length, label, desc) => AddSaturnLabel(memType, start + offset, length, "SCSP_" + label + suffix, "Sound: " + desc);
+
+			for(uint i = 0; i < 32; i++) {
+				addLabel(i * 0x20, 0x18, $"SLOT{i}", $"Slot {i}");
+			}
+			addLabel(0x400, 2, "MVOL", "Master Volume, Memory Size");
+			addLabel(0x402, 2, "RBP", "Ring Buffer Address and Length");
+			addLabel(0x404, 2, "MIBUF", "MIDI Status and Input");
+			addLabel(0x406, 2, "MOBUF", "MIDI Output");
+			addLabel(0x408, 2, "MSLC", "Slot Monitor");
+			addLabel(0x412, 2, "DMEA", "DMA Memory Address");
+			addLabel(0x414, 2, "DRGA", "DMA Register Address");
+			addLabel(0x416, 2, "DTLG", "DMA Length and Control");
+			addLabel(0x418, 2, "TIMA", "Timer A");
+			addLabel(0x41A, 2, "TIMB", "Timer B");
+			addLabel(0x41C, 2, "TIMC", "Timer C");
+			addLabel(0x41E, 2, "SCIEB", "68000 Interrupt Enable");
+			addLabel(0x420, 2, "SCIPD", "68000 Interrupt Request");
+			addLabel(0x422, 2, "SCIRE", "68000 Interrupt Reset");
+			addLabel(0x424, 2, "SCILV0", "68000 Interrupt Level (bit 0)");
+			addLabel(0x426, 2, "SCILV1", "68000 Interrupt Level (bit 1)");
+			addLabel(0x428, 2, "SCILV2", "68000 Interrupt Level (bit 2)");
+			addLabel(0x42A, 2, "MCIEB", "SH-2 Interrupt Enable");
+			addLabel(0x42C, 2, "MCIPD", "SH-2 Interrupt Request");
+			addLabel(0x42E, 2, "MCIRE", "SH-2 Interrupt Reset");
 		}
 
 		private static void SetAtari2600DefaultLabels()

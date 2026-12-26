@@ -19,7 +19,6 @@ namespace Mesen.Debugger.Utilities
 		private static ReaderWriterLockSlim _windowNotifLock = new();
 		private static bool _loadingGame = false;
 		private static bool _hasPictureViewers = true;
-		private static bool _hasDebugger = true;
 
 		public static T CreateDebugWindow<T>(Func<T> createWindow) where T : MesenWindow
 		{
@@ -146,7 +145,6 @@ namespace Mesen.Debugger.Utilities
 					_loadingGame = false;
 					if(e.NotificationType == ConsoleNotificationType.GameLoaded) {
 						_hasPictureViewers = EmuApi.GetRomInfo().ConsoleType.HasPictureViewers();
-						_hasDebugger = EmuApi.GetRomInfo().ConsoleType.HasDebugger();
 						if(!_hasPictureViewers) {
 							Dispatcher.UIThread.Post(() => CloseUnsupportedWindows());
 						}
@@ -203,12 +201,9 @@ namespace Mesen.Debugger.Utilities
 			}
 		}
 
-		//These windows can't be used with every console (see ConsoleTypeExtensions.HasPictureViewers and HasDebugger)
+		//These windows can't be used with every console (see ConsoleTypeExtensions.HasPictureViewers)
 		private static bool IsWindowSupported(Window wnd)
 		{
-			if(!_hasDebugger) {
-				return wnd is MemoryToolsWindow || wnd is MemorySearchWindow || wnd is DebugLogWindow || wnd is DebuggerConfigWindow;
-			}
 			return _hasPictureViewers || !(wnd is EventViewerWindow || wnd is RegisterViewerWindow || wnd is TilemapViewerWindow || wnd is TileViewerWindow || wnd is SpriteViewerWindow || wnd is PaletteViewerWindow);
 		}
 

@@ -645,7 +645,7 @@ bin/savestate-roundtrip bin/lynx
 '''
 
 [tasks."test:ui-assets"]
-description = "The pictures used by the UI's code exist (icons of the menus and of each debugger window)"
+description = "The pictures and views used by the UI's code exist (icons of the menus and of each debugger window, status panel of each processor)"
 run = "python3 -I tools/ui-check/check_assets.py"
 
 [tasks."test:release"]
@@ -655,6 +655,10 @@ run = "python3 -I tools/make-release/release.py test"
 [tasks."test:ui-number-box"]
 description = "The boxes where the user types a number: every type and limit, and the memory search window's formats and sizes"
 run = "dotnet run -c Release --project tools/ui-check/number-box"
+
+[tasks."test:ui-firmware"]
+description = "A console's BIOS chosen by the user: the file itself, a zip file that contains it, wrong files"
+run = "dotnet run -c Release --project tools/ui-check/firmware"
 
 [tasks."test:nds"]
 description = "Nintendo DS (melonDS's core, unmodified): 6 programs (tests/NDS: buttons, touch screen, 3D, tiles, memory, save data, calls) vs the recorded pictures, RAM and sound, also with a second thread, with the debugger and with garbage in new memory; then input, cheats, frozen memory, memory viewer, saves, save states, rewind and the debugger"
@@ -679,7 +683,7 @@ bin/savestate-roundtrip bin/nds
 '''
 
 [tasks."test:saturn"]
-description = "Sega Saturn (Beetle Saturn's core, with the changes of BeetleSaturn/patches): 11 programs (tests/Saturn: pictures, sprites, sound, disc, both processors...) vs the recorded pictures, RAM and sound, also with the memory viewer and with garbage in new memory; then controllers, cheats, frozen memory, memory viewer, saves, disc formats, change of disc, save states, rewind and 2 consoles at the same time. No BIOS needed."
+description = "Sega Saturn (Beetle Saturn's core, with the changes of BeetleSaturn/patches): 12 programs (tests/Saturn: pictures, sprites, sound, disc, both processors...) vs the recorded pictures, RAM and sound, also with the memory viewer, with the debugger, with the complete cache emulation and with garbage in new memory; then controllers, cheats, frozen memory, memory viewer, saves, disc formats, change of disc, save states, rewind, 2 consoles at the same time and the debugger of the 3 processors. No BIOS needed."
 depends = ["core"]
 run = '''
 #!/usr/bin/env bash

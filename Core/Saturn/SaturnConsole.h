@@ -8,6 +8,7 @@
 
 class Emulator;
 class SaturnControlManager;
+class SaturnDebugger;
 
 //Sega Saturn. The console itself is emulated by Beetle Saturn (BeetleSaturn folder)
 class SaturnConsole final : public IConsole, public ISaturnCoreHost
@@ -25,7 +26,10 @@ private:
 	uint32_t* _frameBuffer = nullptr;
 	FrameInfo _frameSize = {}; //Size in the buffer
 	FrameInfo _pictureSize = {}; //Without the scale of the high resolution modes
-	SaturnState _state = {};
+
+	//The instructions that the processors are going to run (only up to date when the debugger needs them)
+	SaturnInstruction _instructions[3] = {};
+	bool _instructionHooks[3] = {};
 
 	//Contents of the save files. Their name is the one of the first disc, whichever disc was opened.
 	string _saveName;
@@ -49,14 +53,18 @@ private:
 	void RegisterMemory();
 	void RegisterMemory(SaturnMemoryId id, MemoryType type);
 
+	bool NeedInstructionHooks(CpuType cpuType);
 	void UpdateSettings();
 	void UpdateFrameBuffer(const SaturnFrame& frame);
 	void UpdateCheats();
 	void ProcessDiscChange();
 	void UpdateCurrentDisc();
 	void ProcessDebuggerEndOfFrame();
+	SaturnDebugger* GetDebugger(SaturnCpuId cpu);
 
 public:
+	static constexpr uint32_t ClocksPerDot = 244; //Of the 320-pixel modes
+
 	static vector<string> GetSupportedExtensions() { return { ".cue", ".ccd", ".chd", ".m3u", ".toc" }; }
 	static vector<string> GetSupportedSignatures() { return {}; }
 
@@ -68,6 +76,7 @@ public:
 
 	static MemoryType GetMemoryType(SaturnMemoryId id);
 	static SaturnMemoryId GetMemoryId(MemoryType type);
+	static SaturnCpuId GetCpuId(CpuType type);
 
 	LoadRomResult LoadRom(VirtualFile& romFile) override;
 
@@ -111,7 +120,15 @@ public:
 	uint8_t ReadMemory(MemoryType type, uint32_t offset);
 	void WriteMemory(MemoryType type, uint32_t offset, uint8_t value);
 
-	SaturnState GetState() { return _state; }
+	SaturnSh2State GetSh2State(CpuType cpuType);
+	void SetSh2State(CpuType cpuType, SaturnSh2State& state);
+	SaturnM68kState GetM68kState();
+	void SetM68kState(SaturnM68kState& state);
+	void SetProgramCounter(CpuType cpuType, uint32_t addr);
+	const SaturnInstruction& GetInstruction(CpuType cpuType) { return _instructions[(int)GetCpuId(cpuType)]; }
+	void UpdateInstructions();
+
+	SaturnState GetState();
 	void GetConsoleState(BaseState& state, ConsoleType consoleType) override;
 
 	void ProcessNotification(ConsoleNotificationType type, void* parameter) override;
@@ -121,4 +138,8 @@ public:
 	//Called by the engine
 	void ProcessMemoryMoved() override;
 	void ProcessLogMessage(bool isError, const char* message) override;
+	void ProcessInstruction(SaturnCpuId cpu, uint32_t pc, uint16_t opCode) override;
+	void ProcessInterrupt(SaturnCpuId cpu, uint32_t returnAddress, uint32_t address) override;
+	void ProcessRead(SaturnCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size, bool isDma) override;
+	void ProcessWrite(SaturnCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size, bool isDma) override;
 };

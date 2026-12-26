@@ -7,14 +7,15 @@ their files.
 
 - `src/`: copies of Beetle Saturn's files (commit `863e8760cc0a5017419b693821b18b1279f52272`, December 2026). Only the files that
   the core needs are here.
-- `patches/mesen.patch`: this project's changes to them, which are already in `src/`: calls to the memory viewer's code (frozen
-  bytes), and the alignment of the caches with Clang on Windows.
+- `patches/mesen.patch`: this project's changes to them, which are already in `src/`: calls to the memory viewer's and the debugger's
+  code, and the alignment of the caches with Clang on Windows.
 - `Interface/`: this project's code around it.
   - `SaturnCore`: the only class that the rest of the emulator uses (`Core/Saturn` calls it).
   - `SaturnGlue`: the functions in C that `SaturnCore` needs. It takes the place of the parts of Beetle Saturn that talk to RetroArch
     (`libretro.c`, `input.c`, `link_sci.c`, `save_writer.c`).
-  - `SaturnDebug.inc`: memory viewer and frozen bytes. `src/mednafen/ss/ss.c` includes it, because most of the console's variables
-    can only be used from there.
+  - `SaturnDebug.inc`: memory viewer, frozen bytes, debugger, and states in the middle of a frame. `src/mednafen/ss/ss.c` includes it,
+    because most of the console's variables can only be used from there.
+  - `SaturnDebugSteps.inc`: the functions that run one instruction of the SH-2, with the debugger.
   - `M68k.c`: the sound processor in one file. In the original way, Clang needs more than 10 minutes to compile it.
 - `BeetleSaturn.vcxproj`: built with the Clang compiler of Visual Studio ("C++ Clang tools for Windows"), like melonDS.
 
@@ -43,5 +44,7 @@ Beetle Saturn or Mednafen: don't report them there.
 
 - The interpreter for the two SH-2 processors, without the JIT compiler: it is fast enough (more than 4 times the speed of the
   console on a computer from 2020), and the memory viewer sees every change. The two DSPs use Beetle Saturn's JIT compilers.
+- Not the option `_LOW_ACCURACY_` (Beetle Saturn's default): it runs some pairs of instructions together, so that games would run a little
+  differently when the debugger is open.
 - The console needs its BIOS (`sega_101.bin` or `mpr-17933.bin`), which isn't here.
 - Not used: arcade games (ST-V), the MPEG card, the cable between two consoles, multitaps.

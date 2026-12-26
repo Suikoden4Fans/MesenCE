@@ -3156,6 +3156,11 @@ static INLINE void SCU_FromSH2_BusRW_DB_u32_W1(uint32_t A, uint32_t* DB, int32_t
 //
 // Offset should have lower 2 bits as 0.
 //
+/* MesenCE: Interface/SaturnDebug.inc */
+extern bool SaturnDebug_hookDma;
+void SaturnDebug_ProcessDma(int cpu, uint32_t addr, uint32_t value, unsigned size, bool isWrite);
+#define SATURN_DEBUG_DMA(cpu, addr, value, size, isWrite) { if(MDFN_UNLIKELY(SaturnDebug_hookDma)) SaturnDebug_ProcessDma(cpu, addr, value, size, isWrite); }
+
 static uint32_t DMA_ReadABus(uint32_t offset)
 {
  return ABus_Read(offset, NULL, &SCU_DMA_ReadOverhead, NULL);
@@ -3241,6 +3246,7 @@ static bool StartDMATransfer(DMALevelS* d, const uint32_t ra, const uint32_t wa,
  d->WriteBus = wb;
 
  d->Buffer = d->ReadFunc(d->CurReadBase);
+ SATURN_DEBUG_DMA(0, d->CurReadBase, d->Buffer, 4, false);	/* MesenCE */
 
  if(wb != 0x1 && d->WriteAdd == 0x1)
   d->WATable = &dma_write_tab.aciv1[wa & 0x3][(bc < 16) ? bc : (16 | (bc & 0x7))][0];
@@ -3396,6 +3402,7 @@ static INLINE uint32_t DMA_Read_c1(DMALevelS* d)
   SCU_DMA_TimeCounter -= SCU_DMA_ReadOverhead;
   SCU_DMA_ReadOverhead = 0;
   uint32_t tmp = d->ReadFunc(d->CurReadBase);
+  SATURN_DEBUG_DMA(0, d->CurReadBase, tmp, 4, false);	/* MesenCE */
   d->Buffer <<= 32;
   d->Buffer |= tmp;
  }
@@ -3422,6 +3429,7 @@ static INLINE uint32_t DMA_Read_c2(DMALevelS* d)
   SCU_DMA_TimeCounter -= SCU_DMA_ReadOverhead;
   SCU_DMA_ReadOverhead = 0;
   uint32_t tmp = d->ReadFunc(d->CurReadBase);
+  SATURN_DEBUG_DMA(0, d->CurReadBase, tmp, 4, false);	/* MesenCE */
   d->Buffer <<= 32;
   d->Buffer |= tmp;
  }
@@ -3451,6 +3459,7 @@ static INLINE uint32_t DMA_Read_c4(DMALevelS* d)
   SCU_DMA_TimeCounter -= SCU_DMA_ReadOverhead;
   SCU_DMA_ReadOverhead = 0;
   uint32_t tmp = d->ReadFunc(d->CurReadBase);
+  SATURN_DEBUG_DMA(0, d->CurReadBase, tmp, 4, false);	/* MesenCE */
   d->Buffer <<= 32;
   d->Buffer |= tmp;
  }
@@ -3468,6 +3477,7 @@ static INLINE void DMA_Write_WB0_u8(DMALevelS* d, uint32_t DB)
  int32_t WriteOverhead = 0;
 
   /* sizeof(T) folds at template-instantiation time. */
+  SATURN_DEBUG_DMA(0, A, (uint8_t)(DB >> (((A & 3) ^ 3) << 3)), 1, true);	/* MesenCE */
   ABus_Write_DB32_u8 (A, DB, NULL, &WriteOverhead, NULL);
 
  SCU_DMA_TimeCounter -= WriteOverhead;
@@ -3481,6 +3491,7 @@ static INLINE void DMA_Write_WB0_u16(DMALevelS* d, uint32_t DB)
  int32_t WriteOverhead = 0;
 
   /* sizeof(T) folds at template-instantiation time. */
+  SATURN_DEBUG_DMA(0, A, (uint16_t)(DB >> (((A & 3) ^ 2) << 3)), 2, true);	/* MesenCE */
   ABus_Write_DB32_u16(A, DB, NULL, &WriteOverhead, NULL);
 
  SCU_DMA_TimeCounter -= WriteOverhead;
@@ -3494,6 +3505,7 @@ static INLINE void DMA_Write_WB0_u32(DMALevelS* d, uint32_t DB)
  int32_t WriteOverhead = 0;
 
   /* sizeof(T) folds at template-instantiation time. */
+  SATURN_DEBUG_DMA(0, A, DB, 4, true);	/* MesenCE */
   ABus_Write_DB32_u32(A, DB, NULL, &WriteOverhead, NULL);
 
  SCU_DMA_TimeCounter -= WriteOverhead;
@@ -3508,6 +3520,7 @@ static INLINE void DMA_Write_WB1_u8(DMALevelS* d, uint32_t DB)
 
   uint16_t DB16;
 
+  SATURN_DEBUG_DMA(0, A, (uint8_t)(DB >> (((A & 3) ^ 3) << 3)), 1, true);	/* MesenCE */
   DB16 = DB >> (((A & 0x2) ^ 0x2) * 8);
   /* sizeof(T) folds at DMA_Write macro-monomorphized form. */
   BBusRW_DB_u8_W1_SH0 (A, &DB16, NULL, &WriteOverhead, NULL);
@@ -3525,6 +3538,7 @@ static INLINE void DMA_Write_WB1_u16(DMALevelS* d, uint32_t DB)
   uint16_t DB16;
 
   DB16 = DB >> (((A & 0x2) ^ 0x2) * 8);
+  SATURN_DEBUG_DMA(0, A, DB16, 2, true);	/* MesenCE */
   /* sizeof(T) folds at DMA_Write macro-monomorphized form. */
   BBusRW_DB_u16_W1_SH0(A, &DB16, NULL, &WriteOverhead, NULL);
 
@@ -3540,6 +3554,7 @@ static INLINE void DMA_Write_WB1_u32(DMALevelS* d, uint32_t DB)
 
   uint16_t DB16;
 
+  SATURN_DEBUG_DMA(0, A, DB, 4, true);	/* MesenCE */
   DB16 = DB >> (((A & 0x2) ^ 0x2) * 8);
   /* sizeof(T) folds at DMA_Write macro-monomorphized form. */
   BBusRW_DB_u32_W1_SH0(A, &DB16, NULL, &WriteOverhead, NULL);
@@ -3557,6 +3572,7 @@ static INLINE void DMA_Write_WB2_u8(DMALevelS* d, uint32_t DB)
   /* ne16_wbo_be<T>(WorkRAMH, byte_off, val) folded. */
   const uint32_t boff_ = A & 0xFFFFF;
   const uint8_t val_ = DB >> (((A & 3) ^ (4 - 1)) << 3);
+  SATURN_DEBUG_DMA(0, A, val_, 1, true);	/* MesenCE */
 
 #ifdef MSB_FIRST
    ((uint8_t*)WorkRAMH)[boff_] = val_;
@@ -3577,6 +3593,7 @@ static INLINE void DMA_Write_WB2_u16(DMALevelS* d, uint32_t DB)
   /* ne16_wbo_be<T>(WorkRAMH, byte_off, val) folded. */
   const uint32_t boff_ = A & 0xFFFFF;
   const uint16_t val_ = DB >> (((A & 3) ^ (4 - 2)) << 3);
+  SATURN_DEBUG_DMA(0, A, val_, 2, true);	/* MesenCE */
   WorkRAMH[boff_ >> 1] = val_;
 
  SCU_DMA_TimeCounter -= WriteOverhead;
@@ -3592,6 +3609,7 @@ static INLINE void DMA_Write_WB2_u32(DMALevelS* d, uint32_t DB)
   /* ne16_wbo_be<T>(WorkRAMH, byte_off, val) folded. */
   const uint32_t boff_ = A & 0xFFFFF;
   const uint32_t val_ = DB >> (((A & 3) ^ (4 - 4)) << 3);
+  SATURN_DEBUG_DMA(0, A, val_, 4, true);	/* MesenCE */
 
    WorkRAMH[(boff_ >> 1) + 0] = (uint32_t)val_ >> 16;
    WorkRAMH[(boff_ >> 1) + 1] = val_;

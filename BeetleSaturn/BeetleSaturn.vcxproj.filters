@@ -485,6 +485,9 @@
     <ClInclude Include="Interface\SaturnDebug.inc">
       <Filter>Interface</Filter>
     </ClInclude>
+    <ClInclude Include="Interface\SaturnDebugSteps.inc">
+      <Filter>Interface</Filter>
+    </ClInclude>
     <ClInclude Include="Interface\SaturnGlue.h">
       <Filter>Interface</Filter>
     </ClInclude>

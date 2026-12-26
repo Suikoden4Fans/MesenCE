@@ -63,6 +63,7 @@ List<MemorySearchValueType> valueTypes = new();
 foreach(MemorySearchValueSize size in Enum.GetValues<MemorySearchValueSize>()) {
 	foreach(MemorySearchFormat format in Enum.GetValues<MemorySearchFormat>()) {
 		valueTypes.Add(new(size, format));
+		valueTypes.Add(new(size, format, IsBigEndian: true));
 	}
 }
 
@@ -104,6 +105,62 @@ foreach(MemorySearchValueType type in valueTypes) {
 	});
 }
 
+//Memory search window: "specific address" - the addresses of the Saturn don't start at 0, and have 8 digits
+foreach((int start, int max, int digits, string typed, int value, string text) in new[] {
+	(0, 0xFFFF, 4, "1234", 0x1234, "1234"),
+	(0, 0x1FFFF, 5, "1234", 0x1234, "01234"),
+	(0, 0x3F, 4, "3F", 0x3F, "003F"),
+	(0x06000000, 0x060FFFFF, 8, "06012345", 0x06012345, "06012345"),
+	(0x06000000, 0x060FFFFF, 8, "6012345", 0x06012345, "06012345"),
+	(0x06000000, 0x060FFFFF, 8, "12345", 0x12345, "00012345"),
+	(0x06000000, 0x060FFFFF, 8, "07000000", 0x060FFFFF, "060FFFFF"),
+}) {
+	string name = $"address {typed} ({start:X} to {max:X})";
+	Run(name, () => {
+		//The box first shows another memory
+		Box box = new(typeof(int)) { Hex = true, Min = "0", Max = "65535", HexDigits = 4 };
+		box.Initialize();
+		box.Set(0x20);
+		//Same order as in MemorySearchViewModel
+		box.Max = max.ToString();
+		box.HexDigits = digits;
+		box.Set(start + 0x20);
+		Check(name + ": other memory", box.Source, start + 0x20);
+		Check(name + ": text for the other memory", box.Text, (start + 0x20).ToString("X" + digits));
+		box.Focus();
+		box.Type(typed);
+		Check(name, box.Source, value);
+		box.LeaveFocus();
+		Dispatcher.UIThread.Run();
+		Check(name + ", then leaving the box", box.Source, value);
+		Check(name + ", text", box.Text, text);
+	});
+}
+
+//Breakpoint and label windows: without zeros at the start, except for the addresses of the Saturn
+foreach((int digits, uint value, string text, string typed, uint typedValue, string typedText) in new[] {
+	(0, 0x02345u, "2345", "0678", 0x678u, "678"),
+	(0, 0u, "0", "00", 0u, "0"),
+	(8, 0x06012345u, "06012345", "00200010", 0x00200010u, "00200010"),
+	(8, 0x06012345u, "06012345", "6000010", 0x06000010u, "06000010"),
+	(8, 0u, "00000000", "10", 0x10u, "00000010"),
+}) {
+	string name = $"address {value:X} with {digits} digits";
+	Run(name, () => {
+		Box box = new(typeof(uint)) { Hex = true, Trim = true };
+		box.Initialize();
+		box.HexDigits = digits;
+		box.Set(value);
+		Check(name, box.Text, text);
+		box.Focus();
+		box.Type(typed);
+		Check(name + ": typed value", box.Source, typedValue);
+		box.LeaveFocus();
+		Dispatcher.UIThread.Run();
+		Check(name + ": text after leaving the box", box.Text, typedText);
+	});
+}
+
 //Values in the memory
 Random random = new(1);
 byte[] memory = new byte[4096];
@@ -120,6 +177,9 @@ foreach(MemorySearchValueType type in valueTypes) {
 	for(int i = 0; i < memory.Length; i++) {
 		byte[] bytes = new byte[8];
 		memory.AsSpan(i, Math.Min((int)type.Size, memory.Length - i)).CopyTo(bytes);
+		if(type.IsBigEndian) {
+			bytes.AsSpan(0, (int)type.Size).Reverse();
+		}
 		long value = type.Size switch {
 			MemorySearchValueSize.Byte => signed ? (sbyte)bytes[0] : bytes[0],
 			MemorySearchValueSize.Word => signed ? BitConverter.ToInt16(bytes) : BitConverter.ToUInt16(bytes),

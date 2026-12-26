@@ -20,6 +20,7 @@
 #include "NES/NesTypes.h"
 #include "PCE/PceTypes.h"
 #include "SMS/SmsTypes.h"
+#include "MD/MdTypes.h"
 #include "WS/WsTypes.h"
 #include "WS/Debugger/WsDisUtils.h"
 #include "Atari/AtariTypes.h"
@@ -47,7 +48,9 @@ void Disassembler::InitSource(MemoryType type)
 {
 	uint32_t size = DebugUtilities::SupportsAccessInfo(type) ? _memoryDumper->GetMemorySize(type) : 0;
 	bool isNdsRam = type >= MemoryType::NdsMainRam && type <= MemoryType::NdsVideoRam;
-	_sources[(int)type] = { vector<DisassemblyInfo>(size), size, isNdsRam && size > 0 ? _memoryDumper->GetMemoryBuffer(type) : nullptr };
+	bool isSaturnRam = type >= MemoryType::SaturnWorkRamHigh && type <= MemoryType::SaturnSoundRam;
+	const uint8_t* content = (isNdsRam || isSaturnRam) && size > 0 ? _memoryDumper->GetMemoryBuffer(type) : nullptr;
+	_sources[(int)type] = { vector<DisassemblyInfo>(size), size, content, isSaturnRam ? 1u : 0u };
 }
 
 DisassemblerSource& Disassembler::GetSource(MemoryType type)
@@ -63,9 +66,8 @@ bool DisassemblerSource::IsOutdated(uint32_t address)
 	}
 
 	const uint8_t* byteCode = disInfo.GetByteCode();
-	const uint8_t* content = Content + address;
 	for(uint32_t i = 0, size = std::min<uint32_t>(disInfo.GetOpSize(), Size - address); i < size; i++) {
-		if(byteCode[i] != content[i]) {
+		if(byteCode[i] != Content[(address + i) ^ ContentXor]) {
 			return true;
 		}
 	}
@@ -75,6 +77,11 @@ bool DisassemblerSource::IsOutdated(uint32_t address)
 DisassemblyInfo Disassembler::GetCachedInstruction(AddressInfo& info)
 {
 	DisassemblerSource& src = GetSource(info.Type);
+	if((uint32_t)info.Address >= src.Cache.size()) {
+		//Memory without a cache (see DebugUtilities::SupportsAccessInfo) that is in the CPU's memory map
+		return {};
+	}
+
 	DisassemblyInfo disInfo = src.Cache[info.Address];
 	if(src.IsOutdated(info.Address)) {
 		disInfo.Reset();
@@ -88,6 +95,7 @@ uint32_t Disassembler::BuildCache(AddressInfo& addrInfo, uint8_t cpuFlags, CpuTy
 
 	int returnSize = 0;
 	int32_t address = addrInfo.Address;
+	bool isLastInstruction = address >= 2 && src.Cache[address - 2].HasFinalDelaySlot();
 	do {
 		DisassemblyInfo& disInfo = src.Cache[address];
 		if(!disInfo.IsInitialized() || !disInfo.IsValid(cpuFlags) || src.IsOutdated(address)) {
@@ -103,11 +111,12 @@ uint32_t Disassembler::BuildCache(AddressInfo& addrInfo, uint8_t cpuFlags, CpuTy
 			break;
 		}
 
-		if(!disInfo.CanDisassembleNextOp()) {
+		if(isLastInstruction || !disInfo.CanDisassembleNextOp()) {
 			//Can't assume what follows is code, stop disassembling
 			break;
 		}
 
+		isLastInstruction = disInfo.HasFinalDelaySlot();
 		disInfo.UpdateCpuFlags(cpuFlags);
 		address += disInfo.GetOpSize();
 	} while(address >= 0 && address < (int32_t)src.Cache.size());
@@ -203,6 +212,18 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 		cpuFlags[i] = flagSource->GetCpuFlags(i);
 	}
 
+	if(cpuType >= CpuType::NdsArm9 && _debugger->IsExecutionStopped()) {
+		//The DS and the Saturn only tell the debugger about the instructions of a processor while a window needs them:
+		//the next instruction can still be unknown when the window has just been opened
+		relAddress.Address = (int32_t)_debugger->GetProgramCounter(cpuType, true);
+		if((relAddress.Address >> 16) == bank) {
+			addrInfo = _console->GetAbsoluteAddress(relAddress);
+			if(addrInfo.Address >= 0 && addrInfo.Address < (int32_t)GetSource(addrInfo.Type).Cache.size()) {
+				BuildCache(addrInfo, cpuFlags[relAddress.Address & 0x03], cpuType);
+			}
+		}
+	}
+
 	auto pushUnmappedBlock = [&]() {
 		int32_t prevAddress = results.size() > 0 ? results[results.size() - 1].CpuAddress + 1 : bankStart;
 		results.push_back(DisassemblyResult(prevAddress, LineFlags::BlockStart | LineFlags::UnmappedMemory));
@@ -211,11 +232,28 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 		inUnmappedBlock = false;
 	};
 
+	//These CPUs only run code at even addresses: memory that is connected to the odd bytes only (battery-backed RAM)
+	//can't contain any, don't show a block for each byte
+	bool hasEvenAddresses = false;
+	switch(cpuType) {
+		default: break;
+		case CpuType::MdM68k:
+		case CpuType::McdM68k:
+		case CpuType::M32xMaster:
+		case CpuType::M32xSlave:
+		case CpuType::SaturnMaster:
+		case CpuType::SaturnSlave:
+		case CpuType::SaturnM68k:
+			hasEvenAddresses = true;
+			break;
+	}
+
+	int32_t delaySlotAddress = -1;
 	for(int32_t i = bankStart; i < bankEnd; i++) {
 		relAddress.Address = i;
 		addrInfo = _console->GetAbsoluteAddress(relAddress);
 
-		if(addrInfo.Address < 0 || addrInfo.Type == MemoryType::SnesRegister) {
+		if(addrInfo.Address < 0 || addrInfo.Type == MemoryType::SnesRegister || (inUnmappedBlock && hasEvenAddresses && (i & 0x01))) {
 			pushEndBlock();
 			inUnmappedBlock = true;
 			continue;
@@ -278,8 +316,16 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 				results.push_back(DisassemblyResult(addrInfo, i));
 			}
 
-			if(disassemblyInfo.IsReturnInstruction()) {
-				//End of function
+			bool isEndOfFunction = disassemblyInfo.IsReturnInstruction();
+			if(disassemblyInfo.HasFinalDelaySlot()) {
+				//The delay slot is also a part of the function
+				delaySlotAddress = isEndOfFunction ? i + 2 : -1;
+				isEndOfFunction = false;
+			} else if(delaySlotAddress == i) {
+				isEndOfFunction = true;
+			}
+
+			if(isEndOfFunction) {
 				results.push_back(DisassemblyResult(i, LineFlags::VerifiedCode | LineFlags::BlockEnd | LineFlags::Empty));
 			}
 
@@ -287,10 +333,10 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 			//This can sometimes happen if the 2nd byte of BRK/COP is reused as the first byte of the next instruction
 			//Also required when disassembling unvalidated data as code (to realign once we find verified code)
 			MemoryType prevMemType = addrInfo.Type;
-			for(int j = 1; j < opSize && i + j < bankEnd; j++) {
+			for(int j = 1; j < opSize && i + 1 < bankEnd; j++) {
 				relAddress.Address = i + 1;
 				addrInfo = _console->GetAbsoluteAddress(relAddress);
-				if(addrInfo.Type != prevMemType || addrInfo.Address < 0 || src.Cache[addrInfo.Address].IsInitialized()) {
+				if(addrInfo.Type != prevMemType || addrInfo.Address < 0 || (addrInfo.Address < (int32_t)src.Cache.size() && src.Cache[addrInfo.Address].IsInitialized())) {
 					break;
 				}
 				i++;
@@ -712,6 +758,15 @@ void Disassembler::GetLineData(DisassemblyResult& row, CpuType type, MemoryType 
 						data.Flags |= (!cdl || cdl->IsCode(data.AbsoluteAddress.Address)) ? LineFlags::VerifiedCode : LineFlags::UnexecutedCode;
 					}
 					data.OpSize = disInfo.GetOpSize();
+
+					if(lineCpuType == CpuType::M32xMaster || lineCpuType == CpuType::M32xSlave || lineCpuType == CpuType::SaturnMaster || lineCpuType == CpuType::SaturnSlave) {
+						M32xSh2State state = (M32xSh2State&)_debugger->GetCpuStateRef(lineCpuType);
+						state.PC = (uint32_t)row.CpuAddress;
+						data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &state, lineCpuType);
+						if(showMemoryValues && data.EffectiveAddress.ValueSize > 0) {
+							data.Value = disInfo.GetMemoryValue(data.EffectiveAddress, _memoryDumper, memType);
+						}
+					}
 					break;
 				}
 			}
@@ -767,7 +822,8 @@ int32_t Disassembler::GetMatchingRow(vector<DisassemblyResult>& rows, uint32_t a
 			break;
 		}
 	}
-	return std::max(0, i);
+	//(the address can be in the middle of the bank's last instruction)
+	return std::max(0, std::min(i, (int32_t)rows.size() - 1));
 }
 
 uint32_t Disassembler::GetDisassemblyOutput(CpuType type, uint32_t address, CodeLineData output[], uint32_t rowCount)

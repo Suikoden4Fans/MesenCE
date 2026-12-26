@@ -7,7 +7,7 @@ MEMORY
 
 SECTIONS
 {
-	.text : { *(.start) *(.text*) *(.rodata*) . = ALIGN(4); } > rom
+	.text : { *(.start) *(.text*) *(.debugcode) *(.rodata*) . = ALIGN(4); } > rom
 	__data_rom = LOADADDR(.data);
 	.data : { __data_start = .; *(.data*) . = ALIGN(4); __data_end = .; } > ram AT > rom
 	.bss : { *(.bss*) *(COMMON) . = ALIGN(4); __bss_end = .; } > ram

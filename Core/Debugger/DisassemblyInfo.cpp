@@ -22,6 +22,7 @@
 #include "WS/Debugger/WsDisUtils.h"
 #include "MD/Debugger/MdDisUtils.h"
 #include "MD/Debugger/Sh2DisUtils.h"
+#include "MD/MdTypes.h"
 #include "Atari/Debugger/AtariDisUtils.h"
 #include "Lynx/Debugger/LynxDisUtils.h"
 #include "NDS/NdsTypes.h"
@@ -138,11 +139,29 @@ EffectiveAddressInfo DisassemblyInfo::GetEffectiveAddress(Debugger* debugger, vo
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k:
 		case CpuType::MdZ80:
+			return {};
+
 		case CpuType::M32xMaster:
 		case CpuType::M32xSlave:
 		case CpuType::SaturnMaster:
-		case CpuType::SaturnSlave:
-			return {};
+		case CpuType::SaturnSlave: {
+			EffectiveAddressInfo result = Sh2DisUtils::GetEffectiveAddress((uint16_t)GetFullOpCode<CpuType::M32xMaster>(), *(M32xSh2State*)cpuState);
+			if(result.Address >= 0) {
+				if((result.Address >> 29) > 1) {
+					//Registers of the processor, cache
+					result.ValueSize = 0;
+				} else {
+					bool isSaturn = _cpuType == CpuType::SaturnMaster || _cpuType == CpuType::SaturnSlave;
+					result.Address &= isSaturn ? 0x07FFFFFF : 0x1FFFFFFF;
+					AddressInfo address = { (int32_t)result.Address, DebugUtilities::GetCpuMemoryType(_cpuType) };
+					if(isSaturn && debugger->GetConsole()->GetAbsoluteAddress(address).Address < 0) {
+						//The debugger can't read the console's registers
+						result.ValueSize = 0;
+					}
+				}
+			}
+			return result;
+		}
 
 		case CpuType::Atari: return AtariDisUtils::GetEffectiveAddress(*this, *(AtariCpuState*)cpuState, debugger->GetMemoryDumper());
 		case CpuType::Lynx: return LynxDisUtils::GetEffectiveAddress(*this, *(LynxCpuState*)cpuState, debugger->GetMemoryDumper());
@@ -329,9 +348,9 @@ bool DisassemblyInfo::IsReturnInstruction()
 
 bool DisassemblyInfo::CanDisassembleNextOp()
 {
-	bool isSh2 = _cpuType == CpuType::M32xMaster || _cpuType == CpuType::M32xSlave || _cpuType == CpuType::SaturnMaster || _cpuType == CpuType::SaturnSlave;
-	if(IsUnconditionalJump() && !isSh2) {
-		//(an SH-2 jump is followed by its delay slot)
+	if(HasFinalDelaySlot()) {
+		return true;
+	} else if(IsUnconditionalJump()) {
 		return false;
 	}
 
@@ -340,7 +359,25 @@ bool DisassemblyInfo::CanDisassembleNextOp()
 		case CpuType::Sa1: return SnesDisUtils::CanDisassembleNextOp(GetOpCode());
 		case CpuType::Gsu: return GsuDisUtils::CanDisassembleNextOp(GetOpCode());
 		case CpuType::Cx4: return Cx4DisUtils::CanDisassembleNextOp(GetByteCode()[1]);
+		case CpuType::MdM68k:
+		case CpuType::McdM68k:
+		case CpuType::SaturnM68k: return !IsReturnInstruction();
 		default: return true;
+	}
+}
+
+bool DisassemblyInfo::HasFinalDelaySlot()
+{
+	if(!_initialized) {
+		return false;
+	}
+
+	switch(_cpuType) {
+		case CpuType::M32xMaster:
+		case CpuType::M32xSlave:
+		case CpuType::SaturnMaster:
+		case CpuType::SaturnSlave: return IsUnconditionalJump() || IsReturnInstruction();
+		default: return false;
 	}
 }
 

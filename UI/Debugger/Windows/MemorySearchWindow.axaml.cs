@@ -30,6 +30,7 @@ namespace Mesen.Debugger.Windows
 			}
 
 			_model.Config.LoadWindowSettings(this);
+			_model.InitContextMenu(this.GetControl<DataBox>("AddressList"));
 		}
 
 		protected override void OnClosing(WindowClosingEventArgs e)

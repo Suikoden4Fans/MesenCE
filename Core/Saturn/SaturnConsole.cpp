@@ -7,6 +7,8 @@
 #include "Saturn/SaturnDefaultVideoFilter.h"
 #include "Saturn/Debugger/SaturnDebugger.h"
 #include "Debugger/Debugger.h"
+#include "Debugger/ITraceLogger.h"
+#include "Debugger/ScriptManager.h"
 #include "Shared/BatteryManager.h"
 #include "Shared/CheatManager.h"
 #include "Shared/CpuType.h"
@@ -14,6 +16,7 @@
 #include "Shared/EmuSettings.h"
 #include "Shared/EventType.h"
 #include "Shared/FirmwareHelper.h"
+#include "Shared/MemoryOperationType.h"
 #include "Shared/MemoryType.h"
 #include "Shared/MessageManager.h"
 #include "Shared/NotificationManager.h"
@@ -177,6 +180,15 @@ SaturnMemoryId SaturnConsole::GetMemoryId(MemoryType type)
 	}
 }
 
+SaturnCpuId SaturnConsole::GetCpuId(CpuType type)
+{
+	switch(type) {
+		case CpuType::SaturnSlave: return SaturnCpuId::Second;
+		case CpuType::SaturnM68k: return SaturnCpuId::Sound;
+		default: return SaturnCpuId::Main;
+	}
+}
+
 void SaturnConsole::RegisterMemory()
 {
 	for(int i = 1; i < (int)SaturnMemoryId::Count; i++) {
@@ -202,10 +214,32 @@ void SaturnConsole::Reset()
 	_core->Reset();
 }
 
+static DebuggerFlags GetDebuggerFlag(CpuType cpuType)
+{
+	switch(cpuType) {
+		case CpuType::SaturnSlave: return DebuggerFlags::SaturnSlaveDebuggerEnabled;
+		case CpuType::SaturnM68k: return DebuggerFlags::SaturnM68kDebuggerEnabled;
+		default: return DebuggerFlags::SaturnMasterDebuggerEnabled;
+	}
+}
+
+bool SaturnConsole::NeedInstructionHooks(CpuType cpuType)
+{
+	//Games are much slower when the debugger is called before each instruction: only do it for the tools that need it
+	Debugger* debugger = _emu->InternalGetDebugger();
+	return debugger && (_emu->GetSettings()->CheckDebuggerFlag(GetDebuggerFlag(cpuType)) || _emu->GetSettings()->CheckDebuggerFlag(DebuggerFlags::ProcessorToolsEnabled) || debugger->GetTraceLogger(cpuType)->IsEnabled() || debugger->GetCpuDebugger(cpuType)->IsStepBackRequested() || debugger->GetScriptManager()->HasCpuMemoryCallbacks());
+}
+
 void SaturnConsole::UpdateSettings()
 {
 	SaturnConfig& cfg = _emu->GetSettings()->GetSaturnConfig();
 	_core->SetVideoOptions((SaturnDeinterlaceMode)cfg.DeinterlaceMode, cfg.BlendPixels, cfg.TransparentMeshes);
+
+	//The debugger always uses the main processor to stop between two instructions
+	_instructionHooks[1] = NeedInstructionHooks(CpuType::SaturnSlave);
+	_instructionHooks[2] = NeedInstructionHooks(CpuType::SaturnM68k);
+	_instructionHooks[0] = NeedInstructionHooks(CpuType::SaturnMaster) || _instructionHooks[1] || _instructionHooks[2];
+	_core->SetHooks(_instructionHooks[0], _instructionHooks[1], _instructionHooks[2], _emu->IsDebugging());
 }
 
 void SaturnConsole::ProcessDiscChange()
@@ -267,7 +301,6 @@ void SaturnConsole::RunFrame()
 
 	_emu->ProcessEvent(EventType::EndFrame, CpuType::SaturnMaster);
 	_frameCount++;
-	_state.Ppu.FrameCount = _frameCount;
 	_emu->GetNotificationManager()->SendNotification(ConsoleNotificationType::PpuFrameDone);
 
 	double scale = _frameSize.Width > 352 ? 0.5 : 1.0;
@@ -285,10 +318,18 @@ void SaturnConsole::RunFrame()
 void SaturnConsole::ProcessDebuggerEndOfFrame()
 {
 	//The debugger's windows can always stop the console here
-	Debugger* debugger = _emu->InternalGetDebugger();
-	if(debugger) {
-		((SaturnDebugger*)debugger->GetCpuDebugger(CpuType::SaturnMaster))->ProcessEndOfFrame();
+	if(_emu->InternalGetDebugger()) {
+		UpdateInstructions();
+		for(int i = 0; i < 3; i++) {
+			GetDebugger((SaturnCpuId)i)->ProcessEndOfFrame(_instructionHooks[i]);
+		}
 	}
+}
+
+SaturnDebugger* SaturnConsole::GetDebugger(SaturnCpuId cpu)
+{
+	static constexpr CpuType types[3] = { CpuType::SaturnMaster, CpuType::SaturnSlave, CpuType::SaturnM68k };
+	return (SaturnDebugger*)_emu->InternalGetDebugger()->GetCpuDebugger(types[(int)cpu]);
 }
 
 void SaturnConsole::UpdateFrameBuffer(const SaturnFrame& frame)
@@ -535,6 +576,97 @@ void SaturnConsole::WriteMemory(MemoryType type, uint32_t offset, uint8_t value)
 	_core->WriteMemory(GetMemoryId(type), offset, value);
 }
 
+SaturnSh2State SaturnConsole::GetSh2State(CpuType cpuType)
+{
+	SaturnSh2Registers regs = _core->GetSh2Registers(GetCpuId(cpuType));
+	SaturnSh2State state = {};
+	state.CycleCount = _core->GetCycleCount(GetCpuId(cpuType));
+	memcpy(state.R, regs.R, sizeof(state.R));
+	state.PC = regs.PC;
+	state.PR = regs.PR;
+	state.GBR = regs.GBR;
+	state.VBR = regs.VBR;
+	state.MACH = regs.MACH;
+	state.MACL = regs.MACL;
+	state.SR = regs.SR;
+	state.Sleeping = regs.Sleeping || regs.Off;
+	return state;
+}
+
+void SaturnConsole::SetSh2State(CpuType cpuType, SaturnSh2State& state)
+{
+	SaturnSh2Registers regs;
+	memcpy(regs.R, state.R, sizeof(regs.R));
+	regs.PR = state.PR;
+	regs.GBR = state.GBR;
+	regs.VBR = state.VBR;
+	regs.MACH = state.MACH;
+	regs.MACL = state.MACL;
+	regs.SR = state.SR;
+	_core->SetSh2Registers(GetCpuId(cpuType), regs);
+	if(state.PC != _core->GetSh2Registers(GetCpuId(cpuType)).PC) {
+		_core->SetProgramCounter(GetCpuId(cpuType), state.PC);
+	}
+	UpdateInstructions();
+}
+
+SaturnM68kState SaturnConsole::GetM68kState()
+{
+	SaturnM68kRegisters regs = _core->GetM68kRegisters();
+	SaturnM68kState state = {};
+	state.CycleCount = _core->GetCycleCount(SaturnCpuId::Sound);
+	memcpy(state.D, regs.D, sizeof(state.D));
+	memcpy(state.A, regs.A, sizeof(state.A));
+	state.Usp = regs.Usp;
+	state.Ssp = regs.Ssp;
+	state.PC = regs.PC;
+	state.SR = regs.SR;
+	state.IrqLevel = regs.IrqLevel;
+	state.Stopped = regs.Stopped;
+	state.Halted = regs.Halted;
+	return state;
+}
+
+void SaturnConsole::SetM68kState(SaturnM68kState& state)
+{
+	SaturnM68kRegisters regs;
+	memcpy(regs.D, state.D, sizeof(regs.D));
+	memcpy(regs.A, state.A, sizeof(regs.A));
+	regs.Usp = state.Usp;
+	regs.Ssp = state.Ssp;
+	regs.SR = state.SR;
+	_core->SetM68kRegisters(regs);
+	_core->SetProgramCounter(SaturnCpuId::Sound, state.PC);
+	UpdateInstructions();
+}
+
+void SaturnConsole::SetProgramCounter(CpuType cpuType, uint32_t addr)
+{
+	_core->SetProgramCounter(GetCpuId(cpuType), addr);
+	UpdateInstructions();
+}
+
+void SaturnConsole::UpdateInstructions()
+{
+	for(int i = 0; i < 2; i++) {
+		SaturnSh2Registers regs = _core->GetSh2Registers((SaturnCpuId)i);
+		_instructions[i] = { regs.PC, regs.OpCode };
+	}
+	uint32_t pc = _core->GetM68kRegisters().PC;
+	_instructions[2] = { pc, (uint16_t)((DebugRead(pc, CpuType::SaturnM68k) << 8) | DebugRead(pc + 1, CpuType::SaturnM68k)) };
+}
+
+SaturnState SaturnConsole::GetState()
+{
+	SaturnState state = {};
+	state.Master = GetSh2State(CpuType::SaturnMaster);
+	state.Slave = GetSh2State(CpuType::SaturnSlave);
+	state.SoundCpu = GetM68kState();
+	state.Ppu.FrameCount = _frameCount;
+	_core->GetScreenPosition(state.Ppu.Scanline, state.Ppu.Cycle);
+	return state;
+}
+
 void SaturnConsole::GetConsoleState(BaseState& state, ConsoleType consoleType)
 {
 	(SaturnState&)state = GetState();
@@ -549,13 +681,95 @@ void SaturnConsole::ProcessLogMessage(bool isError, const char* message)
 	}
 }
 
+void SaturnConsole::ProcessInstruction(SaturnCpuId cpu, uint32_t pc, uint16_t opCode)
+{
+	_instructions[(int)cpu] = { pc, opCode };
+	switch(cpu) {
+		case SaturnCpuId::Main: _emu->ProcessInstruction<CpuType::SaturnMaster>(); break;
+		case SaturnCpuId::Second: _emu->ProcessInstruction<CpuType::SaturnSlave>(); break;
+		case SaturnCpuId::Sound: _emu->ProcessInstruction<CpuType::SaturnM68k>(); break;
+	}
+}
+
+void SaturnConsole::ProcessInterrupt(SaturnCpuId cpu, uint32_t returnAddress, uint32_t address)
+{
+	switch(cpu) {
+		case SaturnCpuId::Main: _emu->ProcessInterrupt<CpuType::SaturnMaster>(returnAddress, address, false); break;
+		case SaturnCpuId::Second: _emu->ProcessInterrupt<CpuType::SaturnSlave>(returnAddress, address, false); break;
+		case SaturnCpuId::Sound: _emu->ProcessInterrupt<CpuType::SaturnM68k>(returnAddress, address, false); break;
+	}
+}
+
+template<CpuType cpuType>
+static void ProcessDebuggerRead(Emulator* emu, uint32_t addr, uint32_t& value, uint8_t size, MemoryOperationType type)
+{
+	switch(size) {
+		case 1: emu->ProcessMemoryRead<cpuType, 1>(addr, value, type); break;
+		case 2: emu->ProcessMemoryRead<cpuType, 2>(addr, value, type); break;
+		case 4: emu->ProcessMemoryRead<cpuType, 4>(addr, value, type); break;
+	}
+}
+
+template<CpuType cpuType>
+static void ProcessDebuggerWrite(Emulator* emu, uint32_t addr, uint32_t& value, uint8_t size, MemoryOperationType type)
+{
+	switch(size) {
+		case 1: emu->ProcessMemoryWrite<cpuType, 1>(addr, value, type); break;
+		case 2: emu->ProcessMemoryWrite<cpuType, 2>(addr, value, type); break;
+		case 4: emu->ProcessMemoryWrite<cpuType, 4>(addr, value, type); break;
+	}
+}
+
+void SaturnConsole::ProcessRead(SaturnCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size, bool isDma)
+{
+	MemoryOperationType type = isDma ? MemoryOperationType::DmaRead : MemoryOperationType::Read;
+	switch(cpu) {
+		case SaturnCpuId::Main: ProcessDebuggerRead<CpuType::SaturnMaster>(_emu, addr, value, size, type); break;
+		case SaturnCpuId::Second: ProcessDebuggerRead<CpuType::SaturnSlave>(_emu, addr, value, size, type); break;
+		case SaturnCpuId::Sound: ProcessDebuggerRead<CpuType::SaturnM68k>(_emu, addr, value, size, type); break;
+	}
+}
+
+void SaturnConsole::ProcessWrite(SaturnCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size, bool isDma)
+{
+	MemoryOperationType type = isDma ? MemoryOperationType::DmaWrite : MemoryOperationType::Write;
+	switch(cpu) {
+		case SaturnCpuId::Main: ProcessDebuggerWrite<CpuType::SaturnMaster>(_emu, addr, value, size, type); break;
+		case SaturnCpuId::Second: ProcessDebuggerWrite<CpuType::SaturnSlave>(_emu, addr, value, size, type); break;
+		case SaturnCpuId::Sound: ProcessDebuggerWrite<CpuType::SaturnM68k>(_emu, addr, value, size, type); break;
+	}
+}
+
 void SaturnConsole::Serialize(Serializer& s)
 {
 	SV(_controlManager);
 	SV(_frameCount);
 
 	if(s.GetFormat() == SerializeFormat::Map) {
-		//Used by Lua scripts: the engine's data has no names
+		//Used by Lua scripts: the engine's data has no names, only give the processors' registers
+		SaturnState state = GetState();
+		SVArray(state.Master.R, 16);
+		SV(state.Master.PC);
+		SV(state.Master.PR);
+		SV(state.Master.GBR);
+		SV(state.Master.VBR);
+		SV(state.Master.MACH);
+		SV(state.Master.MACL);
+		SV(state.Master.SR);
+		SVArray(state.Slave.R, 16);
+		SV(state.Slave.PC);
+		SV(state.Slave.PR);
+		SV(state.Slave.GBR);
+		SV(state.Slave.VBR);
+		SV(state.Slave.MACH);
+		SV(state.Slave.MACL);
+		SV(state.Slave.SR);
+		SVArray(state.SoundCpu.D, 8);
+		SVArray(state.SoundCpu.A, 8);
+		SV(state.SoundCpu.PC);
+		SV(state.SoundCpu.SR);
+		SV(state.Ppu.Scanline);
+		SV(state.Ppu.Cycle);
 		return;
 	}
 
@@ -580,6 +794,13 @@ void SaturnConsole::Serialize(Serializer& s)
 	if(!s.IsSaving()) {
 		if(!_core->LoadState(stateData.data(), (uint32_t)stateData.size())) {
 			s.SetErrorFlag();
+		}
+
+		if(_emu->InternalGetDebugger()) {
+			UpdateInstructions();
+			for(int i = 0; i < 3; i++) {
+				GetDebugger((SaturnCpuId)i)->UpdatePreviousInstruction();
+			}
 		}
 
 		_nextDisc.clear();

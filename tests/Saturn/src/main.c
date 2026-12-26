@@ -13,6 +13,9 @@ static u32 next_random(void)
 
 void second_main(void);
 
+/* Addresses of the labels of debug.s, read by saturn-check */
+#define DEBUG_LABEL(i) RESULT(32 + (i))
+
 /* ---- Pictures ---- */
 
 /* NBG0: bitmap of 512x256 pixels with 256 colors, NBG1: characters with 16 colors, a color for the back, sprites of the VDP1 */
@@ -470,6 +473,9 @@ void second_main(void)
 	if(TEST == 9) {
 		write_with_second_processor();
 	}
+	if(TEST == 11) {
+		((void (*)(void))DEBUG_LABEL(19))();
+	}
 	for(i = 0;; i++) {
 		RESULT(5) = compute(500, buffer);
 		RESULT(4) = i + 1;
@@ -601,6 +607,115 @@ static void test_memory(void)
 	}
 }
 
+/* ---- For the debugger: the 3 processors run small functions all the time, with interrupts (see debug.s) ---- */
+
+#if TEST == 11
+extern const u16 debug_code[];
+extern const u16 debug_code_end[];
+extern const u32 debug_labels[];
+extern void debug_addresses(void);
+
+/* Called by debug.s in each of its loops */
+void debug_update(void)
+{
+	static u32 old_period;
+	u32 period = REG32(0x26030018);
+	REG32(0x26031000) = REG32(0x26030000);
+	scu_dma(0x06031000, (VDP2_RAM & 0x07FFFFFF) + 0x10000, 16, 0x101);
+	cpu_dma(0x26031000, 0x26032000, 4);
+	if(period != old_period) {
+		/* The timer's interrupt */
+		old_period = period;
+		REG8(0xFFFFFE10) = 0x01;
+		REG8(0xFFFFFE14) = (u8)(period >> 8);
+		REG8(0xFFFFFE15) = (u8)period;
+		REG8(0xFFFFFE12) = 0;
+		REG8(0xFFFFFE13) = 0;
+		(void)REG8(0xFFFFFE11);
+		REG8(0xFFFFFE11) = 0x01;
+		REG8(0xFFFFFE10) = period ? 0x09 : 0x01;
+	}
+}
+
+static const u16 debug_sound_code[] = {
+	0x46FC, 0x2000, /* move #$2000, sr */
+	/* $404: */
+	0x5278, 0x1000, /* addq.w #1, $1000.w */
+	0x6106, /* $408: bsr $410 */
+	0x31C0, 0x1002, /* $40A: move.w d0, $1002.w */
+	0x60F4, /* bra $404 */
+	/* $410: */
+	0x3038, 0x1000, /* move.w $1000.w, d0 */
+	0x5C40, /* addq.w #6, d0 */
+	0x4E75, /* rts */
+};
+
+/* $480: interrupt of the timer A */
+static const u16 debug_sound_interrupt[] = {
+	0x33FC, 0x0000, 0x0010, 0x0418, /* move.w #0, $100418 */
+	0x33FC, 0x0040, 0x0010, 0x0422, /* move.w #$40, $100422 */
+	0x4E73 /* rte */
+};
+
+static void test_debug(void)
+{
+	u32 i;
+	init_video(0);
+	debug_addresses();
+	for(i = 0; i < (u32)(debug_code_end - debug_code); i++) {
+		REG16(0x26020000 + i * 2) = debug_code[i];
+	}
+	for(i = 0; debug_labels[i]; i++) {
+		DEBUG_LABEL(i) = debug_labels[i];
+	}
+	for(i = 0; i < 0x400; i += 4) {
+		REG32(0x26030000 + i) = 0;
+	}
+	REG32(0x26030010) = 4;
+
+	smpc_command(0x07); /* 68000 off */
+	REG16(SCSP + 0x400) = 0x0208;
+	for(i = 0; i < 0x2000; i += 2) {
+		REG16(SOUND_RAM + i) = 0;
+	}
+	REG32(SOUND_RAM + 0) = 0x8000;
+	REG32(SOUND_RAM + 4) = 0x400;
+	REG32(SOUND_RAM + 0x68) = 0x480;
+	for(i = 0; i < sizeof(debug_sound_code) / 2; i++) {
+		REG16(SOUND_RAM + 0x400 + i * 2) = debug_sound_code[i];
+	}
+	for(i = 0; i < sizeof(debug_sound_interrupt) / 2; i++) {
+		REG16(SOUND_RAM + 0x480 + i * 2) = debug_sound_interrupt[i];
+	}
+	REG16(SCSP + 0x418) = 0;
+	REG16(SCSP + 0x422) = 0x7FF;
+	REG16(SCSP + 0x424) = 0;
+	REG16(SCSP + 0x426) = 0x40; /* level 2 */
+	REG16(SCSP + 0x428) = 0;
+	REG16(SCSP + 0x41E) = 0x40;
+	smpc_command(0x06); /* 68000 on */
+
+	REG8(0xFFFFFE92) = 0x10;
+	REG8(0xFFFFFE92) = 0x01; /* cache on */
+	start_second_processor();
+
+	/* Interrupts of the main processor. ICR: the SCU gives their numbers. */
+	REG16(0xFFFFFEE0) = 0x0001;
+	for(i = 0; i < 128; i++) {
+		REG32(0x26028000 + i * 4) = DEBUG_LABEL(16);
+	}
+	REG32(0x26028000 + 0x40 * 4) = DEBUG_LABEL(17);
+	REG32(0x26028000 + 0x61 * 4) = DEBUG_LABEL(18);
+	REG16(0xFFFFFE66) = 0x6061; /* VCRC */
+	REG16(0xFFFFFE60) = 0x0E00; /* IPRB */
+	REG32(SCU + 0xA4) = 0;
+	REG32(SCU + 0xA0) = 0x0000BFFE;
+	__asm__ volatile("ldc %0,vbr" : : "r"(0x06028000));
+	__asm__ volatile("ldc %0,sr" : : "r"(0));
+	((void (*)(void))DEBUG_LABEL(0))();
+}
+#endif
+
 void main(void)
 {
 	/* No interrupts: all the programs look at the registers */
@@ -618,6 +733,9 @@ void main(void)
 		case 7: test_sound(); break;
 		case 8: test_processors(); break;
 		case 9: test_writes(); break;
+#if TEST == 11
+		case 11: test_debug(); break;
+#endif
 		default: test_memory(); break;
 	}
 }

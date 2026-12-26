@@ -21,6 +21,7 @@ namespace Mesen.Controls
 		public static readonly StyledProperty<IComparable> ValueProperty = AvaloniaProperty.Register<MesenNumericTextBox, IComparable>(nameof(Value), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
 		public static readonly StyledProperty<string?> MinProperty = AvaloniaProperty.Register<MesenNumericTextBox, string?>(nameof(Min), null);
 		public static readonly StyledProperty<string?> MaxProperty = AvaloniaProperty.Register<MesenNumericTextBox, string?>(nameof(Max), null);
+		public static readonly StyledProperty<int> HexDigitsProperty = AvaloniaProperty.Register<MesenNumericTextBox, int>(nameof(HexDigits), 0);
 
 		private bool _preventTextUpdate;
 
@@ -54,6 +55,13 @@ namespace Mesen.Controls
 			set { SetValue(MaxProperty, value); }
 		}
 
+		/// <summary>Minimum number of digits of the hexadecimal values (the number of digits of the highest value is used when it has more)</summary>
+		public int HexDigits
+		{
+			get { return GetValue(HexDigitsProperty); }
+			set { SetValue(HexDigitsProperty, value); }
+		}
+
 		static MesenNumericTextBox()
 		{
 			ValueProperty.Changed.AddClassHandler<MesenNumericTextBox>((x, e) => {
@@ -78,6 +86,13 @@ namespace Mesen.Controls
 			});
 
 			HexProperty.Changed.AddClassHandler<MesenNumericTextBox>((x, e) => {
+				if(x.IsInitialized) {
+					x.MaxLength = x.GetMaxLength();
+					x.UpdateText(true);
+				}
+			});
+
+			HexDigitsProperty.Changed.AddClassHandler<MesenNumericTextBox>((x, e) => {
 				if(x.IsInitialized) {
 					x.MaxLength = x.GetMaxLength();
 					x.UpdateText(true);
@@ -224,7 +239,7 @@ namespace Mesen.Controls
 			//Increase max length by 1 if minus signs are allowed
 			long? min = GetMin();
 			bool allowNegative = !Hex && min != null && min.Value < 0;
-			return max.ToString(Hex ? "X" : null, null).Length + (allowNegative ? 1 : 0);
+			return Math.Max(max.ToString(Hex ? "X" : null, null).Length, Hex ? HexDigits : 0) + (allowNegative ? 1 : 0);
 		}
 
 		private void SetNewValue(IComparable val)
@@ -265,7 +280,7 @@ namespace Mesen.Controls
 
 			if(force || text?.TrimStart('0', ' ').ToLowerInvariant() != Text?.TrimStart('0', ' ').ToLowerInvariant()) {
 				if(Trim) {
-					text = text?.TrimStart('0', ' ');
+					text = text?.TrimStart('0', ' ').PadLeft(HexDigits, '0');
 				}
 
 				if(text?.Length == 0) {

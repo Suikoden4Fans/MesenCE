@@ -3246,6 +3246,9 @@
     <ClInclude Include="Saturn\Debugger\SaturnDebugger.h">
       <Filter>Saturn\Debugger</Filter>
     </ClInclude>
+    <ClInclude Include="Saturn\Debugger\SaturnTraceLogger.h">
+      <Filter>Saturn\Debugger</Filter>
+    </ClInclude>
     <ClInclude Include="Saturn\Input\ISaturnDevice.h">
       <Filter>Saturn\Input</Filter>
     </ClInclude>
@@ -3788,6 +3791,9 @@
     <ClCompile Include="Debugger\ExpressionEvaluator.Nds.cpp">
       <Filter>Debugger</Filter>
     </ClCompile>
+    <ClCompile Include="Debugger\ExpressionEvaluator.Saturn.cpp">
+      <Filter>Debugger</Filter>
+    </ClCompile>
     <ClCompile Include="NDS\Debugger\NdsDebugger.cpp">
       <Filter>NDS\Debugger</Filter>
     </ClCompile>
@@ -3804,6 +3810,9 @@
       <Filter>NDS</Filter>
     </ClCompile>
     <ClCompile Include="Saturn\Debugger\SaturnDebugger.cpp">
+      <Filter>Saturn\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Saturn\Debugger\SaturnTraceLogger.cpp">
       <Filter>Saturn\Debugger</Filter>
     </ClCompile>
     <ClCompile Include="Saturn\SaturnConsole.cpp">

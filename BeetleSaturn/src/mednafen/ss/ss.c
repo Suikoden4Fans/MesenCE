@@ -1996,6 +1996,11 @@ sscpu_timestamp_t MidSync(const sscpu_timestamp_t timestamp)
  return SS_EVENT_DISABLED_TS;
 }
 
+/* MesenCE: Interface/SaturnDebug.inc */
+static void SaturnDebug_StartFrame(struct EmulateSpecStruct* espec, bool clock28m);
+static bool SaturnDebug_HasStepHooks(void);
+static int32_t SaturnDebug_RunLoop(void);
+
 void Emulate(struct EmulateSpecStruct* espec_arg)
 {
  int32_t end_ts;
@@ -2006,14 +2011,20 @@ void Emulate(struct EmulateSpecStruct* espec_arg)
 
  cur_clock_div = SMPC_StartFrame();
  UpdateSMPCInput(0);
- VDP2_StartFrame(espec, cur_clock_div == 61);
+ SaturnDebug_StartFrame(espec, cur_clock_div == 61);	/* MesenCE: calls VDP2_StartFrame */
  CART_SetCPUClock(EmulatedSS.MasterClock / ((int64_t)1 << 32), cur_clock_div);
  espec->SoundBufSize = 0;
  espec->MasterCycles = 0;
 
  SH2_InterleaveQuantum = setting_sh2_interleave;
  SH2_FastDMAEvents = (setting_sh2_interleave != 0);
- if (NeedEmuICache)
+ if(SaturnDebug_HasStepHooks())	/* MesenCE */
+ {
+  end_ts = SaturnDebug_RunLoop();
+  if(end_ts < 0)	/* The debugger has loaded a state */
+   return;
+ }
+ else if (NeedEmuICache)
   end_ts = RunLoop_ICache(espec);
  else
   {

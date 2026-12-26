@@ -205,7 +205,7 @@ bool NdsConsole::NeedInstructionHooks(CpuType cpuType)
 	EmuSettings* settings = _emu->GetSettings();
 	return (
 		settings->CheckDebuggerFlag(cpuType == CpuType::NdsArm9 ? DebuggerFlags::NdsArm9DebuggerEnabled : DebuggerFlags::NdsArm7DebuggerEnabled) ||
-		settings->CheckDebuggerFlag(DebuggerFlags::NdsProcessorToolsEnabled) ||
+		settings->CheckDebuggerFlag(DebuggerFlags::ProcessorToolsEnabled) ||
 		debugger->GetTraceLogger(cpuType)->IsEnabled() ||
 		debugger->GetCpuDebugger(cpuType)->IsStepBackRequested() ||
 		debugger->GetScriptManager()->HasCpuMemoryCallbacks());

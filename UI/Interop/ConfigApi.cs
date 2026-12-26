@@ -122,7 +122,7 @@ namespace Mesen.Interop
 		LynxDebuggerEnabled = (1 << 19),
 		NdsArm9DebuggerEnabled = (1 << 20),
 		NdsArm7DebuggerEnabled = (1 << 21),
-		NdsProcessorToolsEnabled = (1 << 22),
+		ProcessorToolsEnabled = (1 << 22),
 		SaturnMasterDebuggerEnabled = (1 << 23),
 		SaturnSlaveDebuggerEnabled = (1 << 24),
 		SaturnM68kDebuggerEnabled = (1 << 25),

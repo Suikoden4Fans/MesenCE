@@ -361,6 +361,55 @@ public:
 		}
 	}
 
+	//Order of the bytes of the 16 and 32-bit values. The 68000 and the SH-2 store the upper byte first.
+	static constexpr bool IsBigEndian(MemoryType memType)
+	{
+		switch(memType) {
+			case MemoryType::MdMemory:
+			case MemoryType::MdPrgRom:
+			case MemoryType::MdWorkRam:
+			case MemoryType::MdSaveRam:
+			case MemoryType::MdVideoRam:
+			case MemoryType::MdTmssRom:
+				//Not the palette and the vertical scroll RAM: they are arrays of 16-bit values in the emulator's own order
+				return true;
+
+			case MemoryType::McdMemory:
+			case MemoryType::McdPrgRam:
+			case MemoryType::McdWordRam:
+			case MemoryType::McdBackupRam:
+			case MemoryType::McdPcmRam:
+			case MemoryType::McdCdcRam:
+			case MemoryType::McdBios:
+				return true;
+
+			case MemoryType::M32xMasterMemory:
+			case MemoryType::M32xSlaveMemory:
+			case MemoryType::M32xSdram:
+			case MemoryType::M32xFrameBuffer:
+			case MemoryType::M32xBootRom:
+				return true;
+
+			case MemoryType::SaturnMasterMemory:
+			case MemoryType::SaturnSlaveMemory:
+			case MemoryType::SaturnM68kMemory:
+			case MemoryType::SaturnWorkRamHigh:
+			case MemoryType::SaturnWorkRamLow:
+			case MemoryType::SaturnVdp1Ram:
+			case MemoryType::SaturnVdp1FrameBuffer:
+			case MemoryType::SaturnVdp2Ram:
+			case MemoryType::SaturnColorRam:
+			case MemoryType::SaturnSoundRam:
+			case MemoryType::SaturnBackupRam:
+			case MemoryType::SaturnCartRam:
+			case MemoryType::SaturnBootRom:
+				return true;
+
+			default:
+				return false;
+		}
+	}
+
 	static constexpr bool IsCartRom(MemoryType memType)
 	{
 		switch(memType) {

@@ -220,6 +220,7 @@
     <ClInclude Include="NDS\NdsDefaultVideoFilter.h" />
     <ClInclude Include="NDS\NdsTypes.h" />
     <ClInclude Include="Saturn\Debugger\SaturnDebugger.h" />
+    <ClInclude Include="Saturn\Debugger\SaturnTraceLogger.h" />
     <ClInclude Include="Saturn\Input\ISaturnDevice.h" />
     <ClInclude Include="Saturn\Input\SaturnController.h" />
     <ClInclude Include="Saturn\Input\SaturnLightGun.h" />
@@ -1160,12 +1161,14 @@
     <ClCompile Include="Lynx\LynxSuzy.Sprites.cpp" />
     <ClCompile Include="Lynx\LynxSuzy.cpp" />
     <ClCompile Include="Debugger\ExpressionEvaluator.Nds.cpp" />
+    <ClCompile Include="Debugger\ExpressionEvaluator.Saturn.cpp" />
     <ClCompile Include="NDS\Debugger\NdsDebugger.cpp" />
     <ClCompile Include="NDS\Debugger\NdsDisUtils.cpp" />
     <ClCompile Include="NDS\Debugger\NdsTraceLogger.cpp" />
     <ClCompile Include="NDS\NdsConsole.cpp" />
     <ClCompile Include="NDS\NdsControlManager.cpp" />
     <ClCompile Include="Saturn\Debugger\SaturnDebugger.cpp" />
+    <ClCompile Include="Saturn\Debugger\SaturnTraceLogger.cpp" />
     <ClCompile Include="Saturn\SaturnConsole.cpp" />
     <ClCompile Include="Saturn\SaturnControlManager.cpp" />
     <ClCompile Include="Debugger\ExpressionEvaluator.Atari.cpp" />

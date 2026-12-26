@@ -81,6 +81,9 @@ unordered_map<string, int64_t>* ExpressionEvaluator::GetAvailableTokens()
 		case CpuType::Lynx: return &GetLynxTokens();
 		case CpuType::NdsArm9:
 		case CpuType::NdsArm7: return &GetNdsTokens();
+		case CpuType::SaturnMaster:
+		case CpuType::SaturnSlave:
+		case CpuType::SaturnM68k: return &GetSaturnTokens();
 	}
 
 	return nullptr;
@@ -446,6 +449,9 @@ int64_t ExpressionEvaluator::Evaluate(ExpressionData& data, EvalResultType& resu
 								case CpuType::Lynx: token = GetLynxTokenValue(token, resultType); break;
 								case CpuType::NdsArm9:
 								case CpuType::NdsArm7: token = GetNdsTokenValue(token, resultType); break;
+								case CpuType::SaturnMaster:
+								case CpuType::SaturnSlave:
+								case CpuType::SaturnM68k: token = GetSaturnTokenValue(token, resultType); break;
 							}
 						}
 						break;

@@ -7,6 +7,12 @@
 typedef M32xSh2State SaturnSh2State;
 typedef MdM68kState SaturnM68kState;
 
+struct SaturnInstruction
+{
+	uint32_t Address;
+	uint16_t OpCode; //First 2 bytes
+};
+
 struct SaturnPpuState : public BaseState
 {
 	uint32_t FrameCount;

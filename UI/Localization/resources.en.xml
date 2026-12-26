@@ -788,7 +788,9 @@
 			<Control ID="lblSaturnCacheMode">Processor cache:</Control>
 			<Control ID="lblSaturnPowerCycleNote">These changes take effect at the next power cycle (Game → Power Cycle). If a game stops or doesn't start, try "Accurate" for the processor cache.</Control>
 			<Control ID="grpSaturnBios">BIOS</Control>
-			<Control ID="lblSaturnBiosNote">The games need the BIOS of the console: sega_101.bin for Japanese games, mpr-17933.bin for the other ones (512 KB each).</Control>
+			<Control ID="lblSaturnBiosNote">The games need the BIOS of the console: sega_101.bin for Japanese games, mpr-17933.bin for the other ones (512 KB each). The name of your file doesn't matter, and it can be inside a zip file.</Control>
+			<Control ID="lblSaturnBiosJapan">Japan:</Control>
+			<Control ID="lblSaturnBiosUsaEurope">North America, Europe:</Control>
 
 			<Control ID="tpgInput">Input</Control>
 			<Control ID="grpControllers">Controllers</Control>
@@ -2029,7 +2031,8 @@
 E
 		<Message ID="FirmwareNotFound">This game requires a firmware file for the: {0}&#xA;&#xA;  Filename: {1}&#xA;  Size: {2} bytes&#xA;&#xA;Would you like to select it now?</Message>
 		<Message ID="FirmwareMismatch">The selected file does not match the firmware required for the: {0}&#xA;&#xA;Firmware SHA-256:&#xA;{1}&#xA;&#xA;Selected file's SHA-256:&#xA;{2}&#xA;&#xA;Would you like to use this file anyway?</Message>
-		<Message ID="FirmwareFileWrongSize">The selected file does not match the required size ({0} bytes) and cannot be used.</Message>
+		<Message ID="FirmwareFileWrongSize">The selected file does not match the required size and cannot be used.&#xA;&#xA;Required size: {0} bytes&#xA;Selected file: {1} bytes</Message>
+		<Message ID="FirmwareNotInZip">The selected zip file does not contain a file with the required size ({0} bytes).</Message>
 
 		<Message ID="MouseModeEnabled">Mouse enabled - pause to release cursor</Message>
 
@@ -4110,6 +4113,8 @@ E
 			<Value ID="OpenM32xMasterDebugger">32X Master SH-2 Debugger</Value>
 			<Value ID="OpenM32xSlaveDebugger">32X Slave SH-2 Debugger</Value>
 			<Value ID="OpenNdsArm7Debugger">ARM7 Debugger</Value>
+			<Value ID="OpenSaturnSlaveDebugger">Slave SH-2 Debugger</Value>
+			<Value ID="OpenSaturnM68kDebugger">68000 Debugger (sound)</Value>
 			<Value ID="OpenSa1Debugger">SA-1 Debugger</Value>
 			<Value ID="OpenSt018Debugger">ST018 Debugger</Value>
 			<Value ID="OpenGsuDebugger">GSU Debugger</Value>

@@ -37,6 +37,11 @@ namespace Mesen.Debugger
 			Length = DebugApi.GetMemorySize(memoryType);
 		}
 
+		public string GetAddressText(int byteIndex)
+		{
+			return _memoryType.GetAddressText(byteIndex);
+		}
+
 		public byte[] GetRawBytes(int start, int length)
 		{
 			return DebugApi.GetMemoryValues(_memoryType, (uint)start, (uint)(start + length - 1));
