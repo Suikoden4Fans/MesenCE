@@ -29,3 +29,6 @@ Core/MD/M68k/ares/*
 Utilities/Audio/NukedOpn2/*
 Core/MD/M32x/M32xBootRom.h
 MelonDS/src/*
+MelonDS/src/*/*
+MelonDS/src/*/*/*
+MelonDS/src/*/*/*/*

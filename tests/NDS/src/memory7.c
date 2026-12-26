@@ -7,7 +7,8 @@ int main(void)
 	R16(0x04000304) = 1;
 	while(R8(0x04000241) != 1); //Wait for the shared RAM
 	u32 frame = 0;
-	EACH_FRAME {
+	EACH_FRAME
+	{
 		WAIT_FRAME;
 		frame++;
 		ChangeBlock(0x02310000, frame, 1); //Main RAM

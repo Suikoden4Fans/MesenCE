@@ -50,7 +50,8 @@ int main(void)
 		shapes[i].alpha = i & 1 ? 31 : 8 + Random(20);
 	}
 
-	EACH_FRAME {
+	EACH_FRAME
+	{
 		WAIT_FRAME;
 		RESULT9[0]++;
 		for(int i = 0; i < 96; i++) {

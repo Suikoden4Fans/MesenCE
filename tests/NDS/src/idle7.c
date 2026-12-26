@@ -14,7 +14,8 @@ int main(void)
 	R16(0x04000004) = 0x0008; //VBlank interrupt
 	R32(0x04000210) = 1;
 	R32(0x04000208) = 1;
-	EACH_FRAME {
+	EACH_FRAME
+	{
 		WAIT_FRAME;
 		RESULT7[0]++;
 	}

@@ -55,7 +55,8 @@ int main(void)
 	RESULT9[1] = ReadWord(0);
 	RESULT9[2] = ReadWord(0x1FFC);
 	RESULT9[3] = 0x600D;
-	EACH_FRAME {
+	EACH_FRAME
+	{
 		WAIT_FRAME;
 		RESULT9[4]++;
 	}

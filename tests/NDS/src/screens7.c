@@ -27,7 +27,8 @@ int main(void)
 	R32(0x04000480) = 0x80000000 | (3 << 29) | (3 << 24) | (64 << 16) | 100;
 
 	u32 frame = 0;
-	EACH_FRAME {
+	EACH_FRAME
+	{
 		WAIT_FRAME;
 		frame++;
 		RESULT7[0] = frame;

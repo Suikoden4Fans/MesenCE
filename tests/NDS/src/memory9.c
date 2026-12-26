@@ -7,7 +7,8 @@ int main(void)
 	R16(0x04000304) = 0x820F;
 	R8(0x04000247) = 1; //The ARM9 has the second half of the shared RAM, the ARM7 the first one
 	u32 frame = 0;
-	EACH_FRAME {
+	EACH_FRAME
+	{
 		WAIT_FRAME;
 		frame++;
 		ChangeBlock(0x02300000, frame, 1); //Main RAM

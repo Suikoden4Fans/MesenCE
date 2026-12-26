@@ -8,7 +8,7 @@ namespace Mesen.Debugger.RegisterViewer;
 //Register names from Epyx's documentation of the console
 public class LynxRegisterViewer
 {
-	private static readonly string[] _clocks = { "1 MHz", "500 KHz", "250 KHz", "125 KHz", "62.5 KHz", "31.25 KHz", "15.6 KHz", "Linked" };
+	private static readonly string[] Clocks = { "1 MHz", "500 KHz", "250 KHz", "125 KHz", "62.5 KHz", "31.25 KHz", "15.6 KHz", "Linked" };
 
 	public static List<RegisterViewerTab> GetTabs(ref LynxState state)
 	{
@@ -194,7 +194,7 @@ public class LynxRegisterViewer
 			entries.AddRange(new List<RegEntry>() {
 				new RegEntry("", $"Timer {i}{use}"),
 				new RegEntry($"${addr:X4}", "Backup value", timer.Backup),
-				new RegEntry($"${addr + 1:X4}.0-2", "Clock", _clocks[timer.ControlA & 0x07], timer.ControlA & 0x07),
+				new RegEntry($"${addr + 1:X4}.0-2", "Clock", Clocks[timer.ControlA & 0x07], timer.ControlA & 0x07),
 				new RegEntry($"${addr + 1:X4}.3", "Enabled", (timer.ControlA & 0x08) != 0),
 				new RegEntry($"${addr + 1:X4}.4", "Reload", (timer.ControlA & 0x10) != 0),
 				new RegEntry($"${addr + 1:X4}.6", "Reset timer done", (timer.ControlA & 0x40) != 0),
@@ -224,7 +224,7 @@ public class LynxRegisterViewer
 				new RegEntry($"${addr + 2:X4}", "Output", (sbyte)channel.Output),
 				new RegEntry($"${addr + 3:X4}", "Shift register", channel.Lfsr, Format.X16),
 				new RegEntry($"${addr + 4:X4}", "Backup value", channel.Backup),
-				new RegEntry($"${addr + 5:X4}.0-2", "Clock", _clocks[channel.Control & 0x07], channel.Control & 0x07),
+				new RegEntry($"${addr + 5:X4}.0-2", "Clock", Clocks[channel.Control & 0x07], channel.Control & 0x07),
 				new RegEntry($"${addr + 5:X4}.3", "Enabled", (channel.Control & 0x08) != 0),
 				new RegEntry($"${addr + 5:X4}.4", "Reload", (channel.Control & 0x10) != 0),
 				new RegEntry($"${addr + 5:X4}.5", "Integrate", (channel.Control & 0x20) != 0),
